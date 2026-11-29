@@ -643,25 +643,24 @@ def get_academic_data(*args):
 
     params = dict(zip(keys, args, strict=False))
 
+    school_table = "academic_data_k8" if params["type"] == "K8" else "academic_data_hs"
+    
+    db = engine.raw_connection()
+    cur = db.cursor()
+    
     # if length of school_id is > 1, then we are pulling data for a list
     # of schools (academic_analysis), otherwise one school (academic_info and
     # academic_metric)
     if len(params["schools"]) > 1:
-        school_str = ", ".join([str(int(v)) for v in params["schools"]])
-
+        school_str = ", ".join([v for v in params["schools"]]) # str(v)
+        placeholders = ", ".join(["?"] * len(params['schools']))
+        query_string = f'SELECT * FROM "{school_table}" WHERE SchoolID IN ({placeholders})'
+        cur.execute(query_string, params["schools"])
     else:
         school_str = params["schools"][0]
-    
-    # Get data for academic_information and academic_metrics
-    # all data / all years for school(s) and school corporation
-    school_table = "academic_data_k8" if params["type"] == "K8" else "academic_data_hs"
-
-    db = engine.raw_connection()
-    cur = db.cursor()
-
-    query = f'SELECT * FROM "{school_table}" WHERE SchoolID = ?'
-    cur.execute(query, (school_str,))
-
+        query = f'SELECT * FROM "{school_table}" WHERE SchoolID IN = ?'
+        cur.execute(query, (school_str,))
+        
     rows = cur.fetchall()
     columns = [description[0] for description in cur.description]
 

@@ -106,10 +106,10 @@ const IREADLabelSuffixes = [
 
 const analysisLabelSuffixes = [
    "Total",
-   "Total",
-   "Total",
+   "by Grade",
    "by Ethnicity",
    "by Subgroup",
+   "Total",
    "by Grade",
    "by Ethnicity",
    "by Subgroup"

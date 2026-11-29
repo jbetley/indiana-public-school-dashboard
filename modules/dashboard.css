@@ -382,7 +382,7 @@ select:focus {
 }
 
 /* TODO: Testing info message at bottom of table */
-div[id^="analysis-container-ilearn-table"], div[id^="analysis-container-iread-table"],
+div[id^="analysis-container-ilearn-table"], div[id^="analysiscontainerireadtable"],
 div[id^="analysis-container-gradrate-table"], div[id^="analysis-container-sat-table"] {
     position: relative;
     padding-bottom: 40px;
