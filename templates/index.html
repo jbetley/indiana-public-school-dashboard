@@ -331,15 +331,11 @@
 // date:     03.14.25
 
 
-
-// TODO: WORK ON ANALYSIS PAGE NOW AND ABUGHUNT ///
-
-
 // TODO: REMOVE ENTIRELY
-const getMaxYears = `${window.origin}/config`;
-const yearResponse = await fetch(getMaxYears);
-const maxYears = await yearResponse.json();
-const curAcademicYear = maxYears.academic_year;
+// const getMaxYears = `${window.origin}/config`;
+// const yearResponse = await fetch(getMaxYears);
+// const maxYears = await yearResponse.json();
+// const curAcademicYear = maxYears.academic_year;
 // const curDemographicYear = maxYears.demographic_year;
 // TODO: REMOVE ENTIRELY //
 
@@ -365,17 +361,17 @@ const schoolSelection = document.getElementById("schoolSelect");
 
 // TODO: REMOVE ENTIRELY //
 // List of Corporation and School Names for dropdown
-const allSchoolsUrl = `${window.origin}/load`;
-const allSchoolsResponse = await fetch(allSchoolsUrl);
-var allSchoolsObj = await allSchoolsResponse.json();     // GLOBAL
+// const allSchoolsUrl = `${window.origin}/load`;
+// const allSchoolsResponse = await fetch(allSchoolsUrl);
+// var allSchoolsObj = await allSchoolsResponse.json();     // GLOBAL
 
-allSchoolsObj.forEach(function (obj) {
-   obj["Corporation Name"] = obj["Corporation Name"] + " (" +
-   toString(obj["Corporation ID"]) + ")";
+// allSchoolsObj.forEach(function (obj) {
+//    obj["Corporation Name"] = obj["Corporation Name"] + " (" +
+//    toString(obj["Corporation ID"]) + ")";
 
-   obj["School Name"] = obj["School Name"] + " (" +
-   toString(obj["School ID"]) + ")";
-});
+//    obj["School Name"] = obj["School Name"] + " (" +
+//    toString(obj["School ID"]) + ")";
+// });
 // TODO: REMOVE ENTIRELY //
 
 const emptyTableOptions = {
@@ -402,7 +398,6 @@ const corpSelect = new SlimSelect({
 });
 
 
-// NEW //
 async function setCorpList() {
    try {
       const response  = await fetch(`${window.origin}/init`);
@@ -494,7 +489,25 @@ async function setSchoolList(corp_id) {
 };
 
 
+// TODO: Do these need to be global??
+// Demographic Page
+var enrollmentChart,
+   attendanceChart,
+   ethnicityDemoChart,
+   statusDemoChart,
+   enrollmentTableGridApi,
+   attendanceTableGridApi;
+
+var infoCharts = [],
+    infoGridApi = [],
+    analysisCharts = [],
+    analysisGridApi = [],
+    infoStacks = [],
+    colorState = [];
+
+
 // TODO: State management
+
 // TODO: CHECK
 // Memory leaks from event listeners. Every addEventListener without a corresponding
 // removeEventListener is a potential leak. When you remove elements from the DOM, 
@@ -511,110 +524,6 @@ async function setSchoolList(corp_id) {
 // 3. Separate state from the DOM. Keep your data in JavaScript objects. Render the DOM
 // from that data. Never read the DOM to determine application state. This makes your
 // code predictable and testable.
-
-
-let colorState = [];
-
-// Demographic Page
-var enrollmentChart,
-   attendanceChart,
-   ethnicityDemoChart,
-   statusDemoChart,
-   enrollmentTableGridApi,
-   attendanceTableGridApi;
-
-// Analysis Page
-var elaILEARNComparisonTotal,
-   elaILEARNComparisonGrade,
-   elaILEARNComparisonEthnicity,
-   elaILEARNComparisonSubgroup,
-   ireadComparisonTotal,
-   ireadComparisonEthnicity,
-   ireadComparisonSubgroup,
-   mathILEARNComparisonTotal,
-   mathILEARNComparisonGrade,
-   mathILEARNComparisonEthnicity,
-   mathILEARNComparisonSubgroup,
-   gradRateComparisonTotal,
-   gradRateComparisonEthnicity,
-   gradRateComparisonSubgroup,
-   satComparisonTotal,
-   satComparisonEthnicity,
-   satComparisonSubgroup;
-
-// TODO: NOT SURE HOW TO NOT MAKE THESE GLOBAL
-var infoCharts = [],
-    analysisCharts = [],
-    infoStacks = [];
-
-var infoGridApi = [],
-    analysisGridApi = [];
-
-// global function to gather all current/default selections
-// in a dict.
-// var selectedValues = {};
-
-// async function getSelectedValues() {
-
-//    const year = yearSelection.value;
-
-//    let corpId;
-//    let schoolId;
-
-//    if (corpSelection != null && corpSelection.value == "") {
-//       // finds first element in array even if it is falsy (but not if undefined)
-//       corpId = allSchoolsObj.find(e => typeof e !== "undefined")["Corporation ID"]
-//    }
-//    else {
-//       corpId = corpSelection.value
-//    };
-
-//    if (schoolSelection != null && schoolSelection.value == "") {
-//       schoolId = allSchoolsObj.find(
-//          e => typeof e !== "undefined")["School ID"].toString();
-//    }
-//    else {
-//       schoolId = schoolSelection.value.toString();
-//    };
-
-//    const pageTab = document.querySelector(".tab.main.active").id;
-//    const typeTab = document.querySelector(".tab.type.active").id;
-//    const k8Tab = document.querySelector(".tab.k8info.active").id;
-//    const hsTab = document.querySelector(".tab.hsinfo.active").id;
-//    const analysisTab = document.querySelector(".tab.analysis.active").id;
-
-//    let schoolInfo = allSchoolsObj.filter(
-//       o => o["School ID"] == schoolId && o.Year == year
-//    );
-
-//    let school_type = schoolInfo[0]["School Type"];
-
-//    let school_subtype = schoolInfo[0]["Sub Type"];
-
-//    if (pageTab != "demoTab" && school_type == "K12") {
-//       if (typeTab == "hsTab") {
-//          school_subtype = "HS"
-//       }
-//       else {
-//          school_subtype = "K8"
-//       }
-//    };
-
-//    // using snake case here because we will be passing
-//    // this dict to python
-//    selectedValues.school_id = schoolId;
-//    selectedValues.year = year;
-//    selectedValues.school_type = school_type;
-//    selectedValues.school_subtype = school_subtype;
-//    selectedValues.comparison_schools = [];
-//    selectedValues.page_tab = pageTab;
-//    selectedValues.k8_tab = k8Tab;
-//    selectedValues.hs_tab = hsTab;
-//    selectedValues.type_tab = typeTab;
-//    selectedValues.analysis_tab = analysisTab;
-
-//    return selectedValues
-// };
 
 
 /** State Management **/
@@ -652,6 +561,7 @@ const uiState = createStore({
    analysis_tab: null
 });
 
+
 // This should be called: on init, on school change, and on
 // school type change
 async function setComparisonList(data, state) {
@@ -683,7 +593,6 @@ async function setComparisonList(data, state) {
    comparisonSelect.setSelected(defaultSelections);
 };
 
-
 async function getComparisonList() {
 
    let state = uiState.getState();
@@ -695,7 +604,6 @@ async function getComparisonList() {
 
    return schoolIDs
 };
-
 
 /* Navigation */
 const comparisonSelect = new SlimSelect({
@@ -714,8 +622,9 @@ const comparisonSelect = new SlimSelect({
 
 comparisonSelection.addEventListener("change", function () {
 
-   const msgDiv = document.getElementById("max-message");
    // show message when maximum # of schools have been selected
+   const msgDiv = document.getElementById("max-message");
+
    const numX = comparisonSelect.getSelected().length;
 
    if (numX === comparisonSelect.settings.maxSelected) {
@@ -1116,9 +1025,8 @@ async function navigateHandler(e) {
          typeCategories.classList.remove("open");
       };
 
-      // TODO: Width code - FIX not working properly
+// TODO: Width code - FIX not working properly
       let windowWidth = window.innerWidth/2 - 125;
-
 
       // used to set visibility
       let infoIreadContainers = document.querySelectorAll(
@@ -1166,7 +1074,6 @@ async function navigateHandler(e) {
       // let gradChartElem = [...document.querySelectorAll(
       //    '[id^="info-container-sat-chart"]')].map(item => item.id);
       // var gradChartIndicies = scrapeNumbers(gradChartElem);
-
 
       if (
          schoolType == "K8" ||
@@ -1261,8 +1168,8 @@ async function navigateHandler(e) {
       // yearSelection.setAttribute("value", yearValue);
 
       // selectedValues.year = yearValue;
-      const rawComparisonList = await loadComparisonSchools(uiState.getState());
-      await setComparisonList(rawComparisonList, uiState.getState());
+      // const rawComparisonList = await loadComparisonSchools(uiState.getState());
+      // await setComparisonList(rawComparisonList, uiState.getState());
       
       const academicInfoData = await getAcademicInfoData(state);
       academicInfoPage(academicInfoData, state)
@@ -1342,10 +1249,6 @@ async function navigateHandler(e) {
                });
             };
          }
-
-
-
-
       } else if (
          schoolType == "HS" ||
          (schoolType == "K12" && schoolSubtype == "HS")
@@ -1376,15 +1279,16 @@ async function navigateHandler(e) {
       // yearSelection.value = yearValue;
       // yearSelection.setAttribute("value", yearValue);
 
-      // load comparison schools based which type tab is selected
-      // getComparisonSchools automatically repopulates the dropdown -
-      // NOTE: We ONLY want to call getComparison schools with the
-      // following targets: 1) analysisTab; 2) k8Tab; 3) hsTab.
-      // if (typeTab == "k8Tab") {
-      //    selectedValues.school_subtype = "K8"
-      // } else {
-      //    selectedValues.school_subtype = "HS"
-      // };
+
+// TODO: load comparison schools based which type tab is selected
+// getComparisonSchools automatically repopulates the dropdown -
+// NOTE: We ONLY want to call getComparison schools with the
+// following targets: 1) analysisTab; 2) k8Tab; 3) hsTab.
+// if (typeTab == "k8Tab") {
+//    selectedValues.school_subtype = "K8"
+// } else {
+//    selectedValues.school_subtype = "HS"
+// };
 
       if (target.id.match("analysisTab") || target.id.match("hsTab") ||
          target.id.match("k8Tab")) {
@@ -1400,8 +1304,6 @@ async function navigateHandler(e) {
          comparison_schools: comp_school_list
       });
 
-      // selectedValues.comparison_schools = comparisonSelect.getSelected();
-
       const academicAnalysisData = await getAcademicAnalysisData(state);
       academicAnalysisPage(academicAnalysisData, state)
    };
@@ -1410,13 +1312,13 @@ async function navigateHandler(e) {
 /* Pages */
 async function demographicsPage(data, state) {
 
-   // selectedValues = await getSelectedValues();
-
    const schoolId = state.school_id;
    const year = state.year;
 
    let schoolData = data.filter((ele) => ele["School ID"] === schoolId);
    let corpData = data.filter((ele) => ele["School ID"] != schoolId);
+
+// TODO: REfactor like other pages? //
 
    // number of years to limit data - each element in the array
    // represents one year in descending order- so we  remove
@@ -1506,7 +1408,6 @@ async function demographicsPage(data, state) {
    let statusYearCorp = filterCategories(
       curYearCorpDemographics, statusCategories
    );
-
 
    let missingEthnicityString = "",
        missingStatusString = "";
@@ -1946,165 +1847,57 @@ async function academicAnalysisPage(data, state) {
 
    const yearString = longYear(year);
 
-   const labelData = {
-      // analysisireadlabel1: "Current Year IREAD Proficiency (" + yearString + ")",
-      // analysisireadlabel2: "Current Year IREAD Proficiency by Ethnicity(" + yearString + ")",
-      // analysisireadlabel3: "Current Year IREAD Proficiency by Subgroup (" + yearString + ")",
-      // analysisilearnlabel4: "Current Year ELA Proficiency (" + yearString + ")",
-      // analysisilearnlabel5: "Current Year ELA Proficiency by Grade (" + yearString + ")",
-      // analysisilearnlabel6: "Current Year ELA Proficiency by Ethnicity (" + yearString + ")",
-      // analysisilearnlabel7: "Current Year ELA Proficiency by Subgroup (" + yearString + ")",
-      // analysisilearnlabel8: "Current Year Math Proficiency (" + yearString + ")",
-      // analysisilearnlabel9: "Current Year Math Proficiency by Grade (" + yearString + ")",
-      // analysisilearnlabel10: "Current Year Math Proficiency by Ethnicity (" + yearString + ")",
-      // analysisilearnlabel11: "Current Year Math Proficiency by Subgroup (" + yearString + ")",
-      analysisgradratelabel12: "Current Year Graduation Rate (" + yearString + ")",
-      analysisgradratelabel13: "Current Year Graduation Rate by Ethnicity (" + yearString + ")",
-      analysisgradratelabel14: "Current Year Graduation Rate by Subgroup (" + yearString + ")",
-      analysissatlabel15: "Current Year SAT Proficiency (" + yearString + ")",
-      analysissatlabel16: "Current Year SAT Proficiency by Ethnicity (" + yearString + ")",
-      analysissatlabel17: "Current Year SAT Proficiency by Subgroup (" + yearString + ")"
-   };
+   var ireadLabels = document.querySelectorAll('[id^="analysis-container-iread-label"]');
+   let ilearnLabels = document.querySelectorAll('[id^="analysis-container-ilearn-label"]');
+   let gradLabels = document.querySelectorAll('[id^="analysis-container-gradrate-label"]');
+   let satLabels = document.querySelectorAll('[id^="analysis-container-sat-label"]');
 
-   document.querySelectorAll('[data-field]').forEach(el => {
-      const key = el.dataset.field;
-      if (key in labelData) {
-         el.textContent = labelData[key];
+   let subjects,
+      categories,
+      tableIds = [],
+      chartIds = [];
+
+   if (schoolType == "K8" || (schoolType == "K12" &&
+         (schoolSubtype == "K8" || typeTab == "k8Tab"))
+   ) {
+      if (k8Tab == "ireadTab") {
+
+         subjects =  ["IREAD", "IREAD", "IREAD"];
+         categories = [total, ethnicity, subgroup];
+
+         ireadLabels.forEach((el, i) => {
+            let ireadLabel = "Current Year " + subjects[0] + " " + IREADLabelSuffixes[i] + " (" + yearString + ")";
+            el.firstChild.textContent = ireadLabel;
+         });
+
+         tableIds =  [...document.querySelectorAll(
+               '[id^="analysis-iread"][id*="table"]:not([id*="container"])'
+            )].map(item => item.id);
+
+         chartIds =[...document.querySelectorAll(
+            '[id^="analysis-iread"][id*="chart"]:not([id*="container"])'
+         )].map(item => item.id);
+      } else {
+
+         subjects = ["ELA", "ELA", "ELA", "ELA", "Math", "Math", "Math", "Math"]
+         categories = [total, gradeAll, ethnicity, subgroup, total, gradeAll, ethnicity, subgroup];
+
+         ilearnLabels.forEach((el, i) => {
+            let ilearnLabel = "Current Year " + subjects[i] + " " + analysisLabelSuffixes[i] + " (" + yearString + ")";
+            el.firstChild.textContent = ilearnLabel;
+         });
+
+         tableIds =  [...document.querySelectorAll(
+            '[id^="analysis-ilearn"][id*="table"]:not([id*="container"])'
+         )].map(item => item.id);
+
+         chartIds = [...document.querySelectorAll(
+            '[id^="analysis-ilearn"][id*="chart"]:not([id*="container"])'
+         )].map(item => item.id);
       }
-   });
-
-   // get table names from document (querySelector returns a collection,
-   // so we use spread syntax and map to get ids as a list)
-   let analysisTableNames = [...document.querySelectorAll(
-      '[id^="analysis-"][id*="table"]:not([id*="container"])'
-   )].map(item => item.id);
-
-   if (!academicAnalysisPage.initialize){
-
-      // On load, initialize all tables and charts as empty (using dummy data).
-
-// TODO: Do we need to use default data or just blank like info tables
-      const defaultData = [
-         [
-            "Total",
-            [
-               [
-                  "Default School", 0
-               ]
-            ]
-         ],
-         [
-            {
-               color: "#ffffff",
-               school: "Default School"
-            }
-         ]
-      ];
-
-      var ireadLabels = document.querySelectorAll('[id^="analysis-container-iread-label"]');
-      let ilearnLabels = document.querySelectorAll('[id^="analysis-container-ilearn-label"]');
-      let gradLabels = document.querySelectorAll('[id^="analysis-container-gradrate-label"]');
-      let satLabels = document.querySelectorAll('[id^="analysis-container-sat-label"]');
-
-      let subjects,
-         categories,
-         tableIds = [],
-         chartIds = [];
-
-      if (
-         schoolType == "K8" || (
-            schoolType == "K12" && (
-               schoolSubtype == "K8" || typeTab == "k8Tab"
-            )
-         )
-      ) {
-
-         if (k8Tab == "ireadTab") {
-            subjects =  ["IREAD", "IREAD", "IREAD"];
-            categories = [total, ethnicity, subgroup];
-
-            ireadLabels.forEach((el, i) => {
-               let ireadLabel = "Current Year " + subjects[0] + " " + IREADLabelSuffixes[i] + " (" + yearString + ")";
-               el.firstChild.textContent = ireadLabel;
-            });
-
-            tableIds =  [...document.querySelectorAll(
-                  '[id^="analysis-iread"][id*="table"]:not([id*="container"])'
-               )].map(item => item.id);
-
-            chartIds =[...document.querySelectorAll(
-               '[id^="analysis-iread"][id*="chart"]:not([id*="container"])'
-            )].map(item => item.id);
-
-
-            for (let i = 0; i < chartIds.length; i++) {
-
-               const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state)
-               const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
-               const filteredData = filterKeys(rawData, totalColumns);
-               const transposedData = transposeData(filteredData, "School Name");
-               let chartData = processBarData(transposedData);
-               chartData.push(colorState);
-
-               if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-                  analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
-                  d3.select("#" + chartIds[i]).call(analysisCharts[i]);
-
-               } else {
-                  analysisCharts[i].data(chartData).id(chartIds[i]);
-               }
-            };
-         }
-         else {
-
-            subjects = ["ELA", "ELA", "ELA", "ELA", "Math", "Math", "Math", "Math"]
-            categories = [total, gradeAll, ethnicity, subgroup, total, gradeAll, ethnicity, subgroup];
-
-            ilearnLabels.forEach((el, i) => {
-               let ilearnLabel = "Current Year " + subjects[i] + " " + analysisLabelSuffixes[i] + " (" + yearString + ")";
-               el.firstChild.textContent = ilearnLabel;
-            });
-
-            tableIds =  [...document.querySelectorAll(
-               '[id^="analysis-ilearn"][id*="table"]:not([id*="container"])'
-            )].map(item => item.id);
-
-            chartIds = [...document.querySelectorAll(
-               '[id^="analysis-ilearn"][id*="chart"]:not([id*="container"])'
-            )].map(item => item.id);
-
-            console.log(chartIds)
-
-            for (let i = 0; i < chartIds.length; i++) {
-
-               const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state)
-               const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
-               const filteredData = filterKeys(rawData, totalColumns);
-               const transposedData = transposeData(filteredData, "School Name");
-               let chartData = processBarData(transposedData);
-               chartData.push(colorState);
-
-               if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-                  console.log(chartIds[i])
-                  console.log(analysisCharts)
-                  analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
-                  d3.select("#" + chartIds[i]).call(analysisCharts[i]);
-
-               } else {
-                  analysisCharts[i].data(chartData).id(chartIds[i]);
-               }
-            };
-         }
-
-         }
-      }
-      else if (
-         schoolType == "HS" || schoolType == "AHS" || (
-            schoolType == "K12" && (
-               schoolSubtype == "HS" || typeTab == "hsTab"
-            )
-         )
-      ) {
+   } else if (schoolType == "HS" || schoolType == "AHS" || (schoolType == "K12" &&
+               (schoolSubtype == "HS" || typeTab == "hsTab"))
+   ) {
       if (hsTab == "gradTab") {
          subjects = ["Graduation", "Graduation", "Graduation"];
          categories = [gradTotal, ethnicity, subgroup];
@@ -2140,614 +1933,46 @@ async function academicAnalysisPage(data, state) {
       }
    };
 
+   // Analysis Charts //
+   for (let i = 0; i < chartIds.length; i++) {
+      const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state)
+      const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
+      const filteredData = filterKeys(rawData, totalColumns);
+      const transposedData = transposeData(filteredData, "School Name");
+      let chartData = processBarData(transposedData);
+      chartData.push(colorState);
 
+      if (d3.select("#" + chartIds[i]).select("svg").empty()) {
+         analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
+         d3.select("#" + chartIds[i]).call(analysisCharts[i]);
 
-      console.log(tableIds)
-      console.log(chartIds)
-
-
-
-
-      elaILEARNComparisonTotal = verticalGroupBar()
-         .data(defaultData)
-         .id("elaILEARNComparisonTotal");
-      d3.select("#elaILEARNComparisonTotal").call(elaILEARNComparisonTotal);
-
-      elaILEARNComparisonGrade = verticalGroupBar()
-         .data(defaultData)
-         .id("elaILEARNComparisonGrade");
-      d3.select("#elaILEARNComparisonGrade").call(elaILEARNComparisonGrade);
-
-      elaILEARNComparisonEthnicity = verticalGroupBar()
-         .data(defaultData)
-         .id("elaILEARNComparisonEthnicity");
-      d3.select("#elaILEARNComparisonEthnicity").call(elaILEARNComparisonEthnicity);
-
-      elaILEARNComparisonSubgroup = verticalGroupBar()
-         .data(defaultData)
-         .id("elaILEARNComparisonSubgroup");
-      d3.select("#elaILEARNComparisonSubgroup").call(elaILEARNComparisonSubgroup);
-
-      mathILEARNComparisonTotal = verticalGroupBar()
-         .data(defaultData)
-         .id("mathILEARNComparisonTotal");
-      d3.select("#mathILEARNComparisonTotal").call(mathILEARNComparisonTotal);
-
-      mathILEARNComparisonGrade = verticalGroupBar()
-         .data(defaultData)
-         .id("mathILEARNComparisonGrade");
-      d3.select("#mathILEARNComparisonGrade").call(mathILEARNComparisonGrade);
-
-      mathILEARNComparisonEthnicity = verticalGroupBar()
-         .data(defaultData)
-         .id("mathILEARNComparisonEthnicity");
-      d3.select("#mathILEARNComparisonEthnicity").call(mathILEARNComparisonEthnicity);
-
-      mathILEARNComparisonSubgroup = verticalGroupBar()
-         .data(defaultData)
-         .id("mathILEARNComparisonSubgroup");
-      d3.select("#mathILEARNComparisonSubgroup").call(mathILEARNComparisonSubgroup);
-
-      gradRateComparisonTotal = verticalGroupBar()
-         .data(defaultData)
-         .id("gradRateComparisonTotal");
-      d3.select("#gradRateComparisonTotal").call(gradRateComparisonTotal);
-
-      gradRateComparisonEthnicity = verticalGroupBar()
-         .data(defaultData)
-         .id("gradRateComparisonEthnicity");
-      d3.select("#gradRateComparisonEthnicity").call(gradRateComparisonEthnicity);
-
-      gradRateComparisonSubgroup = verticalGroupBar()
-         .data(defaultData)
-         .id("gradRateComparisonSubgroup");
-      d3.select("#gradRateComparisonSubgroup").call(gradRateComparisonSubgroup);
-
-      satComparisonTotal = verticalGroupBar()
-         .data(defaultData)
-         .id("satComparisonTotal");
-      d3.select("#satComparisonTotal").call(satComparisonTotal);
-
-      satComparisonEthnicity = verticalGroupBar()
-         .data(defaultData)
-         .id("satComparisonEthnicity");
-      d3.select("#satComparisonEthnicity").call(satComparisonEthnicity);
-
-      satComparisonSubgroup = verticalGroupBar()
-         .data(defaultData)
-         .id("satComparisonSubgroup");
-      d3.select("#satComparisonSubgroup").call(satComparisonSubgroup);
-
-      for (let k = 0; k < analysisTableNames.length; k++) {
-         // let analysisTableName = analysisTableNames[k];
-         let analysisTableID = "#" + analysisTableNames[k]; //analysisTableName;
-
-         let analysisTableOptions = initializeTable(analysisTableID);
-         var analysisGridDiv = document.querySelector(analysisTableID);
-         analysisGridApi[k] = agGrid.createGrid(analysisGridDiv, analysisTableOptions);
+      } else {
+         analysisCharts[i].data(chartData).id(chartIds[i]);
       }
+   };
 
-      // academicAnalysisPage.initialize = true;
+   // Analysis Tables //
+   const tabledata = yearData.filter((obj, index) => !(obj.Year > Number(year)));
 
-   // } 
-   // else {   }
-      // // Get table/chart data and build tables
-      // if (typeTab == "k8Tab") {
-      //    if (k8Tab == "ireadTab") {
+   let analysisTableOptions;
 
-            // // Single Year Comparison: IREAD Proficiency by Total
-            // let ireadTotalData = getAnalysisChartData(
-            //    yearData, total, "IREAD", state
-            // );
+   for (let i=0; i < tableIds.length; i++) {
 
-            // if (!ireadTotalData || !ireadTotalData.length) {
-            //    ireadTotalChartData = [];
-            // }
-            // else {
-            //    let ireadTotalColumns = Object.keys(
-            //       ireadTotalData.find(d => d["School Name"] === schoolName)
-            //    );
-            //    let ireadTotalFilteredData = filterKeys(
-            //       ireadTotalData, ireadTotalColumns
-            //    );
-            //    let itreadTotalTransposedData = transposeData(
-            //       ireadTotalFilteredData, "School Name"
-            //    );
-            //    var ireadTotalChartData = processBarData(itreadTotalTransposedData);
-            //    ireadTotalChartData.push(colorState);
-            // }
-            // ireadComparisonTotal.data(ireadTotalChartData).id("ireadComparisonTotal");
+      let analysisTableID = "#" + tableIds[i];
+      const analysisTableGridDiv = document.querySelector(analysisTableID);
 
-            // // Single Year Comparison: IREAD Proficiency by Ethnicity
-            // let ireadEthnicityData = getAnalysisChartData(
-            //    yearData, ethnicity, "IREAD", state
-            // );
+      let analysisTableData = getAnalysisTableData(
+         tabledata, categories[i], subjects[i], state, colorState
+      );
 
-            // if (!ireadEthnicityData || !ireadEthnicityData.length) {
-            //    ireadEthnicityChartData = [];
-            // }
-            // else {
-            //    let ireadEthnicityColumns = Object.keys(
-            //       ireadEthnicityData.find(d => d["School Name"] === schoolName)
-            //    );
-            //    let ireadEthnicityFilteredData = filterKeys(
-            //       ireadEthnicityData, ireadEthnicityColumns
-            //    );
-            //    let ireadEthnicityTransposedData = transposeData(
-            //       ireadEthnicityFilteredData, "School Name"
-            //    );
-            //    var ireadEthnicityChartData = processBarData(
-            //       ireadEthnicityTransposedData
-            //    );
-            //    ireadEthnicityChartData.push(colorState);
-            // }
-            // ireadComparisonEthnicity.data(ireadEthnicityChartData)
-            //    .id("ireadComparisonEthnicity");
-
-            // // Single Year Comparison: IREAD Proficiency by Subgroup
-            // let ireadSubgroupData = getAnalysisChartData(
-            //    yearData, subgroup, "IREAD", state
-            // );
-
-            // if (!ireadSubgroupData || !ireadSubgroupData.length) {
-            //    ireadSubgroupChartData = [];
-            // }
-            // else {
-            //    let ireadSubgroupColumns = Object.keys(
-            //       ireadSubgroupData.find(d => d["School Name"] === schoolName)
-            //    );
-            //    let ireadSubgroupFilteredData = filterKeys(
-            //       ireadSubgroupData, ireadSubgroupColumns
-            //    );
-            //    let ireadSubgroupTransposedData = transposeData(
-            //       ireadSubgroupFilteredData, "School Name"
-            //    );
-            //    var ireadSubgroupChartData = processBarData(
-            //       ireadSubgroupTransposedData
-            //    );
-            //    ireadSubgroupChartData.push(colorState);
-            // }
-            // ireadComparisonSubgroup.data(ireadSubgroupChartData)
-            //    .id("ireadComparisonSubgroup");
-         // }
-         // else {
-         //    // Single Year Comparison: ELA Proficiency by Total
-         //    let elaILEARNTotalData = getAnalysisChartData(
-         //       yearData, total, subject[0], state
-         //    );
-
-         //    if (!elaILEARNTotalData || !elaILEARNTotalData.length) {
-         //       elaILEARNTotalChartData = [];
-         //    }
-         //    else {
-         //       let elaILEARNTotalColumns = Object.keys(
-         //          elaILEARNTotalData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let elaILEARNFilteredData = filterKeys(
-         //          elaILEARNTotalData, elaILEARNTotalColumns
-         //       );
-         //       let elaILEARNTotalTransposedData = transposeData(
-         //          elaILEARNFilteredData, "School Name"
-         //       );
-         //       var elaILEARNTotalChartData = processBarData(
-         //          elaILEARNTotalTransposedData
-         //       );
-         //       elaILEARNTotalChartData.push(colorState);
-         //    }
-         //    elaILEARNComparisonTotal.data(elaILEARNTotalChartData)
-         //       .id("elaILEARNComparisonTotal");
-
-         //    // Single Year Comparison: ELA Proficiency by Grade
-         //    let elaILEARNGradeData = getAnalysisChartData(
-         //       yearData, grade, subject[0], state
-         //    );
-
-         //    if (!elaILEARNGradeData || !elaILEARNGradeData.length) {
-         //       elaILEARNGradeChartData = [];
-         //    }
-         //    else {
-         //       let elaILEARNGradeColumns = Object.keys(
-         //          elaILEARNGradeData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let elaILEARNGradeFilteredData = filterKeys(
-         //          elaILEARNGradeData, elaILEARNGradeColumns
-         //       );
-         //       let elaILEARNGradeTransposedData = transposeData(
-         //          elaILEARNGradeFilteredData, "School Name"
-         //       );
-         //       var elaILEARNGradeChartData = processBarData(
-         //          elaILEARNGradeTransposedData
-         //       );
-         //       elaILEARNGradeChartData.push(colorState);
-         //    }
-         //    elaILEARNComparisonGrade.data(elaILEARNGradeChartData)
-         //       .id("elaILEARNComparisonGrade");
-
-         //    // Single Year Comparison: ELA Proficiency by Ethnicity
-         //    let elaILEARNGradethnicityData = getAnalysisChartData(
-         //       yearData, ethnicity, subject[0], state
-         //    );
-
-         //    if (!elaILEARNGradethnicityData || !elaILEARNGradethnicityData.length) {
-         //       elaILEARNGradethnicityChartData = [];
-         //    }
-         //    else {
-         //       let elaILEARNGradethnicityColumns = Object.keys(
-         //          elaILEARNGradethnicityData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let elaILEARNGradethnicityFilteredData = filterKeys(
-         //          elaILEARNGradethnicityData, elaILEARNGradethnicityColumns
-         //       );
-         //       let elaILEARNGradethnicityTransposedData = transposeData(
-         //          elaILEARNGradethnicityFilteredData, "School Name"
-         //       );
-         //       var elaILEARNGradethnicityChartData = processBarData(
-         //          elaILEARNGradethnicityTransposedData
-         //       );
-         //       elaILEARNGradethnicityChartData.push(colorState);
-         //    }
-         //    elaILEARNComparisonEthnicity.data(elaILEARNGradethnicityChartData)
-         //       .id("elaILEARNComparisonEthnicity");
-
-         //    //Single Year Comparison: ELA Proficiency by Subgroup
-         //    let elaILEARNSubgroupData = getAnalysisChartData(
-         //       yearData, subgroup, subject[0], state
-         //    );
-
-         //    if (!elaILEARNSubgroupData || !elaILEARNSubgroupData.length) {
-         //       elaILEARNSubgroupChartData = [];
-         //    }
-         //    else {
-         //       let elaILEARNSubgroupColumns = Object.keys(
-         //          elaILEARNSubgroupData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let elaILEARNSubgroupFilteredData = filterKeys(
-         //          elaILEARNSubgroupData, elaILEARNSubgroupColumns
-         //       );
-         //       let elaILEARNSubgroupTransposedData = transposeData(
-         //          elaILEARNSubgroupFilteredData, "School Name"
-         //       );
-         //       var elaILEARNSubgroupChartData = processBarData(
-         //          elaILEARNSubgroupTransposedData
-         //       );
-         //       elaILEARNSubgroupChartData.push(colorState);
-         //    }
-         //    elaILEARNComparisonSubgroup.data(elaILEARNSubgroupChartData)
-         //       .id("elaILEARNComparisonSubgroup");
-
-         //    // Single Year Comparison: Math Proficiency by Total
-         //    let mathILEARNTotalData = getAnalysisChartData(
-         //       yearData, total, subject[1], state
-         //    );
-
-         //    if (!mathILEARNTotalData || !mathILEARNTotalData.length) {
-         //       mathILEARNTotalChartData = [];
-         //    }
-         //    else {
-         //       let mathILEARNTotalColumns = Object.keys(
-         //          mathILEARNTotalData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let mathILEARNTotalFilteredData = filterKeys(
-         //          mathILEARNTotalData, mathILEARNTotalColumns
-         //       );
-         //       let mathILEARNTotalTransposedData = transposeData(
-         //          mathILEARNTotalFilteredData, "School Name"
-         //       );
-         //       var mathILEARNTotalChartData = processBarData(
-         //          mathILEARNTotalTransposedData
-         //       );
-         //       mathILEARNTotalChartData.push(colorState);
-         //    }
-         //    mathILEARNComparisonTotal.data(mathILEARNTotalChartData)
-         //       .id("mathILEARNComparisonTotal");
-
-         //    // Single Year Comparison: Math Proficiency by Grade
-         //    let mathILEARNGradeData = getAnalysisChartData(
-         //       yearData, grade, subject[0], state
-         //    );
-
-         //    if (!mathILEARNTotalData || !mathILEARNTotalData.length) {
-         //       mathILEARNGradeChartData = [];
-         //    }
-         //    else {
-         //       let mathILEARNGradeColumns = Object.keys(
-         //          mathILEARNGradeData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let mathILEARNGradeFilteredData = filterKeys(
-         //          mathILEARNGradeData, mathILEARNGradeColumns
-         //       );
-         //       let mathILEARNGradeTransposedData = transposeData(
-         //          mathILEARNGradeFilteredData, "School Name"
-         //       );
-         //       var mathILEARNGradeChartData = processBarData(
-         //          mathILEARNGradeTransposedData
-         //       );
-         //       mathILEARNGradeChartData.push(colorState);
-         //    }
-         //    mathILEARNComparisonGrade.data(mathILEARNGradeChartData)
-         //       .id("mathILEARNComparisonGrade");
-
-         //    // Single Year Comparison: ELA Proficiency by Ethnicity
-         //    let mathILEARNEthnicityData = getAnalysisChartData(
-         //       yearData, ethnicity, subject[0], state
-         //    );
-
-         //    if (!mathILEARNEthnicityData || !mathILEARNEthnicityData.length) {
-         //       mathILEARNEthnicityChartData = [];
-         //    }
-         //    else {
-         //       let mathILEARNEthnicityColumns = Object.keys(
-         //          mathILEARNEthnicityData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let mathILEARNEthnicityFilteredData = filterKeys(
-         //          mathILEARNEthnicityData, mathILEARNEthnicityColumns
-         //       );
-         //       let mathILEARNEthnicityTransposedData = transposeData(
-         //          mathILEARNEthnicityFilteredData, "School Name"
-         //       );
-         //       var mathILEARNEthnicityChartData = processBarData(
-         //          mathILEARNEthnicityTransposedData
-         //       );
-         //       mathILEARNEthnicityChartData.push(colorState);
-         //    }
-         //    mathILEARNComparisonEthnicity.data(mathILEARNEthnicityChartData)
-         //       .id("mathILEARNComparisonEthnicity");
-
-         //    //Single Year Comparison: ELA Proficiency by Subgroup
-         //    let mathILEARNSubgroupData = getAnalysisChartData(
-         //       yearData, subgroup, subject[0], state
-         //    );
-
-         //    if (!mathILEARNSubgroupData || !mathILEARNSubgroupData.length) {
-         //       mathILEARNSubgroupChartData = [];
-         //    }
-         //    else {
-         //       let mathILEARNSubgroupColumns = Object.keys(
-         //          mathILEARNSubgroupData.find(d => d["School Name"] === schoolName)
-         //       );
-         //       let mathILEARNSubgroupFilteredData = filterKeys(
-         //          mathILEARNSubgroupData, mathILEARNSubgroupColumns
-         //       );
-         //       let mathILEARNSubgroupTransposedData = transposeData(
-         //          mathILEARNSubgroupFilteredData, "School Name"
-         //       );
-         //       var mathILEARNSubgroupChartData = processBarData(
-         //          mathILEARNSubgroupTransposedData
-         //       );
-         //       mathILEARNSubgroupChartData.push(colorState);
-         //    }
-         //    mathILEARNComparisonSubgroup.data(mathILEARNSubgroupChartData)
-         //       .id("mathILEARNComparisonSubgroup");
-         // }
-      // };
-
-      if (typeTab == "hsTab") {
-         if (hsTab == "gradTab") {
-
-            // Single Year Comparison: Grad Rate Total
-            let gradRateTotalData = getAnalysisChartData(
-               yearData, gradTotal, subject[0], state
-            );
-
-            if (!gradRateTotalData || !gradRateTotalData.length) {
-               gradRateTotalChartData = []
-            }
-            else {
-            let gradRateTotalColumns = Object.keys(
-               gradRateTotalData.find(d => d["School Name"] === schoolName)
-            );
-            let gradRateTotalFilteredData = filterKeys(
-               gradRateTotalData, gradRateTotalColumns
-            );
-            let gradRateTotalTransposedData = transposeData(
-               gradRateTotalFilteredData, "School Name"
-            );
-            var gradRateTotalChartData = processBarData(
-               gradRateTotalTransposedData
-            );
-            gradRateTotalChartData.push(colorState);
-            };
-            gradRateComparisonTotal.data(gradRateTotalChartData)
-               .id("gradRateComparisonTotal");
-
-            // Single Year Comparison: Grad Rate by Ethnicity
-            let gradRateEthnicityData = getAnalysisChartData(
-               yearData, ethnicity, subject[0], state
-            );
-
-            if (!gradRateEthnicityData || !gradRateEthnicityData.length) {
-               gradRateEthnicityChartData = []
-            }
-            else {
-               let gradRateEthnicityColumns = Object.keys(
-                  gradRateEthnicityData.find(d => d["School Name"] === schoolName)
-               );
-               let gradRateEthnicityFilteredData = filterKeys(
-                  gradRateEthnicityData, gradRateEthnicityColumns
-               );
-               let gradRateEthnicityTransposedData = transposeData(
-                  gradRateEthnicityFilteredData, "School Name"
-               );
-               var gradRateEthnicityChartData = processBarData(
-                  gradRateEthnicityTransposedData
-               );
-               gradRateEthnicityChartData.push(colorState);
-            }
-            gradRateComparisonEthnicity.data(gradRateEthnicityChartData)
-               .id("gradRateComparisonEthnicity");
-
-            //Single Year Comparison: Grad Rate by Subgroup
-            let gradRateSubgroupData = getAnalysisChartData(
-               yearData, subgroup, subject[0], state
-            );
-
-            if (!gradRateSubgroupData || !gradRateSubgroupData.length) {
-               gradRateSubgroupChartData = []
-            }
-            else {
-               let gradRateSubgroupColumns = Object.keys(
-                  gradRateSubgroupData.find(d => d["School Name"] === schoolName)
-               );
-               let gradRateSubgroupFilteredData = filterKeys(
-                  gradRateSubgroupData, gradRateSubgroupColumns
-               );
-               let gradRateSubgroupTransposedData = transposeData(
-                  gradRateSubgroupFilteredData, "School Name"
-               );
-               var gradRateSubgroupChartData = processBarData(
-                  gradRateSubgroupTransposedData
-               );
-               gradRateSubgroupChartData.push(colorState);
-            }
-            gradRateComparisonSubgroup.data(gradRateSubgroupChartData)
-               .id("gradRateComparisonSubgroup");
-         }
-         else {
-            // Single Year Comparison: SAT Total
-            let satTotalData = getAnalysisChartData(
-               yearData, total, subject[0], state
-            );
-
-            if (!satTotalData || !satTotalData.length) {
-                  satTotalChartData = [];
-            }
-            else {
-               let satTotalColumns = Object.keys(
-                  satTotalData.find(d => d["School Name"] === schoolName)
-               );
-               let satTotalFilteredData = filterKeys(
-                  satTotalData, satTotalColumns
-               );
-               let satTotalTransposedData = transposeData(
-                  satTotalFilteredData, "School Name"
-               );
-               var satTotalChartData = processBarData(
-                  satTotalTransposedData
-               );
-               satTotalChartData.push(colorState);
-            }
-            satComparisonTotal.data(satTotalChartData).id("satComparisonTotal");
-
-            // Single Year Comparison: SAT by Ethnicity
-            let satEthnicityData = getAnalysisChartData(
-               yearData, ethnicity, subject[0], state
-            );
-
-            if (!satEthnicityData || !satEthnicityData.length) {
-                  satEthnicityChartData = [];
-            }
-            else {
-               let satEthnicityColumns = Object.keys(
-                  satEthnicityData.find(d => d["School Name"] === schoolName)
-               );
-               let satEthnicityFilteredData = filterKeys(
-                  satEthnicityData, satEthnicityColumns
-               );
-               let satEthnicityTransposedData = transposeData(
-                  satEthnicityFilteredData, "School Name"
-               );
-               var satEthnicityChartData = processBarData(
-                  satEthnicityTransposedData
-               );
-               satEthnicityChartData.push(colorState);
-            }
-            satComparisonEthnicity.data(satEthnicityChartData)
-               .id("satComparisonEthnicity");
-
-            //Single Year Comparison: SAT by Subgroup
-            let satSubgroupData = getAnalysisChartData(
-               yearData, subgroup, subject[0], state
-            );
-
-            if (!satSubgroupData || !satSubgroupData.length) {
-                  satSubgroupChartData = [];
-            }
-            else {
-               let satSubgroupColumns = Object.keys(
-                  satSubgroupData.find(d => d["School Name"] === schoolName)
-               );
-               let satSubgroupFilteredData = filterKeys(
-                  satSubgroupData, satSubgroupColumns
-               );
-               let satSubgroupTransposedData = transposeData(
-                  satSubgroupFilteredData, "School Name"
-               );
-               var satSubgroupChartData = processBarData(
-                  satSubgroupTransposedData
-               );
-               satSubgroupChartData.push(colorState);
-            }
-            satComparisonSubgroup.data(satSubgroupChartData)
-               .id("satComparisonSubgroup");
-         };
-      };
-
-      /* Update Tables */
-      let analysisTableData,
-          analysisTableID,
-          analysisCatList,
-          analysisTableSubjects,
-          analysisTableStartingIndex,
-          analysisTableCategories;
-
-      // Remove objects with years > the selected year
-      const tabledata = yearData.filter((obj, index) => !(obj.Year > Number(year)));
-
-      if (typeTab == "k8Tab") {
-         if (k8Tab == "ireadTab") {
-            analysisTableStartingIndex = 0;
-            analysisTableSubjects = ["IREAD", "IREAD", "IREAD"];
-            analysisTableCategories = [total, ethnicity, subgroup];
-         } else {
-            analysisTableStartingIndex = 3;
-            analysisTableSubjects = [
-               "ELA", "ELA", "ELA", "ELA", "Math", "Math", "Math", "Math"
-            ];
-            analysisTableCategories = [
-               total, grade, ethnicity, subgroup, total, grade, ethnicity, subgroup
-            ];
-         }
-      } else if (typeTab == "hsTab") {
-         if (hsTab == "gradTab") {
-            analysisTableStartingIndex = 11;
-            analysisTableSubjects = ["Graduation", "Graduation", "Graduation"];
-            analysisTableCategories = [gradTotal, ethnicity, subgroup];
-         }
-         } else {
-            analysisTableStartingIndex = 14;
-            analysisTableSubjects = ["SAT", "SAT", "SAT"];
-            analysisTableCategories = [total, ethnicity, subgroup];
-      }
-
-      for (let i=0; i < (analysisTableSubjects.length); i++) {
-         let analysisTableNum = analysisTableStartingIndex + i
-
-         analysisTableID = analysisGridApi[analysisTableNum].getGridId()
-         analysisTableData = getAnalysisTableData(
-            tabledata, analysisTableCategories[i], analysisTableSubjects[i],
-            state, colorState
-         );
-
-// TODO: Determine if we even need to create a table if no data exists
-
-         let analysisTableOptions;
-
-         if (!analysisTableData || !analysisTableData.length) {
-            analysisTableOptions = {
-               columnDefs: [],
-               rowData: [],
-               suppressNoRowsOverlay: false,
-               overlayNoRowsTemplate: '<span style="padding: 10px; border: 2px solid #444; background: lightgoldenrodyellow;">No data to display.</span>',
-            };
-
-            // hide table without data
-            const tableContainer = analysisTableID.replace(
-               "#analysis", "analysis-container"
-            );
-            const emptyTable = document.getElementById(tableContainer);
-            emptyTable.style.display = 'none';
-         }
-         else {
+      if (!analysisTableData || !analysisTableData.length) {
+         analysisTableOptions = emptyTableOptions;
+         analysisTableGridDiv.style.setProperty('--ag-borders-critical', 'none');
+         // hide table without data
+         // const tableContainer = analysisTableID.replace("#analysis", "analysis-container");
+         // const emptyTable = document.getElementById(tableContainer);
+         // emptyTable.style.display = 'none';
+      } else {
 
          let missingCategories = analysisTableData.pop()
          let missingString;
@@ -2761,61 +1986,43 @@ async function academicAnalysisPage(data, state) {
             analysisMsgDiv.innerHTML = missingString;
          };
 
-            analysisTableOptions = createAnalysisTable(
-               analysisTableData, analysisTableID
-            );
+         analysisTableOptions = createAnalysisTable(analysisTableData, tableIds[i]);
+         analysisTableGridDiv.style.setProperty('--ag-borders-critical', 'solid 1px');
+      }
 
-            // ensure table with data is displayed
-            const tableContainer = analysisTableID.replace(
-               "#analysis", "analysis-container"
-            );
-            const emptyTable = document.getElementById(tableContainer);
-            emptyTable.style.display = "flex";
-         };
+      if (Boolean(analysisGridApi[i] && !analysisGridApi[i].isDestroyed())) {
+         if (tableIds[i] == analysisGridApi[i].getGridId()) {
 
-      // reset columndefs and rowdata or else table will have empty cols.
-      analysisGridApi[analysisTableNum].setGridOption(
-         "columnDefs", analysisTableOptions.columnDefs
-      );
-      analysisGridApi[analysisTableNum].setGridOption("rowData", analysisTableData);
+            analysisGridApi[i].setGridOption("columnDefs", analysisTableOptions.columnDefs);
+            analysisGridApi[i].setGridOption("rowData", analysisTableData);
+         } else {
+            analysisGridApi[i].destroy();
+            analysisGridApi[i] = agGrid.createGrid(analysisTableGridDiv, analysisTableOptions); // create
+            // // ensure table with data is displayed
+            // const tableContainer = analysisTableID.replace(
+            //    "#analysis", "analysis-container"
+            // );
+            // const emptyTable = document.getElementById(tableContainer);
+            // emptyTable.style.display = "flex";
+         }
+      } else {
+         analysisGridApi[i] = agGrid.createGrid(analysisTableGridDiv, analysisTableOptions); // create
       }
    }
+};
+
+
 // TODO: ADD Multi-Year Analysis Page
-// };
 
-
-// Waits until an element has a non-empty .value
-function waitForElementValue(id) {
-  return new Promise((resolve) => {
-    // Return immediately if it already exists
-    const existingEl = document.getElementById(id);
-
-    if (existingEl.value) return resolve(existingEl);
-
-    const observer = new MutationObserver(() => {
-      const el = document.getElementById(id);
-      if (el.value) {
-        observer.disconnect(); // Stop watching once found
-        resolve(el);
-      }
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-  });
-}
 
 /* Initialize App */
-// Preload all charts on all tabs on first load
 if (document.readyState !== "loading") {
 
-   // TODO: Add blank loading screen!
+// TODO: Add blank loading screen! //
 
    console.log("Initializing . . . ")
 
-   // set state for all tabs
+   // set state for tabs
    uiState.setState({
       page_tab: document.querySelector(".tab.main.active").id,
       k8_tab: document.querySelector(".tab.k8info.active").id,
@@ -2826,9 +2033,8 @@ if (document.readyState !== "loading") {
 
    await setCorpList()
 
-   // due to the way code is executed, we want to wait
-   // a few milliseconds until schoolSelect is fully
-   // populated until moving on
+   // due to the way code is executed, we want to wait a few milliseconds
+   // until schoolSelect is fully populated until moving on
    await(waitForElementValue("schoolSelect"))
 
    // type and sub_type are set in setSchoolList() - initialize
@@ -2840,8 +2046,8 @@ if (document.readyState !== "loading") {
       comparison_schools: document.getElementById("comparisonSelect").value,
    });
 
-   const rawComparisonList = await loadComparisonSchools(uiState.getState());
-   await setComparisonList(rawComparisonList, uiState.getState());
+   // const rawComparisonList = await loadComparisonSchools(uiState.getState());
+   // await setComparisonList(rawComparisonList, uiState.getState());
 
    console.log("STATE - INITIALIZE")
    console.log(uiState.getState())
@@ -2852,12 +2058,11 @@ if (document.readyState !== "loading") {
    document.querySelector(".analysisnav").classList.remove("open");
 
    const demographicData = await getDemographicData(uiState.getState());
-
    demographicsPage(demographicData, uiState.getState());
 };
 
-d3.select(window).on("resize", resize);
 
+d3.select(window).on("resize", resize);
 async function resize() {
 // TODO: prob better way to do this- at this point setting size
 // as half the value of the innerwidth of the window

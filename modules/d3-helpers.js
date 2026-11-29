@@ -2488,7 +2488,6 @@ function horizontalStackedBar() {
   return chart;
 }; // end stackedBar
 
-
 // Analysis Grouped Bar //
 // https://dataviz.unhcr.org/tools/d3/d3_grouped_column_chart.html
 // https://nocommandline.com/blog/building-a-responsive-d3-js-chart/
@@ -2591,6 +2590,8 @@ function verticalGroupBar() {
       const svgWidth = width + margin.left + margin.right;
 
       updateData = function() {
+
+        // TODO: CHECK EMPTY CHART HERE //
 
         // display empty svg is there is no data
         if (!data || !data.length) {

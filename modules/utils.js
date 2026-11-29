@@ -5,9 +5,32 @@
 // date:     03.11.25 
 
 
+
+// Waits until an element has a non-empty .value
+function waitForElementValue(id) {
+  return new Promise((resolve) => {
+    // Return immediately if it already exists
+    const existingEl = document.getElementById(id);
+
+    if (existingEl.value) return resolve(existingEl);
+
+    const observer = new MutationObserver(() => {
+      const el = document.getElementById(id);
+      if (el.value) {
+        observer.disconnect(); // Stop watching once found
+        resolve(el);
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  });
+}
+
 // remove "n" elements from the front of an array
 const dropElements = (arr, n = 1) => arr.slice(n);
-
 
 // not exactly sure what this is for
 function toString(o) {
