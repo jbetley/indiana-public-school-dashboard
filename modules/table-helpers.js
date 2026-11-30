@@ -235,14 +235,14 @@ function getAnalysisTableData(data, category, subject, selection, colors) {
       }
   
       // add relevant year to obj and then push to array
-      eachYear["Category"] = data[i]["School Name"]
+      eachYear["School Name"] = data[i]["School Name"]    // ["Category"]
       filteredData.push(eachYear);
     };
   
     // filter out categories where the school has no data (note: this keeps
     // insuffient n-size value "***")
     let schoolColumns = Object.keys(
-      filteredData.find(d => d["Category"] === schoolName)
+      filteredData.find(d => d["School Name"] === schoolName) // ["Category"]
     );
 
     // if selected school has insufficent data for all categories (e.g.,
@@ -252,8 +252,8 @@ function getAnalysisTableData(data, category, subject, selection, colors) {
     let originalData = structuredClone(filteredData);
 
     // use this data copy to test for sets with all insufficiency
-    let schoolDataObject = filteredData.find(o => o.Category === schoolName);
-    delete schoolDataObject.Category;
+    let schoolDataObject = filteredData.find(o => o["School Name"] === schoolName); // o.Category
+    delete schoolDataObject["School Name"];   // .Category;
   
     const allInsufficient = Object.values(schoolDataObject)
       .every((value) => value === "***");
@@ -268,7 +268,7 @@ function getAnalysisTableData(data, category, subject, selection, colors) {
 
       // Add color as separate column to table
       finalData = academicData.map(item1 => {
-        const matchingItem = colors.find(item2 => item2.school === item1.Category);
+        const matchingItem = colors.find(item2 => item2.school === item1["School Name"]); //.Category);
         if (matchingItem) {
           return { ...item1, Color: matchingItem.color };
         } else {
@@ -277,7 +277,7 @@ function getAnalysisTableData(data, category, subject, selection, colors) {
       });
     
       // Get a list of the categories where school has no data
-      let schoolCategories = schoolColumns.filter(i => i !== "Category")
+      let schoolCategories = schoolColumns.filter(i => i !== "School Name")   // "Category"
       let missingCategories = category.filter((e) => !schoolCategories.includes(e));
       
       finalData.push(missingCategories)
@@ -293,8 +293,8 @@ function createAnalysisTable(data, tableID) {
   }, {}));
 
   // Move "Category" to front of Array (and remove color from cols)
-  keys = keys.filter(item => item != "Category" && item != "Color");
-  keys.unshift("Category")
+  keys = keys.filter(item => item != "School Name" && item != "Color");
+  keys.unshift("School Name")
 
   let columns = keys.map(field => ({field}));
 
@@ -302,7 +302,7 @@ function createAnalysisTable(data, tableID) {
   // TODO: Adjust size of category depending on number of cols
   // cell-renderer adds the appropriately colored sqaure in front of school name
   columns.forEach(function(e) {
-    if (e.field == "Category") {
+    if (e.field == "School Name") {
       e.cellRenderer = function(params) {
         let name = params.value;
         let color = params.data.Color

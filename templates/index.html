@@ -588,8 +588,6 @@ async function setComparisonList(data, state) {
       comparison_schools: defaultSelections
    });
 
-   console.log(uiState.getState())
-
    comparisonSelect.setSelected(defaultSelections);
 };
 
@@ -620,7 +618,10 @@ const comparisonSelect = new SlimSelect({
   }
 });
 
-comparisonSelection.addEventListener("change", function () {
+// TODO: This seems delayed - work out why //
+
+
+comparisonSelection.addEventListener("change", async () => {
 
    // show message when maximum # of schools have been selected
    const msgDiv = document.getElementById("max-message");
@@ -637,13 +638,21 @@ comparisonSelection.addEventListener("change", function () {
       setTimeout(() => {
          msgElement.remove();
       }, 4000);
-      } else {
-         // remove if selections are reduced
-         const msgElement = msgDiv.querySelector('.ss-max-selection-message');
-         if (msgElement) {
-            msgElement.remove();
-         }
+   } else {
+      // remove if selections are reduced
+      const msgElement = msgDiv.querySelector('.ss-max-selection-message');
+      if (msgElement) {
+         msgElement.remove();
+      }
    }
+
+
+   uiState.setState({
+      comparison_schools:    comparisonSelect.getSelected()
+   });
+
+   const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+   academicAnalysisPage(academicAnalysisData, uiState.getState())
 });
 
 
@@ -658,11 +667,11 @@ yearSelection.addEventListener("change", async () => {
 
    if (state.page_tab === "analysisTab") {
 
-      const rawComparisonList = await loadComparisonSchools(uiState.getState());
-      await setComparisonList(rawComparisonList, uiState.getState());
+      const rawComparisonList = await loadComparisonSchools(state);
+      await setComparisonList(rawComparisonList, state);
 
       const academicAnalysisData = await getAcademicAnalysisData(state);
-      academicAnalysisPage(academicAnalysisData, state)
+      academicAnalysisPage(academicAnalysisData, uiState.getState())
    }
    else if (state.page_tab === "infoTab")  {
       
@@ -865,8 +874,8 @@ schoolSelection.addEventListener("change", async () => {
       const rawComparisonList = await loadComparisonSchools(uiState.getState());
       await setComparisonList(rawComparisonList, uiState.getState());
 
-      const academicAnalysisData = await getAcademicAnalysisData(state);
-      academicAnalysisPage(academicAnalysisData, state)
+      const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+      academicAnalysisPage(academicAnalysisData, uiState.getState())
    };
 });
 
@@ -1295,17 +1304,18 @@ async function navigateHandler(e) {
 
             // TODO: This may be wrong
             const rawComparisonList = await loadComparisonSchools(uiState.getState());
+            console.log(rawComparisonList)
             await setComparisonList(rawComparisonList, uiState.getState());
       };
 
-      const comp_school_list = comparisonSelect.getSelected();
+      // const comp_school_list = comparisonSelect.getSelected();
       
-      uiState.setState({
-         comparison_schools: comp_school_list
-      });
+      // uiState.setState({
+      //    comparison_schools: comp_school_list
+      // });
 
-      const academicAnalysisData = await getAcademicAnalysisData(state);
-      academicAnalysisPage(academicAnalysisData, state)
+      const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+      academicAnalysisPage(academicAnalysisData, uiState.getState())
    };
 };
 
@@ -1933,21 +1943,66 @@ async function academicAnalysisPage(data, state) {
       }
    };
 
+   const testData = yearData.filter((obj, index) => !(obj.Year > Number(year)));
+
    // Analysis Charts //
    for (let i = 0; i < chartIds.length; i++) {
+
       const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state)
+      // console.log(subjects[i])
+      // console.log(categories[i])
+      console.log("rawData")
+      console.log(rawData)
+      let testChartData = getAnalysisTableData(
+         testData, categories[i], subjects[i], state, colorState
+      );
+      console.log("test Table Data")
+      console.log(testChartData)
+
       const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
+      const totalColumns2 = Object.keys(testChartData.find(d => d["School Name"] === schoolName));
+      console.log("totalColumns")
+      console.log(totalColumns)
+      console.log("TEST totalColumns2")
+      console.log(totalColumns2)
+
       const filteredData = filterKeys(rawData, totalColumns);
+      const filteredData2 = filterKeys(testChartData, totalColumns);
+
+
+
+      console.log("filteredData")
+      console.log(filteredData)
+      console.log("TEST FILTERED DAYA")
+      console.log(filteredData2)
+
       const transposedData = transposeData(filteredData, "School Name");
+      const transposedData2 = transposeData(filteredData2, "School Name");
+      
+      console.log("transposedData")
+      console.log(transposedData)
+
+      console.log("transposedData2")
+      console.log(transposedData2)
+
+
       let chartData = processBarData(transposedData);
+      let chartData2 = processBarData(transposedData2);
+
       chartData.push(colorState);
+      chartData2.push(colorState);
+
+      console.log("chartData")
+      console.log(chartData)
+      console.log("chartData2")
+      console.log(chartData2)
 
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-         analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
+         analysisCharts[i] = verticalGroupBar().data(chartData2).id(chartIds[i]);
          d3.select("#" + chartIds[i]).call(analysisCharts[i]);
 
       } else {
-         analysisCharts[i].data(chartData).id(chartIds[i]);
+         analysisCharts[i].data(chartData2).id(chartIds[i]);
       }
    };
 
@@ -1964,7 +2019,8 @@ async function academicAnalysisPage(data, state) {
       let analysisTableData = getAnalysisTableData(
          tabledata, categories[i], subjects[i], state, colorState
       );
-
+      console.log("TABLE DATA")
+      console.log(analysisTableData)
       if (!analysisTableData || !analysisTableData.length) {
          analysisTableOptions = emptyTableOptions;
          analysisTableGridDiv.style.setProperty('--ag-borders-critical', 'none');

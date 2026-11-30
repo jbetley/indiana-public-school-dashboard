@@ -2637,10 +2637,12 @@ function verticalGroupBar() {
         const categoryKeys = Array.from(chartData).map(d => d[0]);
         // const entityKeys = Array.from(Array.from(chartData)[0][1]).map(d=>d[0]);
 
-        // const entityKeys = colorObject.map(function (obj) { return  obj.school });
         const entityKeys = colorObject.map(obj => obj.school);
-        // const colorList = colorObject.map(function (obj) { return  obj.color });
         const colorList = colorObject.map(obj => obj.color);
+
+        console.log("KEYSSS")
+        console.log(categoryKeys)
+        console.log(entityKeys)
 
         y.domain([0, 1]).nice();
         x0.domain(categoryKeys);

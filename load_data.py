@@ -658,7 +658,7 @@ def get_academic_data(*args):
         cur.execute(query_string, params["schools"])
     else:
         school_str = params["schools"][0]
-        query = f'SELECT * FROM "{school_table}" WHERE SchoolID IN = ?'
+        query = f'SELECT * FROM "{school_table}" WHERE SchoolID = ?'
         cur.execute(query, (school_str,))
         
     rows = cur.fetchall()
@@ -673,17 +673,6 @@ def get_academic_data(*args):
     
     return cleaned_df    
     
-    # query_string = f"""
-    #     SELECT *
-    #         FROM {school_table}
-    #         WHERE SchoolID == {school_str}"""  # noqa: S608 - IN ({school_str})
-           
-    # q = text(query_string)
-
-    # run = run_query(q, params)
-
-    # return run
-
 
 def get_available_years(*args):
     """Returns a list of years where the selected school has at least some data

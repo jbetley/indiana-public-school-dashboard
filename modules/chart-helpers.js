@@ -361,11 +361,11 @@ function getInfoChartData(data, category, subject, state) {
 };
 
 
-function getAnalysisChartData(data, category, subject, selection) {
+function getAnalysisChartData(data, category, subject, state) {
 
-  const type = selection.school_type;
-  const subtype = selection.school_subtype;
-  const schoolID = selection.school_id;
+  const type = state.school_type;
+  const subtype = state.school_subtype;
+  const schoolID = state.school_id;
   const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
 
   if (
@@ -373,7 +373,6 @@ function getAnalysisChartData(data, category, subject, selection) {
       (type == "K12" && (subtype == "K8" || subtype == "K12")) ||
       (typeof type === "undefined" && typeof subtype === "undefined")
   ) {
-
     if (['ELA', 'Math'].includes(subject)) {
         search_str = "|" + subject + " Proficient %"
     }
@@ -474,8 +473,8 @@ function getHSLineData(data, category, subject, type) {
 
 
 // process data for stackedBarCharts
-function getProficiencyBreakdown(data, categories, subject, selection) {
-  const year = selection.year;
+function getProficiencyBreakdown(data, categories, subject, state) {
+  const year = state.year;
   let yearData = data.filter((ele) => ele.Year === Number(year))[0];
   
   let rating = ["Below Proficiency", "Approaching Proficiency", "At Proficiency", "Above Proficiency"]
