@@ -1,8 +1,8 @@
 // Indiana Public School Academic Dashboard
 // table processing functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     11.25.26  
+// version:  0.9901
+// date:     11.30.26  
 
 
 // Academic Info Tables
@@ -134,12 +134,12 @@ function getTableData(data, category, subject, state) {
 };
 
 
-function getAnalysisTableData(data, category, subject, selection, colors) {
+function getAnalysisData(data, category, subject, selection, colors) {
     // Analysis Data Format - Single Year
     // Black|ELA: 0.015873015873015872
     // White|ELA: 0.013333333333333334
     // Hispanic|ELA: 0.0273972602739726
-    // Category: "Schooly McSchool1"
+    // School Name: "Schooly McSchool1"
   
     // academic analysis data - single year - comes in as an array of objects
     // for multiple schools, each representing a single year of data. Final
@@ -223,7 +223,6 @@ function getAnalysisTableData(data, category, subject, selection, colors) {
             Number(data[i][tested]) > 0 && Number(data[i][tested])
             == Number(data[i][tested])
           ) {
-  
             result = calcProficiency(data[i], proficient, tested)
             eachYear[proficiency] = result
           }
@@ -235,53 +234,69 @@ function getAnalysisTableData(data, category, subject, selection, colors) {
       }
   
       // add relevant year to obj and then push to array
-      eachYear["School Name"] = data[i]["School Name"]    // ["Category"]
+      eachYear["School Name"] = data[i]["School Name"]
       filteredData.push(eachYear);
     };
-  
-    // filter out categories where the school has no data (note: this keeps
-    // insuffient n-size value "***")
-    let schoolColumns = Object.keys(
-      filteredData.find(d => d["School Name"] === schoolName) // ["Category"]
+
+    // Find all categories (keys) with insufficent data to display in the chart
+    // e.g., no data or a mix of "***" and no data
+
+    // #1) the category is missing entirely
+    const allKeys = [...new Set(filteredData.flatMap(Object.keys))];
+    const missingCategory = category.filter(item => !allKeys.includes(item))
+
+    // #2) the category is a mix of *** and no data
+    const target = "***";
+
+    const matchingKeysLenient = allKeys.filter(key =>
+      filteredData.every(obj => !Object.hasOwn(obj, key) || obj[key] === target)
     );
 
-    // if selected school has insufficent data for all categories (e.g.,
-    // either tested or proficient is "***")- then we have no data to
-    // display
+    const missingCategories2 = [...matchingKeysLenient, ...missingCategory].sort((a, b) => a.localeCompare(b))
 
-    let originalData = structuredClone(filteredData);
 
-    // use this data copy to test for sets with all insufficiency
-    let schoolDataObject = filteredData.find(o => o["School Name"] === schoolName); // o.Category
-    delete schoolDataObject["School Name"];   // .Category;
+    // NOTE: THis along with the filterKeys() function below filters out categories
+    // where the "school" has no data
+    // let originalData = structuredClone(filteredData);
+    // let schoolColumns = Object.keys(
+    //   filteredData.find(d => d["School Name"] === schoolName)
+    // );
+
+// TODO: Is this necessary?
+    // // use this data copy to test for sets with all insufficiency
+    // let schoolDataObject = filteredData.find(o => o["School Name"] === schoolName);
+    // delete schoolDataObject["School Name"];
   
-    const allInsufficient = Object.values(schoolDataObject)
-      .every((value) => value === "***");
-  
-    let finalData;
-    
-    if (allInsufficient == true) {
-      finalData = [];
-    }
-    else {
-      let academicData = filterKeys(originalData, schoolColumns)
+    // const allInsufficient = Object.values(schoolDataObject)
+    //   .every((value) => value === "***");
+// TODO: Is this necessary?
 
-      // Add color as separate column to table
-      finalData = academicData.map(item1 => {
-        const matchingItem = colors.find(item2 => item2.school === item1["School Name"]); //.Category);
-        if (matchingItem) {
-          return { ...item1, Color: matchingItem.color };
-        } else {
-          return item1;
-        }
-      });
+    // let finalData;
+    // if (allInsufficient == true) {
+    //   finalData = [];
+    // }
+    // else {
+
+      // NOTE: This filters out categories where the school has no data, but other
+      // comparison schools might
+      // let academicData = filterKeys(originalData, schoolColumns)
+
+    // Add color as separate column to table
+    let finalData = filteredData.map(item1 => {   // academicData
+      const matchingItem = colors.find(item2 => item2.school === item1["School Name"]);
+      if (matchingItem) {
+        return { ...item1, Color: matchingItem.color };
+      } else {
+        return item1;
+      }
+    });
+  
+    // Get a list of the categories where school has no data
+    // let schoolCategories = schoolColumns.filter(i => i !== "School Name");
+    // let missingCategories = category.filter((e) => !schoolCategories.includes(e));
     
-      // Get a list of the categories where school has no data
-      let schoolCategories = schoolColumns.filter(i => i !== "School Name")   // "Category"
-      let missingCategories = category.filter((e) => !schoolCategories.includes(e));
-      
-      finalData.push(missingCategories)
-    }
+    finalData.push(missingCategories2)
+    // }
 
     return finalData
 };

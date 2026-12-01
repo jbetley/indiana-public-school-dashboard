@@ -3,8 +3,8 @@
 # calculation functions                 #
 #########################################
 # author:   jbetley (https://github.com/jbetley)
-# version:  0.9  # noqa: ERA001
-# date:     02/21/24
+# version:  0.9901  # noqa: ERA001
+# date:     11/30/26
 
 from typing import Tuple  # noqa: UP035
 
@@ -894,6 +894,7 @@ def calculate_comparison_school_list(
     schools["Low Grade"] = schools["Low Grade"].astype(int)
     schools["High Grade"] = schools["High Grade"].astype(int)
 
+    print(schools)
     school_grade_span = (
         schools.loc[schools["School ID"] == school_id][["Low Grade", "High Grade"]]
         .values[0]

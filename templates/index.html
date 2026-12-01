@@ -327,52 +327,29 @@
 
 // Indiana Public School Academic Dashboard
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     03.14.25
+// version:  0.9901
+// date:     11.30.26
 
 
-// TODO: REMOVE ENTIRELY
-// const getMaxYears = `${window.origin}/config`;
-// const yearResponse = await fetch(getMaxYears);
-// const maxYears = await yearResponse.json();
-// const curAcademicYear = maxYears.academic_year;
-// const curDemographicYear = maxYears.demographic_year;
-// TODO: REMOVE ENTIRELY //
+// const dropdownGroup = {
+//    comparisonSelection: document.getElementById("comparisonSelect"),
+//    yearSelection: document.getElementById("yearSelect"),
+//    corpSelection: document.getElementById("corpSelect"),
+//    schoolSelection: document.getElementById("schoolSelect"),
+// }
 
-const dropdownGroup = {
-   comparisonSelection: document.getElementById("comparisonSelect"),
-   yearSelection: document.getElementById("yearSelect"),
-   corpSelection: document.getElementById("corpSelect"),
-   schoolSelection: document.getElementById("schoolSelect"),
-}
-
-const buttonGroup = {
-   pageTab: document.querySelector(".tab.main.active").id,
-   typeTab: document.querySelector(".tab.type.active").id,
-   k8Tab: document.querySelector(".tab.k8info.active").id,
-   hsTab: document.querySelector(".tab.hsinfo.active").id,
-   analysisTab: document.querySelector(".tab.analysis.active").id,
-}
+// const buttonGroup = {
+//    pageTab: document.querySelector(".tab.main.active").id,
+//    typeTab: document.querySelector(".tab.type.active").id,
+//    k8Tab: document.querySelector(".tab.k8info.active").id,
+//    hsTab: document.querySelector(".tab.hsinfo.active").id,
+//    analysisTab: document.querySelector(".tab.analysis.active").id,
+// }
 
 const comparisonSelection = document.getElementById("comparisonSelect");
 const yearSelection = document.getElementById("yearSelect");
 const corpSelection = document.getElementById("corpSelect");
 const schoolSelection = document.getElementById("schoolSelect");
-
-// TODO: REMOVE ENTIRELY //
-// List of Corporation and School Names for dropdown
-// const allSchoolsUrl = `${window.origin}/load`;
-// const allSchoolsResponse = await fetch(allSchoolsUrl);
-// var allSchoolsObj = await allSchoolsResponse.json();     // GLOBAL
-
-// allSchoolsObj.forEach(function (obj) {
-//    obj["Corporation Name"] = obj["Corporation Name"] + " (" +
-//    toString(obj["Corporation ID"]) + ")";
-
-//    obj["School Name"] = obj["School Name"] + " (" +
-//    toString(obj["School ID"]) + ")";
-// });
-// TODO: REMOVE ENTIRELY //
 
 const emptyTableOptions = {
    columnDefs: [],
@@ -399,6 +376,7 @@ const corpSelect = new SlimSelect({
 
 
 async function setCorpList() {
+   console.log("IN SETCORPLIST")
    try {
       const response  = await fetch(`${window.origin}/init`);
 
@@ -418,6 +396,7 @@ async function setCorpList() {
          { ["Corporation ID"]: value, ["Corporation Name"]: text }) => ({ text, value }
       ));
 
+      console.log("CORPSELECT SETTING DATA")
       corpSelect.setData(subset);
 
       // set first school as default
@@ -425,6 +404,7 @@ async function setCorpList() {
          return obj.value;
       });
 
+      console.log("CORPSELECT SETTING SELECTED")
       corpSelect.setSelected(defaultSelection[0]);
       
       return defaultSelection[0]
@@ -438,6 +418,7 @@ async function setCorpList() {
 
 // Sets school list and year list - called whenever corpList is changed //
 async function setSchoolList(corp_id) {
+   console.log("SETTING SCHOOL LIST")
 
    const response = await fetch(`${window.origin}/schools`, {
       method: "POST",
@@ -506,9 +487,10 @@ var infoCharts = [],
     colorState = [];
 
 
-// TODO: State management
 
-// TODO: CHECK
+// TODO: General Maintenance //
+
+// https://www.grizzlypeaksoftware.com/library/vanilla-javascript-patterns-for-modern-browsers-9jkhhape
 // Memory leaks from event listeners. Every addEventListener without a corresponding
 // removeEventListener is a potential leak. When you remove elements from the DOM, 
 // their listeners persist if other code holds a reference. Use event delegation to 
@@ -552,7 +534,8 @@ const uiState = createStore({
    corp_id: null,
    school_type: null,
    year: null,
-   comparison_schools: [],
+   comp_list: [],
+   comp_prev: [],
    school_subtype: null,
    page_tab: null,
    k8_tab: null,
@@ -562,10 +545,9 @@ const uiState = createStore({
 });
 
 
-// This should be called: on init, on school change, and on
-// school type change
+// called on: init,school change, and school type change
 async function setComparisonList(data, state) {
-
+   console.log("SETTING COMPARISON LIST")
    let subset = data.map((
       { ["School ID"]: value, ["School Name"]: text }) => ({ text, value }
    ));
@@ -585,23 +567,26 @@ async function setComparisonList(data, state) {
    defaultSelections = defaultSelections.slice(0, 4);
 
    uiState.setState({
-      comparison_schools: defaultSelections
+      comp_list: defaultSelections,
+      comp_prev: defaultSelections
    });
 
    comparisonSelect.setSelected(defaultSelections);
 };
 
-async function getComparisonList() {
 
-   let state = uiState.getState();
-   const schoolIDs = state.comparison_schools;
+// async function getComparisonList() {
 
-   if (!Array.isArray(schoolIDs) || !schoolIDs.length || schoolIDs == undefined) {
-      schoolIDs = comparisonSelect.getSelected();
-      };
+//    let state = uiState.getState();
+//    const schoolIDs = state.comp_list;
 
-   return schoolIDs
-};
+//    if (!Array.isArray(schoolIDs) || !schoolIDs.length || schoolIDs == undefined) {
+//       schoolIDs = comparisonSelect.getSelected();
+//       };
+
+//    return schoolIDs
+// };
+
 
 /* Navigation */
 const comparisonSelect = new SlimSelect({
@@ -618,11 +603,25 @@ const comparisonSelect = new SlimSelect({
   }
 });
 
+
 // TODO: This seems delayed - work out why //
-
-
 comparisonSelection.addEventListener("change", async () => {
 
+   console.log("COMPARISON SELECT TRIGGERED")
+   const prevSelection = uiState.getState().comp_prev;
+   const curSelection = comparisonSelect.getSelected();
+   const curState = uiState.getState().comp_list;
+
+   console.log("COMPARISON")
+   console.log(curSelection)
+   console.log(curState)
+   console.log(prevSelection)
+
+   uiState.setState({
+      comp_prev: uiState.getState().comp_list
+   })
+
+   console.log(uiState.getState())
    // show message when maximum # of schools have been selected
    const msgDiv = document.getElementById("max-message");
 
@@ -646,21 +645,28 @@ comparisonSelection.addEventListener("change", async () => {
       }
    }
 
+   // prevent calls to build charts during the initial comparisonSelection build -
+   // only trigger when the currentSelection and current State are different.
+   if (!areArraysEqualUnordered(curSelection, curState) && curSelection.length != 0 &&
+      curState != "" && curState.length != 0) {
 
-   uiState.setState({
-      comparison_schools:    comparisonSelect.getSelected()
-   });
+      uiState.setState({
+         comp_list: curSelection
+      });
 
-   const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
-   academicAnalysisPage(academicAnalysisData, uiState.getState())
+      const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+      academicAnalysisPage(academicAnalysisData, uiState.getState())
+   } else {
+      uiState.setState({
+         comp_list: curSelection
+      });
+   }
 });
 
 
-// declare these here, but using event delegation in the
-// dropdown addEvent listener for processing
 yearSelection.addEventListener("change", async () => {
 
-   // change year state
+   console.log("YEAR SELECTION CHANGE")
    uiState.setState({ year: yearSelection.value });
    
    let state = uiState.getState();
@@ -686,8 +692,11 @@ yearSelection.addEventListener("change", async () => {
 });
 
 
-corpSelection.addEventListener("change", async () => {
+corpSelection.addEventListener("change", async (e) => {
 
+   console.log("CORP SELECTION CHANGE")
+   console.log(e)
+   console.log(e.target)
    const corpID = corpSelect.getSelected()[0];
 
    uiState.setState({ corp_id: corpID });
@@ -703,6 +712,7 @@ corpSelection.addEventListener("change", async () => {
 
 schoolSelection.addEventListener("change", async () => {
 
+   console.log("SCHOOL SELECTION CHANGE")
    const selectedSchool = event.target.selectedOptions[0];
 
    uiState.setState({
@@ -840,7 +850,6 @@ schoolSelection.addEventListener("change", async () => {
             });
          }
       }
-
       const academicInfoData = await getAcademicInfoData(state);
       academicInfoPage(academicInfoData, state)
    }
@@ -870,7 +879,6 @@ schoolSelection.addEventListener("change", async () => {
          hsTypeTab.classList.add("active");
       };
 
-      // populates selectedValues dict with new list of comparison school ids
       const rawComparisonList = await loadComparisonSchools(uiState.getState());
       await setComparisonList(rawComparisonList, uiState.getState());
 
@@ -949,6 +957,7 @@ else {
    tabnavigation.addEventListener('onclick',navigateHandler);
 };
 
+
 async function navigateHandler(e) {
 
    e = e || window.event;
@@ -980,13 +989,12 @@ async function navigateHandler(e) {
    const typeCategories = document.querySelector(".typenav");
    const analysisPages = document.querySelector(".analysisnav");
 
-   console.log("STATE - Navigation Handler")
-   console.log(state)
+   console.log("Entering - Navigation Handler with Target:")
    console.log(target.id)
 
-   // iread/ilearn tabs should never be visible when school is hs or
-   // hstab is selected and should always be available when school is
-   // k8 or k8 is selected
+   console.log("Nav State")
+   console.log(state)
+
    if (target.id.match("hsTab")) {
       k8Categories.classList.remove("open");
       hsCategories.classList.add("open");
@@ -1186,7 +1194,7 @@ async function navigateHandler(e) {
     else if (
 
       target.id.match("analysisTab") ||
-      selectedPage.match("analysisTab") &&
+      (selectedPage.match("analysisTab") &&
       (
          target.id.match("ilearnTab") ||
          target.id.match("ireadTab") ||
@@ -1194,7 +1202,7 @@ async function navigateHandler(e) {
          target.id.match("hsTab") ||
          target.id.match("gradTab") ||
          target.id.match("satTab")
-      )
+      ))
    ) {
 
       let analysisIreadContainers = document.querySelectorAll(
@@ -1299,20 +1307,23 @@ async function navigateHandler(e) {
 //    selectedValues.school_subtype = "HS"
 // };
 
-      if (target.id.match("analysisTab") || target.id.match("hsTab") ||
-         target.id.match("k8Tab")) {
+      //// TODO: What was this doing?? ////
 
-            // TODO: This may be wrong
-            const rawComparisonList = await loadComparisonSchools(uiState.getState());
-            console.log(rawComparisonList)
-            await setComparisonList(rawComparisonList, uiState.getState());
-      };
+      // if (target.id.match("analysisTab") || target.id.match("hsTab") ||
+      //    target.id.match("k8Tab")) {
+
+      //       const rawComparisonList = await loadComparisonSchools(uiState.getState());
+      //       await setComparisonList(rawComparisonList, uiState.getState());
+      // };
 
       // const comp_school_list = comparisonSelect.getSelected();
       
       // uiState.setState({
-      //    comparison_schools: comp_school_list
+      //    comp_list: comp_school_list
       // });
+
+      const rawComparisonList = await loadComparisonSchools(uiState.getState());
+      await setComparisonList(rawComparisonList, uiState.getState());
 
       const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
       academicAnalysisPage(academicAnalysisData, uiState.getState())
@@ -1756,6 +1767,9 @@ async function academicInfoPage(data, state) {
 // Chart Academic Information
 async function academicAnalysisPage(data, state) {
 
+   console.log("ACADMEIC ANALYSIS - STATE")
+   console.log(state)
+
    const year = state.year;
    const schoolType = state.school_type;
    const schoolSubtype = state.school_subtype;
@@ -1943,64 +1957,37 @@ async function academicAnalysisPage(data, state) {
       }
    };
 
-   const testData = yearData.filter((obj, index) => !(obj.Year > Number(year)));
+   // const testData = yearData.filter((obj, index) => !(obj.Year > Number(year)));
 
    // Analysis Charts //
    for (let i = 0; i < chartIds.length; i++) {
 
-      const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state)
-      // console.log(subjects[i])
-      // console.log(categories[i])
-      console.log("rawData")
-      console.log(rawData)
-      let testChartData = getAnalysisTableData(
-         testData, categories[i], subjects[i], state, colorState
+      // const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state);
+      
+      let testChartData = getAnalysisData(
+         yearData, categories[i], subjects[i], state, colorState
       );
-      console.log("test Table Data")
-      console.log(testChartData)
 
-      const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
+      // const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
       const totalColumns2 = Object.keys(testChartData.find(d => d["School Name"] === schoolName));
-      console.log("totalColumns")
-      console.log(totalColumns)
-      console.log("TEST totalColumns2")
-      console.log(totalColumns2)
+      const totalColumns = totalColumns2.filter(item => item !== 'Color');
 
-      const filteredData = filterKeys(rawData, totalColumns);
+      // const filteredData = filterKeys(rawData, totalColumns);
+
       const filteredData2 = filterKeys(testChartData, totalColumns);
 
-
-
-      console.log("filteredData")
-      console.log(filteredData)
-      console.log("TEST FILTERED DAYA")
-      console.log(filteredData2)
-
-      const transposedData = transposeData(filteredData, "School Name");
+      // const transposedData = transposeData(filteredData, "School Name");
       const transposedData2 = transposeData(filteredData2, "School Name");
-      
-      console.log("transposedData")
-      console.log(transposedData)
 
-      console.log("transposedData2")
-      console.log(transposedData2)
-
-
-      let chartData = processBarData(transposedData);
+      // let chartData = processBarData(transposedData);
       let chartData2 = processBarData(transposedData2);
 
-      chartData.push(colorState);
+      // chartData.push(colorState);
       chartData2.push(colorState);
-
-      console.log("chartData")
-      console.log(chartData)
-      console.log("chartData2")
-      console.log(chartData2)
 
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
          analysisCharts[i] = verticalGroupBar().data(chartData2).id(chartIds[i]);
          d3.select("#" + chartIds[i]).call(analysisCharts[i]);
-
       } else {
          analysisCharts[i].data(chartData2).id(chartIds[i]);
       }
@@ -2016,11 +2003,10 @@ async function academicAnalysisPage(data, state) {
       let analysisTableID = "#" + tableIds[i];
       const analysisTableGridDiv = document.querySelector(analysisTableID);
 
-      let analysisTableData = getAnalysisTableData(
+      let analysisTableData = getAnalysisData(
          tabledata, categories[i], subjects[i], state, colorState
       );
-      console.log("TABLE DATA")
-      console.log(analysisTableData)
+
       if (!analysisTableData || !analysisTableData.length) {
          analysisTableOptions = emptyTableOptions;
          analysisTableGridDiv.style.setProperty('--ag-borders-critical', 'none');
@@ -2088,10 +2074,12 @@ if (document.readyState !== "loading") {
    });
 
    await setCorpList()
+   console.log("Corp List Set")
 
    // due to the way code is executed, we want to wait a few milliseconds
    // until schoolSelect is fully populated until moving on
    await(waitForElementValue("schoolSelect"))
+   console.log("schoolSelect value filled")
 
    // type and sub_type are set in setSchoolList() - initialize
    // remaining values here
@@ -2099,11 +2087,16 @@ if (document.readyState !== "loading") {
       school_id: document.getElementById("schoolSelect").value.toString(),
       corp_id: corpSelect.getSelected()[0],
       year: document.getElementById("yearSelect").value,
-      comparison_schools: document.getElementById("comparisonSelect").value,
    });
 
-   // const rawComparisonList = await loadComparisonSchools(uiState.getState());
-   // await setComparisonList(rawComparisonList, uiState.getState());
+   console.log("Setting Comparison List on purpose")
+   const rawComparisonList = await loadComparisonSchools(uiState.getState());
+   await setComparisonList(rawComparisonList, uiState.getState());
+   console.log("Comparison List Set")
+   uiState.setState({
+      comp_list: comparisonSelect.getSelected(),
+      comp_prev: comparisonSelect.getSelected()
+   });
 
    console.log("STATE - INITIALIZE")
    console.log(uiState.getState())

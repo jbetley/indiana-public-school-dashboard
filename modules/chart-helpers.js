@@ -1,8 +1,8 @@
 // Indiana Public School Academic Dashboard
 // chart processing functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     03.01.25  
+// version:  0.9901
+// date:     11.30.26
 
 
 // format value as percentage (demographic/analysis pages)
@@ -46,7 +46,7 @@ function infoPercentageFormatter(params) {
  // with the percenatage it represents of another value
  // ("percentageOf"). "limit" is the minimum value to keep-
  // if result of the calc is below min value, store key name
- // in array and remove key from object
+ // in bard and remove key from object
  function findPercentage(data, categories, percentageOf, limit) {
     let missing = []
     Object.keys(data).forEach(key => {
@@ -68,6 +68,13 @@ function infoPercentageFormatter(params) {
     
     return data
  };
+
+
+ // calculate proficiency given tested/passed values
+function calcProficiency (data, proficient, tested) {
+  let result = parseInt(data[proficient]) / parseInt(data[tested])
+  return result
+};
 
 
 function getSchoolType(data) {
@@ -101,6 +108,7 @@ function getSchoolType(data) {
     schoolsubtype: subtype
   }
 };
+
 
 // create a string of missing categories if they exist in school data;
 // delete the same categories from corp data; and then remove the
@@ -154,7 +162,6 @@ function processData (data) {
           };
       })
   };
-
   return sliced
   });
 
@@ -230,9 +237,28 @@ function unprocessData(data) {
 
 // process array for groupBarChart
 function processBarData(data) {
+
+  let clone = structuredClone(data);
+
+  // remove categories from dataset where ALL existing values
+  // in an object are strings (either "***" or the Category name).
+  let cleanedData = clone.filter(obj => {
+    const values = Object.values(obj);
+
+    const isStringArray = (arr) => 
+      Array.isArray(arr) && arr.every((item) => typeof item === 'string');
+
+    // Keep object if elements in array are not all strings
+    return isStringArray(values) == false;
+  });
+
+  // remove key/value pairs in each object with the value
+  // "***" leaving only those with numeric values
+  filterByValue(cleanedData, "***");
+
   let finalArray = [];
 
-  data.forEach(function (item) {
+  cleanedData.forEach(function (item) {
      let innerArray = [];
      let innerInnerArray = [];
      innerArray.push(item["Category"]);
@@ -280,8 +306,8 @@ function transposeData(data, onKey) {
     let obj = {}
     for (let b = 0; b < data.length; b++) {
 
-// TODO: Testing not including undefined categories (as opposed to
-// TODO: converting to 0)- Test which is better.
+      // does not include undefined categories (may want to test 
+      // converting them to 0 at some point)
       if (typeof data[b][category[a]] != "undefined") {
         obj[data[b][onKey]] = data[b][category[a]]
         obj["Category"] = category[a]
@@ -289,15 +315,7 @@ function transposeData(data, onKey) {
     }
     transposed.push(obj)
   }
-
   return transposed
-};
-
-
-// calculate proficiency given tested/passed values
-function calcProficiency (data, proficient, tested) {
-  let result = parseInt(data[proficient]) / parseInt(data[tested])
-  return result
 };
 
 
@@ -396,6 +414,7 @@ function getAnalysisChartData(data, category, subject, state) {
 // TODO: THIS ONLY WORKS FOR ANALYSIS DATA WHERE THERE ARE MULTIPLE SCHOOLS
 // TODO: WHEN IT IS SINGLE SCHOOL WITH MULTIPLE YEAR IS MESSES UP CAUSE
 // TODO: IT JUST TESTS THE FIRST YEAR
+
   let filteredData = filterData(data, search_str, allCategories);
 
   // if selected school has only "School Name" & "Year" it

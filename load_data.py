@@ -3,8 +3,8 @@
 # Database Queries (SQLite)             #
 #########################################
 # author:   jbetley (https://github.com/jbetley)
-# version:  0.9  # noqa: ERA001
-# date:     01/06/25
+# version:  0.9901  # noqa: ERA001
+# date:     11/30/26
 
 import numpy as np
 import pandas as pd
@@ -507,7 +507,7 @@ def get_demographic_data(params):
     school_id = params["school_id"]
     school_type = params["school_type"]
     year = params["year"]
-    
+    print(params)
     geo_corp = get_geo_corp(school_id, school_type)
 
     # NOTE: For K12 schools, attendance data is the same in both

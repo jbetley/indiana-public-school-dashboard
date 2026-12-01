@@ -1,8 +1,9 @@
 // Indiana Public School Academic Dashboard
 // d3.js charting functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     02.18.25
+// version:  0.9901
+// date:     11.30.26
+
 
 /// Multi-Line Year over Year Chart ///
 function multiLine() {
@@ -417,7 +418,6 @@ function multiLine() {
 
               // array of lengths
               const intArray = lengths.map(float => Math.floor(float))
-              console.log("LOOGEND")
 
               // number of legend items
               const numItems = intArray.length
@@ -2627,22 +2627,12 @@ function verticalGroupBar() {
         else {
           
         let chartData = [...data];
-        // chartData = data;
 
         const colorObject = chartData.pop()
-
-        // TODO: Add insufficient and missing n-size strings
-        // const missingString = data[1]
-
+        
         const categoryKeys = Array.from(chartData).map(d => d[0]);
-        // const entityKeys = Array.from(Array.from(chartData)[0][1]).map(d=>d[0]);
-
         const entityKeys = colorObject.map(obj => obj.school);
         const colorList = colorObject.map(obj => obj.color);
-
-        console.log("KEYSSS")
-        console.log(categoryKeys)
-        console.log(entityKeys)
 
         y.domain([0, 1]).nice();
         x0.domain(categoryKeys);
@@ -2697,7 +2687,6 @@ function verticalGroupBar() {
           .data(function (d) { return d[1] })
           .join("rect");
 
-          
         // NOTE: All of the if/else blocks are to ensure that labels look consistent regardless
         // of how high or wide they are. Note, 0% appears as text with no bar
         labels = barUpdate.selectAll("g")
@@ -2708,6 +2697,10 @@ function verticalGroupBar() {
           .join("text")
           .attr("text-anchor", "middle")
           .attr("y", function(d) {
+            
+            // if (d[1] == "***") {  
+            //   return y(0)
+            // } else 
             if (d[1] < .06) {
               return y(d[1]) - 5
             } else if ((d[1] < .08)) {

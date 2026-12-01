@@ -1,44 +1,42 @@
 // Indiana Public School Academic Dashboard
 // chart processing functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     03.01.25
+// version:  .9901
+// date:    11/30/26
 
  async function getDemographicData(select) {
 
-    const fetchedData = await fetch(`${window.origin}/demographic`, {
-       method: "POST",
-          credentials: "include",
-          cache: "no-cache",
-          headers: {
-             Accept: "application/json",
-             "Content-Type": "application/json",
-       },
-       body:JSON.stringify(select)})
-       .then(response=>{
-          if (response.ok) {
-             return response.json()
-          } else {
-             alert("Network Error: Could not load data.")
-          }
-       });
+   const fetchedData = await fetch(`${window.origin}/demographic`, {
+      method: "POST",
+         credentials: "include",
+         cache: "no-cache",
+         headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+      },
+      body:JSON.stringify(select)})
+      .then(response=>{
+         if (response.ok) {
+            return response.json()
+         } else {
+            alert("Network Error: Could not load data.")
+         }
+      });
  
-    // let demData = fetchedData[0];
-    return fetchedData[0]
-    // demographicsPage(demData);
- };
+   return fetchedData[0];
+};
 
  async function getAcademicInfoData(select) {
 
    const fetchedData = await fetch(`${window.origin}/academic`, {
-       method: "POST",
-       credentials: "include",
-       cache: "no-cache",
-       headers: {
-           Accept: "application/json",
-           "Content-Type": "application/json",
-       },
-       body:JSON.stringify(select)})
+      method: "POST",
+      credentials: "include",
+      cache: "no-cache",
+      headers: {
+         Accept: "application/json",
+         "Content-Type": "application/json",
+      },
+      body:JSON.stringify(select)})
       .then(response=>{
          if (response.ok) {
             return response.json()
@@ -47,22 +45,10 @@
          }
       });
 
-      return fetchedData[0]
+   return fetchedData[0];
 };
 
  async function getAcademicAnalysisData(select) {
-
-   // TODO: Sometimes "select.comparison_schools" is empty - presumably
-   // because at the time the data is passed, the checked schools have
-   // not been registered - resolve passed vs. global use
-
-   // TODO: TESTING REMOVING THIS
-   // only populated once set by get comparison lsit
-   // let directSelect = comparisonSelect.getSelected(); 
-
-   // if (Array.isArray(directSelect) || directSelect.length) {
-   //    select.comparison_schools = directSelect;
-   // };
 
    const fetchedData = await fetch(`${window.origin}/academic`, {
       method: "POST",
@@ -73,20 +59,20 @@
             "Accept": "application/json"
       },
       body:JSON.stringify(select)})
-   .then(response=>{
-      if (response.ok) {
-         return response.json()
-      } else {
-         alert("Network Error: Could not load data.")
-      }
-   });
+      .then(response=>{
+         if (response.ok) {
+            return response.json()
+         } else {
+            alert("Network Error: Could not load data.")
+         }
+      });
    
    return fetchedData[0];
-   // academicAnalysisPage(analysisData);
 };
 
 
 async function loadComparisonSchools(select) {
+   console.log("LOADING COMPARISON SCHOOLS")
    const comparisonSchoolList = await fetch(`${window.origin}/where`, {
       method: "POST",
       headers: {
@@ -121,7 +107,7 @@ async function getAvailableYears(select) {
          } else {
             alert("Network Error: Could not load data.")
          }
-      })
+      });
 
-      return yearData
+   return yearData
 };

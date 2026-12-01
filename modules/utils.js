@@ -1,12 +1,14 @@
 // Indiana Public School Academic Dashboard
 // general utility functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     03.11.25 
+// version:  0.9901
+// date:     11.30.26 
 
 
-
-// Waits until an element has a non-empty .value
+/**
+   * Waits until an element has a non-empty .value and then returns
+   * @param {string} id - element id
+**/
 function waitForElementValue(id) {
   return new Promise((resolve) => {
     // Return immediately if it already exists
@@ -29,28 +31,31 @@ function waitForElementValue(id) {
   });
 }
 
-// remove "n" elements from the front of an array
+
+/**
+   * removes "n" elements from the front of an array
+   * @param {array} array - element id
+**/
 const dropElements = (arr, n = 1) => arr.slice(n);
 
-// not exactly sure what this is for
-function toString(o) {
-  Object.keys(o).forEach(k => {
-     if (typeof o[k] === 'object') {
-        return toString(o[k]);
-     }   
-     o[k] = '' + o[k];
-  });
-  return o;
-};
 
-
-// filter an array of objects by the keys listed in "keep"
+/**
+   * filters an array of objects by the keys listed in "keep"
+   * @param {array<object>} list - An array of objects
+   * @param {array} kept - array of keys
+   * @return {array<object>} The array with filtered keys
+**/
 function filterObj(list, kept) {
   return list.map(o => Object.fromEntries(kept.map(k => [k, o[k]])))
 };
 
 
-// remove keys from an array of objects if they are not present in array
+/**
+   * removes keys from an array of objects if they are not present in array
+   * @param {array<object>} arr - An array of objects
+   * @param {array} keepKeys - array of keys
+   * @return {array<object>} The array with filtered keys
+**/
 function filterKeys(arr, keepKeys) {
   return arr.map(obj => {
     const newObj = {};
@@ -76,7 +81,7 @@ function filterByValue(array, string) {
 
 
 // returns true if all objects within an array have less than
-// "threshold" keys
+// a "threshold" # of keys
 function areAllObjectKeysLessThan(arr, threshold) {
   return arr.every(obj => Object.keys(obj).length < threshold);
 }
@@ -140,6 +145,15 @@ function filterData(array, search_str, keys) {
 
   return clone;
 
+};
+
+
+// determine if two arrays have the same (string) contents (order does not matter)
+const areArraysEqualUnordered = (a, b) => {
+  if (a.length !== b.length) return false;
+  const sortedA = [...a].sort();
+  const sortedB = [...b].sort();
+  return sortedA.every((val, index) => val === sortedB[index]);
 };
 
 
@@ -291,7 +305,7 @@ function toCamelCase(arr,delimiter) {
 
 // TODO: Test
 // determine whether any of a list of provided substrings is in
-// and object
+// an object
 function checkSubstringsInObjectKeys(obj, substrings) {
   for (const key in obj) {
     if (obj.hasOwnProperty(key)) {
@@ -335,4 +349,17 @@ function removeItemsByValue(obj, value) {
 // for array of objects)
 function removeObjectWithValue(array, key, value) {
   return array.filter(obj => obj[key] !== value);
+};
+
+
+
+// not exactly sure what this is for
+function toString(o) {
+  Object.keys(o).forEach(k => {
+     if (typeof o[k] === 'object') {
+        return toString(o[k]);
+     }   
+     o[k] = '' + o[k];
+  });
+  return o;
 };
