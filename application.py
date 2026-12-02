@@ -196,8 +196,8 @@ def load_academic_data():
     data = request.get_json()
     
     # TODO: Testing this - only need comparison schools for analysis table
-    if isinstance(data["comparison_schools"], list):
-        schools = [data["school_id"]] + data["comparison_schools"]
+    if isinstance(data["comp_list"], list):
+        schools = [data["school_id"]] + data["comp_list"]
     else:
         schools = [data["school_id"]]
         
