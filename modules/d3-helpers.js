@@ -206,6 +206,7 @@ function multiLine() {
           const dur = 200;
           const t = d3.transition().duration(dur);
 
+          // update scale
           y.domain([(0), d3.max(dataByCategory, function(c) {
             return d3.max(c.values, function(d) {
                 return d.proficiency + .10});
@@ -214,6 +215,7 @@ function multiLine() {
 
           x.domain(years);
 
+          // update axes
           svg.select("g.x.axis")
             .transition()
             .duration(250)
@@ -247,6 +249,7 @@ function multiLine() {
 
           // update legend
           legendContainer.attr('display', 'block');
+          
           let rowLength = 0;
           let boundingArea = 0;
           let legendPadding = 0;
@@ -278,108 +281,16 @@ function multiLine() {
 
           let sortedData = orderByProperty(dataByCategory, 'id', filteredSort);
 
-          // TODO: This is the d3v5 way to update- but it places all legends under
-          // TODO: a single g.legend group which breaks the legend transform
-          // let legendUpdate = legendContainer.selectAll('g.legend')
-          //   .data([sortedData])
-          //   .join('g')
-          //   .attr('class', 'legend');
-
-          // console.log(legendUpdate)
-
-          // var legendRect = legendUpdate.selectAll("rect")
-          //   .data(sortedData)
-          //   .join(
-          //     enter => {
-          //       enter.append('rect')
-          //         .attr('class', 'boxes')
-          //         .attr("x", function(d, i) {
-          //           var xPost = legendXPosition(d.id, i, fontWidth);
-          //           return xPost;
-          //         })
-          //         .attr('y', 30)
-          //         .attr('width', 8)
-          //         .attr('height', 8)
-          //         .style('fill', function (d) {
-          //           return colors[d.id];
-          //         })
-          //     },
-          //     update => {
-          //       update
-          //         .transition(t)
-          //         .attr("x", function(d, i) {
-          //           console.log(d.id)
-          //           var xPost = legendXPosition(d.id, i, fontWidth);
-          //           return xPost;
-          //         })
-          //         .attr('y', 30)
-          //         .attr('width', 8)
-          //         .attr('height', 8)
-          //         .style('fill', function (d) {
-          //           return colors[d.id];
-          //         })
-          //     },
-          //     exit => exit.remove()
-          //   );
-
-          // var legendText = legendUpdate.selectAll("text")
-          //   .data(sortedData)
-          //   .join(
-          //     enter => {
-          //       enter.append('text')
-          //         .attr('class', 'words')
-          //         .attr("x", function(d, i) {
-          //           var xPost = legendXPositionText(d.id, i, rectOffset, fontWidth);
-          //           return xPost;
-          //         })
-          //         .attr('y', 37)
-          //         .style("font-size", 10)
-          //         .style('fill', function (d) {
-          //           return colors[d.id];
-          //         })
-          //         .text(function (d) {
-          //           return d.id;
-          //         })
-          //     },
-          //     update => {
-          //       update
-          //         .transition(t)
-          //         .attr("x", function(d, i) {
-          //           var xPost = legendXPositionText(d.id, i, rectOffset, fontWidth);
-          //           return xPost;
-          //         })
-          //         .attr('y', 37)
-          //         .style("font-size", 10)
-          //         .style('fill', function (d) {
-          //           return colors[d.id];
-          //         })
-          //         .text(function (d) {
-          //           return d.id;
-          //         })
-          //     },
-          //     exit => exit.remove()
-          //   );
-
-          // TODO: TESTING new update/merge pattern
-          // svg.selectAll("g.legend").remove()
-
           const legendItems = legendContainer.selectAll(".legend")
             .data(sortedData, d => d);
       
-          // 2. EXIT: Remove items no longer in the dataset
+          // remove items no longer in the dataset
           legendItems.exit().remove();
 
           const legendEnter = legendItems.enter()
             .append("g")
             .attr("class", "legend");
 
-          // var legend = legendContainer.selectAll('g.legend')
-          //   .data(sortedData)
-          //   .enter()
-          //   .append('g')
-          //   .attr('class', 'legend');
-
-          // legend.append('rect')
           legendEnter.append('rect')
             .attr("x", function(d, i) {
               var xPost = legendXPosition(d.id, i, fontWidth);
@@ -388,11 +299,7 @@ function multiLine() {
             .attr('y', 30)
             .attr('width', 8)
             .attr('height', 8)
-            // .style('fill', function (d) {
-            //   return updatedColors[d.id];
-            // })
 
-          // legend.append('text')
           legendEnter.append('text')
             .attr("x", function(d, i) {
               var xPost = legendXPositionText(d.id, i, rectOffset, fontWidth);
@@ -400,433 +307,194 @@ function multiLine() {
             })
             .attr('y', 37)
             .style("font-size", 10)
-            // .style('fill', function (d) {
-            //   return updatedColors[d.id];
-            // })
-            // .text(function (d) {
-            //   return d.id;
-            // });
 
-            const legendMerged = legendEnter.merge(legendItems);
+          const legendMerged = legendEnter.merge(legendItems);
 
-            legendMerged
-              .transition()
-              .duration(400)
-              // .attr("transform", (d, i) => `translate(0, ${i * 10})`);
-              .attr("transform", function (d, i) {
+          legendMerged
+            .transition()
+            .duration(400)
+            .attr("transform", function (d, i) {
 
-                let isSingleLine = false;
+              // TODO: This is still inconsistent and seems overly complicated - Revisit at some point.
+              let isSingleLine = false;
 
-                // get the length of all legend strings
-                let allTextItems = d3.select(this.parentNode).selectAll("text");
+              // get the length of all legend strings
+              let allTextItems = d3.select(this.parentNode).selectAll("text");
 
-                let lengths = [];
+              let lengths = [];
 
-                allTextItems.each(function (p, j) {
-                  d3.select(this).text(function (d, i) {
-                      lengths.push(BrowserText.getWidth(d.id, fontSize, "Inter, sans-serif"))
-                      return d.id
-                  })
-                });
+              allTextItems.each(function (p, j) {
+                d3.select(this).text(function (d, i) {
+                    lengths.push(BrowserText.getWidth(d.id, fontSize, "Inter, sans-serif"))
+                    return d.id
+                })
+              });
 
-                // array of lengths
-                const intArray = lengths.map(float => Math.floor(float))
+              // array of lengths
+              const intArray = lengths.map(float => Math.floor(float))
 
-                // number of legend items
-                const numItems = intArray.length
+              // number of legend items
+              const numItems = intArray.length
 
-                // the length of the longest string in the array
-                const maxStrLength = Math.max(...intArray);
+              // the length of the longest string in the array
+              const maxStrLength = Math.max(...intArray);
 
-                // the estimated final on-DOM length of the current legend item being
-                // processed- we can't get the value at this point because it hasn't
-                // yet been added to the DOM. So we approximate.
-                const actualStrLength = intArray[i] * 1.4;
+              // the estimated final on-DOM length of the current legend item being
+              // processed- we can't get the value at this point because it hasn't
+              // yet been added to the DOM. So we approximate.
+              const actualStrLength = intArray[i] * 1.4;
 
-                // legendItemLength is used to store either maxStrLength or the estimated
-                // final length depending on which is longer
-                let legendItemLength = maxStrLength;
+              // legendItemLength is used to store either maxStrLength or the estimated
+              // final length depending on which is longer
+              let legendItemLength = maxStrLength;
 
-                // actual lengths of strings as adjusted
-                const actualIntArray = intArray.map(element => element * 1.4);
-                const maxLength = actualIntArray.reduce((sum, num) => sum + num) + (numItems * 10);
+              // actual lengths of strings as adjusted
+              const actualIntArray = intArray.map(element => element * 1.4);
+              const maxLength = actualIntArray.reduce((sum, num) => sum + num) + (numItems * 10);
 
-                // legend should be placed in SVG with padding of 25 on either side
-                boundingArea = dom.select("svg").attr("width") - 50;
+              // legend should be placed in SVG with padding of 25 on either side
+              boundingArea = dom.select("svg").attr("width") - 50;
 
-                // we are arbitrarily declaring that 4 is the most # of items that
-                // we want on a single line. 
-                if ((numItems <= 4) && (maxLength < boundingArea)) {
-                  isSingleLine = true;
+              // we are arbitrarily declaring that 4 is the most # of items that
+              // we want on a single line. 
+              if ((numItems <= 4) && (maxLength < boundingArea)) {
+                isSingleLine = true;
+              }
+
+              // first item always placed at (0,0). legendPadding can
+              // be tweaked if we want to shift the start in from 0.
+              if (i == 0) {
+                
+                yPosition = 0;
+                xPosition = legendPadding;
+
+                // single line looks too spaced out if maxStrLength is used
+                // we use rowLength to keep track of the total length of each row
+                if (isSingleLine) {
+                  rowLength = xPosition + actualStrLength;
+                }
+                else {
+                  rowLength = xPosition + legendItemLength;
                 }
 
-                // first item always placed at (0,0). legendPadding can
-                // be tweaked if we want to shift the start in from 0.
-                if (i == 0) {
-                  
-                  yPosition = 0;
-                  xPosition = legendPadding;
+              } else if (i > 0) {
 
-                  // single line looks too spaced out if maxStrLength is used
-                  // we use rowLength to keep track of the total length of each row
-                  if (isSingleLine) {
-                    rowLength = xPosition + actualStrLength;
-                  }
-                  else {
-                    rowLength = xPosition + legendItemLength;
-                  }
+                // subsequent items on single row - spaced apart by length
+                // of string + 10
+                if (isSingleLine) {
+                  rowLength = xPosition + 10 + (intArray[i-1] * 1.4);
+                  xPosition = rowLength;
+                  // xPosition = rowLength + 10;
+                  // rowLength = xPosition + intArray[i];
+                }
 
-                } else if (i > 0) {
+                // these are legends that cannot fit on a single line by
+                // virtue of their overall length - we want them to
+                // be able to use as many rows as needed
+                else if ((numItems >= 4) && (maxLength > svgWidth)) {
 
-                  // subsequent items on single row - spaced apart by length
-                  // of string + 10
-                  if (isSingleLine) {
-                    rowLength = xPosition + 10 + (intArray[i-1] * 1.4);
-                    xPosition = rowLength;
-                    // xPosition = rowLength + 10;
-                    // rowLength = xPosition + intArray[i];
+                  // generally we use maxStrLength for uniformity of
+                  // spacing, but on occasion, the actual length of 
+                  // a str can exceed maxStrLength
+                  if (actualStrLength > maxStrLength) {
+                    legendItemLength = actualStrLength;
+                  } else {
+                    legendItemLength = maxStrLength + 30;
                   }
 
-                  // these are legends that cannot fit on a single line by
-                  // virtue of their overall length - we want them to
-                  // be able to use as many rows as needed
-                  else if ((numItems > 4) && (maxLength > svgWidth)) {
+                  rowLength = rowLength + legendItemLength;
 
-                    // generally we use maxStrLength for uniformity of
-                    // spacing, but on occasion, the actual length of 
-                    // a str can exceed maxStrLength
+                  // notice that we measure rowLength before calculating
+                  // xPosition- if rowLength with new item would exceed
+                  // boundary, we reset xPosition to 0 (legendPadding)
+                  // and add 15 to yPosition
+                  if (rowLength > boundingArea) {
+
                     if (actualStrLength > maxStrLength) {
                       legendItemLength = actualStrLength;
                     } else {
-                      legendItemLength = maxStrLength + 30;
+                      legendItemLength = maxStrLength;
                     }
+                    rowLength = legendItemLength;
 
-                    rowLength = rowLength + legendItemLength;
+                    yPosition = yPosition + 15;
+                    xPosition = legendPadding;
+                    
+                  } else {
 
-                    // notice that we measure rowLength before calculating
-                    // xPosition- if rowLength with new item would exceed
-                    // boundary, we reset xPosition to 0 (legendPadding)
-                    // and add 15 to yPosition
-                    if (rowLength > boundingArea) {
-
-                      if (actualStrLength > maxStrLength) {
-                        legendItemLength = actualStrLength;
-                      } else {
-                        legendItemLength = maxStrLength;
-                      }
-                      rowLength = legendItemLength;
-
-                      yPosition = yPosition + 15;
-                      xPosition = legendPadding;
-                      
+                    // we measure the length of the previously placed
+                    // string to make sure it isn't longer than maxStrLength
+                    if ((intArray[i-1] * 1.4) > maxStrLength) {
+                      xPosition = xPosition + (intArray[i-1] * 1.4);
                     } else {
-
-                      // we measure the length of the previously placed
-                      // string to make sure it isn't longer than maxStrLength
-                      if ((intArray[i-1] * 1.4) > maxStrLength) {
-                        xPosition = xPosition + (intArray[i-1] * 1.4);
-                      } else {
-                        xPosition = xPosition + maxStrLength;
-                      }
-
+                      xPosition = xPosition + maxStrLength;
                     }
-                    d3.select(this).select("rect").attr("x", 0);
-                    d3.select(this).select("text").attr("x", rectOffset);
+
                   }
-                  // these are legend groups that CAN fit on one row, but have
-                  // many small items- just look better if split into two
-                  // groups (e.g., grade 3, grade 4, etc.)
+                  d3.select(this).select("rect").attr("x", 0);
+                  d3.select(this).select("text").attr("x", rectOffset);
+                }
+                // these are legend groups that CAN fit on one row, but have
+                // many small items- just look better if split into two
+                // groups (e.g., grade 3, grade 4, etc.)
+                else {
+
+                  // length of first row
+                  const firstRow = Math.ceil(numItems/2);
+
+                  if (i == firstRow ) {
+                    yPosition = yPosition + 15;
+                    xPosition = legendPadding;
+                  }
+                  else if (i < firstRow) {
+                    yPosition = 0;
+                    xPosition = xPosition + maxStrLength + 25;
+                  }
                   else {
-
-                    // length of first row
-                    const firstRow = Math.ceil(numItems/2);
-
-                    if (i == firstRow ) {
-                      yPosition = yPosition + 15;
-                      xPosition = legendPadding;
-                    }
-                    else if (i < firstRow) {
-                      yPosition = 0;
-                      xPosition = xPosition + maxStrLength + 25;
-                    }
-                    else {
-                      xPosition = xPosition + maxStrLength + 25;
-                    }
-                    d3.select(this).select("rect").attr("x", 0);
-                    d3.select(this).select("text").attr("x", rectOffset);               
-                  
+                    xPosition = xPosition + maxStrLength + 25;
                   }
-                };
+                  d3.select(this).select("rect").attr("x", 0);
+                  d3.select(this).select("text").attr("x", rectOffset);               
+                
+                }
+              };
               // tranlation for each .legend item
               return "translate(" + xPosition + "," + yPosition + ")"
             });
 
 
-            // shift legendcontainer to center - the starting position of the
-            // legendContainer is the left end of the x-axis line, which is
-            // approx. 35 pixels from the left edge of the svg. so we need
-            // to subtract this amount from the starting point when
-            // determining the center 
-            let divElement = document.getElementById(id);
+          // shift legendcontainer to center
+          const svgDivWidth = dom.select("svg").attr("width");
+          let wrkWidth = svgDivWidth - 70;  // subtract padding
 
-            // const legendContainerNode = svg.select(".legendcontainer").node();
-            
-            function getTextWidthDOM(text, font) {
-              const span = document.createElement("span");
-              span.style.font = font;
-              span.style.visibility = "hidden";
-              span.style.position = "absolute";
-              span.style.whiteSpace = "nowrap"; // Prevent line wrapping
-              span.textContent = text;
-            
-              document.body.appendChild(span);
-              const width = span.getBoundingClientRect().width;
-              document.body.removeChild(span);
-            
-              return width;
-            }
+          const legendString = svg.select(".legendcontainer").text();
+          const legendWidth = getTextWidthDOM(legendString, fontSize + "px Inter, sans-serif");
 
-            console.log("thisissotiresome")
-            console.log(svg.select(".legendcontainer").node().getBBox().width)
+          // this is an approximation because we cannot reliably get the actual width
+          // of legendContainer
+          let shiftAmt = (wrkWidth - legendWidth)/4;
 
-            // take padding into acount
-            let padding = parseInt(getComputedStyle(divElement.parentElement).padding);
-            let legendContainerWidth;
-            const svgDivWidth = dom.select("svg").attr("width") - 35;
-
-            const legendString = svg.select(".legendcontainer").text();
-            console.log(legendString)
-            console.log(fontSize)
-            const legendWidth = getTextWidthDOM(legendString, "13px Inter, sans-serif");
-            console.log(legendWidth)
-
-            if (legendWidth > (488 - 50)) {
-              legendContainerWidth = 488 - 50
-            } else {
-              legendContainerWidth = legendWidth
-            }
-
-            // console.log(svgDivWidth)
-            console.log(legendContainerWidth)
-            // if (legendContainerNode != null) {
-            //   legendContainerWidth = legendContainerNode.getBoundingClientRect().width;
-            // } else {
-            //   legendContainerWidth = 0;
-            // }
-
-            const shiftToCenter = ((488 - legendContainerWidth) / 2);  - padding;
-
-            svg.selectAll(".legendcontainer")
-              .attr('transform', "translate(" + shiftToCenter + "," + (height + (margin.bottom / 5)) +")");
+          svg.selectAll(".legendcontainer")
+            .attr('transform', "translate(" + shiftAmt + "," + (height + (margin.bottom / 5)) +")");
+      
+          // update legend data 
+          legendMerged.select("rect")
+            .style('fill', function (d) {
+              return updatedColors[d.id];
+            })
         
-            // update legend data 
-            legendMerged.select("rect")
-              .style('fill', function (d) {
-                return updatedColors[d.id];
-              })
-          
-            legendMerged.select("text")
-              .text(function (d) {
-                return d.id;
-              })
-              .style('fill', function (d) {
-                return updatedColors[d.id];
-              });
-
-        // }
-// TODO: This is still inconsistent and seems overly complicated - Revisit at some point.
-          // This is an attempt to make a decent looking responsive legend (see updateWidth()),
-          // it uses various calculations based on the length of the strings and legend items
-          // to determine whether an item should be added to the same row or placed on a new
-          // row
-          // svg.selectAll("g.legend")
-          //   .attr("transform", function (d, i) {
-
-          //     let isSingleLine = false;
-
-          //     // get the length of all legend strings
-          //     let allTextItems = d3.select(this.parentNode).selectAll("text");
-
-          //     let lengths = [];
-
-          //     allTextItems.each(function (p, j) {
-          //       d3.select(this).text(function (d, i) {
-          //           lengths.push(BrowserText.getWidth(d.id, fontSize, "Inter, sans-serif"))
-          //           return d.id
-          //       })
-          //     });
-
-          //     // array of lengths
-          //     const intArray = lengths.map(float => Math.floor(float))
-
-          //     // number of legend items
-          //     const numItems = intArray.length
-
-          //     // the length of the longest string in the array
-          //     const maxStrLength = Math.max(...intArray);
-
-          //     // the estimated final on-DOM length of the current legend item being
-          //     // processed- we can't get the value at this point because it hasn't
-          //     // yet been added to the DOM. So we approximate.
-          //     const actualStrLength = intArray[i] * 1.4;
-
-          //     // legendItemLength is used to store either maxStrLength or the estimated
-          //     // final length depending on which is longer
-          //     let legendItemLength = maxStrLength;
-
-          //     // actual lengths of strings as adjusted
-          //     const actualIntArray = intArray.map(element => element * 1.4);
-          //     const maxLength = actualIntArray.reduce((sum, num) => sum + num) + (numItems * 10);
+          legendMerged.select("text")
+            .text(function (d) {
+              return d.id;
+            })
+            .style('fill', function (d) {
+              return updatedColors[d.id];
+            });
 
 
-          //     // legend should be placed in SVG with padding of 25 on either side
-          //     boundingArea = dom.select("svg").attr("width") - 50;
-
-          //     // we are arbitrarily declaring that 4 is the most # of items that
-          //     // we want on a single line. 
-          //     if ((numItems <= 4) && (maxLength < boundingArea)) {
-          //       isSingleLine = true;
-          //     }
-
-          //     // first item always placed at (0,0). legendPadding can
-          //     // be tweaked if we want to shift the start in from 0.
-          //     if (i == 0) {
-                
-          //       yPosition = 0;
-          //       xPosition = legendPadding;
-
-          //       // single line looks too spaced out if maxStrLength is used
-          //       // we use rowLength to keep track of the total length of each row
-          //       if (isSingleLine) {
-          //         rowLength = xPosition + actualStrLength;
-          //       }
-          //       else {
-          //         rowLength = xPosition + legendItemLength;
-          //       }
-
-          //     } else if (i > 0) {
-
-          //       // subsequent items on single row - spaced apart by length
-          //       // of string + 10
-          //       if (isSingleLine) {
-          //         rowLength = xPosition + 10 + (intArray[i-1] * 1.4);
-          //         xPosition = rowLength;
-          //         // xPosition = rowLength + 10;
-          //         // rowLength = xPosition + intArray[i];
-          //       }
-                
-          //       // these are legends that cannot fit on a single line by
-          //       // virtue of their overall length - we want them to
-          //       // be able to use as many rows as needed
-          //       else if ((numItems > 4) && (maxLength > svgWidth)) {
-
-          //         // generally we use maxStrLength for uniformity of
-          //         // spacing, but on occasion, the actual length of 
-          //         // a str can exceed maxStrLength
-          //         if (actualStrLength > maxStrLength) {
-          //           legendItemLength = actualStrLength;
-          //         } else {
-          //           legendItemLength = maxStrLength + 30;
-          //         }
-
-          //         rowLength = rowLength + legendItemLength;
-
-          //         // notice that we measure rowLength before calculating
-          //         // xPosition- if rowLength with new item would exceed
-          //         // boundary, we reset xPosition to 0 (legendPadding)
-          //         // and add 15 to yPosition
-          //         if (rowLength > boundingArea) {
-
-          //           if (actualStrLength > maxStrLength) {
-          //             legendItemLength = actualStrLength;
-          //           } else {
-          //             legendItemLength = maxStrLength;
-          //           }
-          //           rowLength = legendItemLength;
-
-          //           yPosition = yPosition + 15;
-          //           xPosition = legendPadding;
-                    
-          //         } else {
-
-          //           // we measure the length of the previously placed
-          //           // string to make sure it isn't longer than maxStrLength
-          //           if ((intArray[i-1] * 1.4) > maxStrLength) {
-          //             xPosition = xPosition + (intArray[i-1] * 1.4);
-          //           } else {
-          //             xPosition = xPosition + maxStrLength;
-          //           }
-
-          //         }
-
-          //         d3.select(this).select("rect").attr("x", 0);
-          //         d3.select(this).select("text").attr("x", rectOffset);
-
-          //       }
-          //       // these are legend groups that CAN fit on one row, but have
-          //       // many small items- just look better if split into two
-          //       // groups (e.g., grade 3, grade 4, etc.)
-          //       else {
-
-          //         // length of first row
-          //         const firstRow = Math.ceil(numItems/2);
-
-          //         if (i == firstRow ) {
-          //           yPosition = yPosition + 15;
-          //           xPosition = legendPadding;
-          //         }
-          //         else if (i < firstRow) {
-          //           yPosition = 0;
-          //           xPosition = xPosition + maxStrLength + 25;
-          //         }
-          //         else {
-          //           xPosition = xPosition + maxStrLength + 25;
-          //         }
-          //         d3.select(this).select("rect").attr("x", 0);
-          //         d3.select(this).select("text").attr("x", rectOffset);               
-                
-          //       }
-          //     };
-
-          //     // tranlation for each .legend item
-          //     return "translate(" + xPosition + "," + yPosition + ")"
-          //   });
-
-          //   // shift legendcontainer to center
-          //   let divElement = document.getElementById(id);
-          //   let padding = parseInt(getComputedStyle(divElement.parentElement).padding); // take padding into acount
-            
-          //   const legendContainerNode = svg.select(".legendcontainer").node();
-          //   let legendContainerWidth;
-
-          //   if (legendContainerNode != null) {
-          //     legendContainerWidth = legendContainerNode.getBoundingClientRect().width;
-          //   } else {
-          //     legendContainerWidth = 0; //dom.select("svg").attr("width") - (margin.left + margin.right);
-          //   }
-            
-          //   // console.log("WEEDTH")
-          //   // console.log("legendContainerWidth")
-          //   // console.log(legendContainerWidth)
-
-          //   // console.log("dom width")
-          //   // console.log(dom.select("svg").attr("width"))
-
-
-          //   // const legendContainerWidth = svg.select(".legendcontainer").node().getBoundingClientRect().width;
-          //   // TODO: Test all of the different calculations used to determine width ->
-          //   // d3.select("g")._groups[0][0].parentNode.attributes.getNamedItem("width").value;
-          //   // dom.select("svg").attr("width");
-          //   // AND
-
-          //   const tstSvgWidth = dom.select("svg").attr("width");
-          //   const shiftToCenter = ((tstSvgWidth - legendContainerWidth) / 2) - padding;
-
-          //   svg.selectAll(".legendcontainer")
-          //     .attr('transform', "translate(" + shiftToCenter + "," + (height + (margin.bottom / 5)) +")");
+          console.log("NOT UPDATING AFTER SWITCH FROM HS TO ELE")
 
           // Update lines and circles
-
           let lineUpdate = svg.selectAll(".linechart")
             .data([dataByCategory])
             .join('g')

@@ -54,6 +54,23 @@ function wrap(text, width) {
   });
 }
 
+// gets the approximate width of text in pixels as it is rendered
+// on the DOM
+function getTextWidthDOM(text, font) {
+  const span = document.createElement("span");
+  span.style.font = font;
+  span.style.visibility = "hidden";
+  span.style.position = "absolute";
+  span.style.whiteSpace = "nowrap"; // Prevent line wrapping
+  span.textContent = text;
+
+  document.body.appendChild(span);
+  const width = span.getBoundingClientRect().width;
+  document.body.removeChild(span);
+
+  return width;
+}
+
 
 // d3 legend functions - positions horizontal legend components (rect + text)
 //https://stackoverflow.com/questions/13954489/how-to-create-a-horizontal-
