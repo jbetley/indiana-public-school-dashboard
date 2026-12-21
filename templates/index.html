@@ -363,7 +363,7 @@ const emptyTableOptions = {
 
 
 async function setCorpList() {
-   console.log("IN SETCORPLIST")
+
    try {
       const response  = await fetch(`${window.origin}/init`);
 
@@ -389,7 +389,7 @@ async function setCorpList() {
       let defaultSelection = subset.map(function (obj) {
          return obj.value;
       });
-      console.log(defaultSelection)
+
       slimCorp.setSelected(defaultSelection[0]);
       
       return defaultSelection[0]
@@ -403,7 +403,6 @@ async function setCorpList() {
 
 // Sets school list and year list - called whenever corpList is changed //
 async function setSchoolList(corp_id) {
-   console.log("SETTING SCHOOL LIST")
 
    const response = await fetch(`${window.origin}/schools`, {
       method: "POST",
@@ -448,7 +447,6 @@ async function setSchoolList(corp_id) {
 
       availableYears.sort((a, b) => (a > b ? -1 : 1))
 
-      console.log("Adding Year Options")
       availableYears.forEach((year) => yearSelect
          .appendChild(new Option(year, year))
       );
@@ -533,7 +531,7 @@ const uiState = createStore({
 
 // called on: init,school change, and school type change
 async function setComparisonList(data, state) {
-   console.log("SETTING COMPARISON LIST")
+
    let subset = data.map((
       { ["School ID"]: value, ["School Name"]: text }) => ({ text, value }
    ));
@@ -928,7 +926,6 @@ async function uiEvent(e) {
   // Nav Tabs
    const button = e.target.closest('button');
    if (e.type === 'click' && button) {
-      console.log('Button clicked:', button.dataset.action || button.id);
       return;
    }
 
@@ -939,7 +936,6 @@ async function uiEvent(e) {
       if (e.target.name == "corp") {
          const corpID = slimCorp.getSelected()[0];
 
-         console.log("Setting School List in CorpSelection")
          await setSchoolList(corpID)
          uiState.setState({ corp_id: corpID });
 
@@ -950,7 +946,6 @@ async function uiEvent(e) {
          return
       } 
       else if (e.target.name == "year") {
-         console.log("YEAR SELECTION CHANGE")
          uiState.setState({ year: yearSelect.value });
 
          let state = uiState.getState();
@@ -973,21 +968,22 @@ async function uiEvent(e) {
 
       } else if (e.target.name == "comp") {
 
-         console.log("COMPARISON SELECT TRIGGERED")
          const prevSelection = uiState.getState().comp_prev;
          const curSelection = slimComp.getSelected();
          const curState = uiState.getState().comp_list;
 
-         console.log("COMPARISON")
-         console.log(curSelection)
-         console.log(curState)
-         console.log(prevSelection)
+         // console.log("COMPARISON SELECT TRIGGERED")
+         // console.log("COMPARISON")
+         // console.log(curSelection)
+         // console.log(curState)
+         // console.log(prevSelection)
 
          uiState.setState({
             comp_prev: uiState.getState().comp_list
          })
 
-         console.log(uiState.getState())
+         // console.log(uiState.getState())
+
          // show message when maximum # of schools have been selected
          const msgDiv = document.getElementById("max-message");
 
@@ -1031,7 +1027,6 @@ async function uiEvent(e) {
 
       } else if (e.target.name == "school") {
 
-         console.log("SCHOOL SELECTION CHANGE")
          const selectedSchool = e.target.selectedOptions[0];
 
          uiState.setState({
@@ -1042,9 +1037,6 @@ async function uiEvent(e) {
          });
 
          let state = uiState.getState();
-
-         console.log("STATE-schoolSelect")
-         console.log(state)
 
          const selectedPage = state.page_tab;
          const k8Selection = state.k8_tab;
@@ -1311,11 +1303,11 @@ async function navigateHandler(e) {
    const typeCategories = document.querySelector(".typenav");
    const analysisPages = document.querySelector(".analysisnav");
 
-   console.log("Entering - Navigation Handler with Target:")
-   console.log(target.id)
+   // console.log("Entering - Navigation Handler with Target:")
+   // console.log(target.id)
 
-   console.log("Nav State")
-   console.log(state)
+   // console.log("Nav State")
+   // console.log(state)
 
    if (target.id.match("hsTab")) {
       k8Categories.classList.remove("open");
@@ -2008,14 +2000,20 @@ async function academicInfoPage(data, state) {
    // create or update multi-lines charts
    for (let i = 0; i < chartIds.length; i++) {
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-         infoCharts[i] = multiLine().data(
-            getInfoChartData(data, categories[i], subjects[i], state)
-         ).id(chartIds[i]);
+         // infoCharts[i] = multiLine().data(
+         //    getInfoChartData(data, categories[i], subjects[i], state)
+         // ).id(chartIds[i]);
+         const mData = getInfoChartData(data, categories[i], subjects[i], state)
+         console.log("mData")
+         console.log(mData)
+         infoCharts[i] = multiLine().data(mData).id(chartIds[i]);         
          d3.select("#" + chartIds[i]).call(infoCharts[i]);
       } else {
          const updateData = getInfoChartData(
             data, categories[i], subjects[i], state
          );
+         console.log("uPdata")
+         console.log(updateData)
          infoCharts[i].data(updateData).id(chartIds[i]);
       }
    };  
@@ -2089,8 +2087,8 @@ async function academicInfoPage(data, state) {
 // Chart Academic Information
 async function academicAnalysisPage(data, state) {
 
-   console.log("ACADMEIC ANALYSIS - STATE")
-   console.log(state)
+   // console.log("ACADMEIC ANALYSIS - STATE")
+   // console.log(state)
 
    const year = state.year;
    const schoolType = state.school_type;
@@ -2396,20 +2394,16 @@ if (document.readyState !== "loading") {
    });
 
    await setCorpList()
-   console.log("Corp List Set")
-   console.log(slimCorp.getSelected()[0])
    await setSchoolList(slimCorp.getSelected()[0])
 
    // due to the way code is executed, we want to wait a few milliseconds
    // until schoolSelect is fully populated until moving on
    await(waitForElementValue("schoolSelect"))
-   console.log("schoolSelect value filled")
 
    const selectedSchool = document.getElementById("schoolSelect");
    // type and sub_type are set in setSchoolList() - initialize
    // remaining values here
-   console.log(selectedSchool)
-   console.log(selectedSchool.getAttribute('data-subtype'))
+
    uiState.setState({
       school_id: schoolSelect.value.toString(),
       corp_id: slimCorp.getSelected()[0],
@@ -2418,17 +2412,13 @@ if (document.readyState !== "loading") {
       school_subtype: selectedSchool[0].getAttribute('data-subtype')
    });
 
-   console.log("Setting Comparison List on purpose")
    const rawComparisonList = await loadComparisonSchools(uiState.getState());
    await setComparisonList(rawComparisonList, uiState.getState());
-   console.log("Comparison List Set")
+
    uiState.setState({
       comp_list: slimComp.getSelected(),
       comp_prev: slimComp.getSelected()
    });
-
-   console.log("STATE - INITIALIZE")
-   console.log(uiState.getState())
 
    document.querySelector(".k8nav").classList.remove("open");
    document.querySelector(".hsnav").classList.remove("open");
