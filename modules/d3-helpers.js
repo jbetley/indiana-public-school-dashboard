@@ -4,7 +4,6 @@
 // version:  0.9901
 // date:     11.30.26
 
-
 /// Multi-Line Year over Year Chart ///
 function multiLine() {
 
@@ -462,7 +461,6 @@ function multiLine() {
               return "translate(" + xPosition + "," + yPosition + ")"
             });
 
-
           // shift legendcontainer to center
           const svgDivWidth = dom.select("svg").attr("width");
           let wrkWidth = svgDivWidth - 70;  // subtract padding
@@ -490,9 +488,6 @@ function multiLine() {
             .style('fill', function (d) {
               return updatedColors[d.id];
             });
-
-
-          console.log("NOT UPDATING AFTER SWITCH FROM HS TO ELE")
 
           // Update lines and circles
           let lineUpdate = svg.selectAll(".linechart")
@@ -597,448 +592,456 @@ function multiLine() {
             .on("mouseover", mouseOver)
             .on("mouseout", mouseOut)
             .on("mousemove", mouseMove)
-          }
-        } // end updateData
+        }
+      } // end update Function
 
-        updateWidth = function() {
+      updateWidth = function() {
 
-          // width is passed in as window.innerWidth/2
-          widthScale = width - margin.left - margin.right;
+        console.log("multi-line updatewith")
+        console.log(width)
+        // width is passed in as window.innerWidth/2
+        widthScale = width - margin.left - margin.right;
 
-          let svgParent = d3.select(svg._groups[0][0].parentNode)
-          transformAdjust = 80; // added to ensure axis doesn't extend past container
+        let svgParent = d3.select(svg._groups[0][0].parentNode)
+        transformAdjust = 80; // added to ensure axis doesn't extend past container
 
-          svgParent.transition().duration(200).attr('width', widthScale + transformAdjust);
+        svgParent.transition().duration(200).attr('width', widthScale + transformAdjust);
 
-          // reset xScale range and redraw everything
-          x.range([0, widthScale]);
+        // reset xScale range and redraw everything
+        x.range([0, widthScale]);
 
-          svg.select("g.x.axis")
-            .transition()
-            .duration(200)
-            .call(xAxis);
+        svg.select("g.x.axis")
+          .transition()
+          .duration(200)
+          .call(xAxis);
 
-          svg.select("g.y.axis")
-            .transition()
-            .duration(200)
-            .call(yAxis.tickSizeInner(-widthScale));
+        svg.select("g.y.axis")
+          .transition()
+          .duration(200)
+          .call(yAxis.tickSizeInner(-widthScale));
 
-          svg.selectAll("path.lines")
-            .transition()
-            .duration(200)
-            .attr("d", d => line(d.values));
+        svg.selectAll("path.lines")
+          .transition()
+          .duration(200)
+          .attr("d", d => line(d.values));
 
-          svg.selectAll("circle.circles")
-            .transition()
-            .duration(200)
-            .attr("cx", function (d,i) { return x(d.year)})
-            .attr("cy", function (d,i) { return y(d.proficiency)});
+        svg.selectAll("circle.circles")
+          .transition()
+          .duration(200)
+          .attr("cx", function (d,i) { return x(d.year)})
+          .attr("cy", function (d,i) { return y(d.proficiency)});
 
-          svg.select("rect.overlay").attr("width", width);
+        svg.select("rect.overlay").attr("width", width);
 
-          // legend shenanigans
-          fontWidth = 6;
-          rectOffset = 10;
-          fontSize = 8;
+        // legend shenanigans
+        fontWidth = 6;
+        rectOffset = 10;
+        fontSize = 8;
 
-          rowLength = 0;
-          boundingArea = 0;
-          legendPadding = 0;
+        rowLength = 0;
+        boundingArea = 0;
+        legendPadding = 0;
 
-          // ensure that legend items are sorted correctly
-          let sortedOrder = [];
+        // ensure that legend items are sorted correctly
+        let sortedOrder = [];
 
-          if (gradeAll.includes(categories[0])) {
-            sortedOrder = gradeAll
-          }
-          else if (subgroup.includes(categories[0])) {
-            sortedOrder = subgroup
-          }
-          else if (ethnicity.includes(categories[0])) {
-            sortedOrder = ethnicity
-          }
-          else {
-            sortedOrder = ["Attendance Rate", "Chronic Absenteeism %"];
-          };
+        if (gradeAll.includes(categories[0])) {
+          sortedOrder = gradeAll
+        }
+        else if (subgroup.includes(categories[0])) {
+          sortedOrder = subgroup
+        }
+        else if (ethnicity.includes(categories[0])) {
+          sortedOrder = ethnicity
+        }
+        else {
+          sortedOrder = ["Attendance Rate", "Chronic Absenteeism %"];
+        };
 
-          // filter out categories not present in the data set
-          let filteredCategories = sortedOrder.filter(item => categories.includes(item))
+        // filter out categories not present in the data set
+        let filteredCategories = sortedOrder.filter(item => categories.includes(item))
 
-          svg.selectAll("g.legend")
-            .attr("transform", function (d, i) {
+        svg.selectAll("g.legend")
+          .attr("transform", function (d, i) {
 
-              // this does all the heavy lifting on width update, and is the 
-              // only change from initial update algo
-              svgWidth = widthScale + transformAdjust;
+            // this does all the heavy lifting on width update, and is the 
+            // only change from initial update algo
+            svgWidth = widthScale + transformAdjust;
 
-              let isSingleLine = false;
+            let isSingleLine = false;
 
-              lengths = []
+            lengths = []
 
-              // use a for-loop instead of selection to get length of strings because we are using an
-              // array ("filteredCategories") instead of a selection as in updateData()
-              for (let i = 0; i < filteredCategories.length; i++) {
-                lengths.push(BrowserText.getWidth(filteredCategories[i], fontSize, "Inter, sans-serif"))
+            // use a for-loop instead of selection to get length of strings because
+            // we are using array ("filteredCategories") instead of a selection
+            // as in updateData()
+            for (let i = 0; i < filteredCategories.length; i++) {
+              lengths.push(BrowserText.getWidth(
+                filteredCategories[i], fontSize, "Inter, sans-serif"
+              ))
+            }
+
+            const intArray = lengths.map(float => Math.floor(float))
+            const numItems = intArray.length
+            const maxStrLength = Math.max(...intArray);
+            const actualStrLength = intArray[i] * 1.4
+
+            legendItemLength = maxStrLength;
+
+            const actualIntArray = intArray.map(element => element * 1.4);
+            const maxLength = actualIntArray.reduce((sum, num) => sum + num) + (numItems * 10);
+
+            boundingArea = svgWidth - 100;
+
+            if ((numItems <= 4) && (maxLength < boundingArea)) {
+              isSingleLine = true;
+            }
+
+            if (i == 0) {
+              
+              yPosition = 0;
+              xPosition = legendPadding;
+
+              if (isSingleLine) {                  
+                rowLength = xPosition + actualStrLength;
+              }
+              else {
+                rowLength = xPosition + legendItemLength;
               }
 
-              const intArray = lengths.map(float => Math.floor(float))
-              const numItems = intArray.length
-              const maxStrLength = Math.max(...intArray);
-              const actualStrLength = intArray[i] * 1.4
+            } else if (i > 0) {
 
-              legendItemLength = maxStrLength;
+              if (isSingleLine) {
 
-              const actualIntArray = intArray.map(element => element * 1.4);
-              const maxLength = actualIntArray.reduce((sum, num) => sum + num) + (numItems * 10);
+                rowLength = xPosition + 10 + intArray[i-1] * 1.4;
+                xPosition = rowLength;
 
-              boundingArea = svgWidth - 100;
-
-              if ((numItems <= 4) && (maxLength < boundingArea)) {
-                isSingleLine = true;
               }
+              
+              else if ((numItems > 4) && (maxLength > svgWidth)) {
 
-              if (i == 0) {
-                
-                yPosition = 0;
-                xPosition = legendPadding;
-
-                if (isSingleLine) {                  
-                  rowLength = xPosition + actualStrLength;
-                }
-                else {
-                  rowLength = xPosition + legendItemLength;
+                if (actualStrLength > maxStrLength) {
+                  legendItemLength = actualStrLength;
+                } else {
+                  legendItemLength = maxStrLength + 30;
                 }
 
-              } else if (i > 0) {
+                rowLength = rowLength + legendItemLength;
 
-                if (isSingleLine) {
-
-                  rowLength = xPosition + 10 + intArray[i-1] * 1.4;
-                  xPosition = rowLength;
-
-                }
-                
-                else if ((numItems > 4) && (maxLength > svgWidth)) {
+                if (rowLength > boundingArea) {
 
                   if (actualStrLength > maxStrLength) {
                     legendItemLength = actualStrLength;
                   } else {
-                    legendItemLength = maxStrLength + 30;
+                    legendItemLength = maxStrLength;
                   }
+                  rowLength = legendItemLength;
 
-                  rowLength = rowLength + legendItemLength;
+                  yPosition = yPosition + 15;
+                  xPosition = legendPadding;
+                  
+                } else {
 
-                  if (rowLength > boundingArea) {
-
-                    if (actualStrLength > maxStrLength) {
-                      legendItemLength = actualStrLength;
-                    } else {
-                      legendItemLength = maxStrLength;
-                    }
-                    rowLength = legendItemLength;
-
-                    yPosition = yPosition + 15;
-                    xPosition = legendPadding;
-                    
+                  if ((intArray[i-1] * 1.4) > maxStrLength) {
+                    xPosition = xPosition + (intArray[i-1] * 1.4);
                   } else {
-
-                    if ((intArray[i-1] * 1.4) > maxStrLength) {
-                      xPosition = xPosition + (intArray[i-1] * 1.4);
-                    } else {
-                      xPosition = xPosition + maxStrLength;
-                    }
-
+                    xPosition = xPosition + maxStrLength;
                   }
 
-                  d3.select(this).select("rect").attr("x", 0);
-                  d3.select(this).select("text").attr("x", rectOffset);
+                }
+
+                d3.select(this).select("rect").attr("x", 0);
+                d3.select(this).select("text").attr("x", rectOffset);
+              }
+              else {
+
+                const firstRow = Math.ceil(numItems/2);
+
+                if (i == firstRow ) {
+                  yPosition = yPosition + 15;
+                  xPosition = legendPadding;
+                }
+                else if (i < firstRow) {
+                  yPosition = 0;
+                  xPosition = xPosition + maxStrLength + 25;
                 }
                 else {
-
-                  const firstRow = Math.ceil(numItems/2);
-
-                  if (i == firstRow ) {
-                    yPosition = yPosition + 15;
-                    xPosition = legendPadding;
-                  }
-                  else if (i < firstRow) {
-                    yPosition = 0;
-                    xPosition = xPosition + maxStrLength + 25;
-                  }
-                  else {
-                    xPosition = xPosition + maxStrLength + 25;
-                  }
-                  d3.select(this).select("rect").attr("x", 0);
-                  d3.select(this).select("text").attr("x", rectOffset);                
-                
+                  xPosition = xPosition + maxStrLength + 25;
                 }
-              };
+                d3.select(this).select("rect").attr("x", 0);
+                d3.select(this).select("text").attr("x", rectOffset);                
+              }
+            };
 
-              // tranlation for each .legend item
-              return "translate(" + xPosition + "," + yPosition + ")"
-            });
+            // tranlation for each .legend item
+            return "translate(" + xPosition + "," + yPosition + ")"
+          });
 
-            // shift legendcontainer to center [Note: legendContainerWidth will always be zero because the
-            // legendcontainer element has not yet been added to DOM]
-            let divElement = document.getElementById(id);
-            let padding = parseInt(getComputedStyle(divElement.parentElement).padding); // acount for padding
-            const legendContainerWidth = svg.select(".legendcontainer").node().getBoundingClientRect().width;
-            const shiftToCenter = ((svgWidth - legendContainerWidth) / 2) - padding;
-            svg.selectAll(".legendcontainer")
-              .attr('transform', "translate(" + shiftToCenter + "," + (height + (margin.bottom / 5)) +")");
-        };
+          // shift legendcontainer to center Note: legendContainerWidth will always
+          // be zero because the legendcontainer element has not yet been added to DOM
+          let divElement = document.getElementById(id);
+          let padding = parseInt(getComputedStyle(divElement.parentElement).padding);
+          const legendContainerWidth = 
+            svg.select(".legendcontainer")
+              .node()
+              .getBoundingClientRect().width;
 
+          const shiftToCenter = ((svgWidth - legendContainerWidth) / 2) - padding;
+          svg.selectAll(".legendcontainer")
+            .attr('transform', "translate(" + shiftToCenter + "," + 
+              (height + (margin.bottom / 5)) +")");
+      
+      }; // end updateWidth
 
-    }); // end selection
+    }); // end selection.each function
 
     updateData();
 
-  function mouseOver() {
-    focus.style("display", null);
-    d3.select(this.parentNode).selectAll('.tipbox')
-      .style("display", null);
-  }
+    function mouseOver() {
+      focus.style("display", null);
+      d3.select(this.parentNode).selectAll('.tipbox')
+        .style("display", null);
+    }
 
-  function mouseOut() {
-    focus.style("display", "none");
-    d3.select(this.parentNode).selectAll('.tipbox')
-      .style("display", "none");
-  }
+    function mouseOut() {
+      focus.style("display", "none");
+      d3.select(this.parentNode).selectAll('.tipbox')
+        .style("display", "none");
+    }
 
-  function mouseMove() {
+    function mouseMove() {
 
-    // used later for tipBox positioning
-    var boxPosition = []
+      // used later for tipBox positioning
+      var boxPosition = []
 
-    // "that" is the svg; "those" is the transformed "g" element
-    that = d3.select(this.parentNode)
-    those = d3.select(this.parentNode)._groups[0][0]
+      // "that" is the svg; "those" is the transformed "g" element
+      that = d3.select(this.parentNode)
+      those = d3.select(this.parentNode)._groups[0][0]
 
-    // get combined data from all path elements in the selection
-    // have to take first element because data is passed to linechart
-    // as a list
-    rawData = that.selectAll(".linechart").data()[0]
+      // get combined data from all path elements in the selection
+      // have to take first element because data is passed to linechart
+      // as a list
+      rawData = that.selectAll(".linechart").data()[0]
 
-    // get list of categories to add to dataByYear array
-    columns = rawData.map(function(d) { return d.id });
+      // get list of categories to add to dataByYear array
+      columns = rawData.map(function(d) { return d.id });
 
-    // function to convert into data by year
-    var dataByYear = unprocessData(rawData)
+      // function to convert into data by year
+      var dataByYear = unprocessData(rawData)
 
-    dataByYear['columns'] = columns
+      dataByYear['columns'] = columns
 
-    // uses scaleQuantize() to create an inverse scale of an ordinal
-    // scale (scalePoint in this case) - returns the element from the
-    // scale that is closest to the mouse's x-position, even if the value
-    // is out of bounds.
-    // https://stackoverflow.com/questions/20758373/inversion-with-ordinal-scale
-    var inverseModeScale = d3.scaleQuantize()
-      .domain(x.range())
-      .range(x.domain())
+      // uses scaleQuantize() to create an inverse scale of an ordinal
+      // scale (scalePoint in this case) - returns the element from the
+      // scale that is closest to the mouse's x-position, even if the value
+      // is out of bounds.
+      // https://stackoverflow.com/questions/20758373/inversion-with-ordinal-scale
+      var inverseModeScale = d3.scaleQuantize()
+        .domain(x.range())
+        .range(x.domain())
 
-    var year = inverseModeScale(d3.mouse(those)[0]);
-    var years = dataByYear.map(function(d) { return d.Year; });
+      var year = inverseModeScale(d3.mouse(those)[0]);
+      var years = dataByYear.map(function(d) { return d.Year; });
 
-    // data for the targeted year
-    var yearData = dataByYear.find(obj => obj.Year === year)
+      // data for the targeted year
+      var yearData = dataByYear.find(obj => obj.Year === year)
 
-    focus.attr("transform", "translate(" + x(year) + ",0)");
+      focus.attr("transform", "translate(" + x(year) + ",0)");
 
-    /// tipbox with connecting arrow using svg path
-    that.selectAll('.tipbox path')
-      .style("opacity", 1)
-      .attr( 'd', function(d) {
+      /// tipbox with connecting arrow using svg path
+      that.selectAll('.tipbox path')
+        .style("opacity", 1)
+        .attr( 'd', function(d) {
 
-        // dataByCategory is the year, proficiency, and id for the selected
-        // category. dataByCategory is undefined if there is no data for the
-        // category for the year
-        // YearData is "year, categories..." for all years
-        dataByCategory = d.values.filter(d => d.year == year)[0];
+          // dataByCategory is the year, proficiency, and id for the selected
+          // category. dataByCategory is undefined if there is no data for the
+          // category for the year
+          // YearData is "year, categories..." for all years
+          dataByCategory = d.values.filter(d => d.year == year)[0];
 
-        let tipboxRectOffset = 0,
-            path = [],
-            yStart,
-            xStart;
+          let tipboxRectOffset = 0,
+              path = [],
+              yStart,
+              xStart;
 
-        // changing these values shouldn't break anything
-        var boxHeight = 26;
-        var boxWidth = 36;
+          // changing these values shouldn't break anything
+          var boxHeight = 26;
+          var boxWidth = 36;
 
-        // dataByYear does not have an ID field. DataCategory does except
-        // when undefined, so we need to check.
-        if (dataByCategory != undefined) {
+          // dataByYear does not have an ID field. DataCategory does except
+          // when undefined, so we need to check.
+          if (dataByCategory != undefined) {
 
-          yStart = y(dataByCategory.proficiency);
-          xStart = x(dataByCategory.year);
+            yStart = y(dataByCategory.proficiency);
+            xStart = x(dataByCategory.year);
 
-          // if the closest "year" to mouse position is equal to the
-          // rightmost year (the closest to the right edge), flip the
-          // tipbox to the left
+            // if the closest "year" to mouse position is equal to the
+            // rightmost year (the closest to the right edge), flip the
+            // tipbox to the left
 
-          if (year == years[years.length-1]) {
-            // https://yqnn.github.io/svg-path-editor/
-            // left-> M xStart yStart l -8 3 l 0 10 l -36 0 l -0 -26 l 36 -0 l 0 10 l 8 3
-            var topArrowH = -8
-            var topArrowV = 3
-            var topFrontH = 0
-            var topFrontV = 10
-            var topH = -boxWidth
-            var topV = 0
-            var rightH = 0
-            var rightV = -boxHeight
-            var bottomH = boxWidth
-            var bottomV = 0
-            var bottomFrontH = 0
-            var bottomFrontV = 10
-            var bottomArrowH = 8
-            var bottomArrowV = 3
-          }
-          else {
-            // right->  M xStart yStart l 8 -3 l 0 -10 l 36 0 l 0 26 l -36  0 l 0 -10 l -8 -3
-            var topArrowH = 8
-            var topArrowV = -3
-            var topFrontH = 0
-            var topFrontV = -10
-            var topH = boxWidth
-            var topV = 0
-            var rightH = 0
-            var rightV = boxHeight
-            var bottomH = -boxWidth
-            var bottomV = 0
-            var bottomFrontH = 0
-            var bottomFrontV = -10
-            var bottomArrowH = -8
-            var bottomArrowV = -3
-          }
-
-          // we don't want tipboxes to overlap, so we need to check the y position
-          // of each point and determine if an offset is necessary given the height
-          // of the tipbox (26px) and desired spacing (3px).
-          boxPosition = []
-
-          Object.keys(yearData).forEach((k, i) => {
-            if (k != "Year") {
-              positionInfo = {}
-              positionInfo.id = k
-              positionInfo.i = i
-              positionInfo.y = y(yearData[k])
-              positionInfo.shift = 0
-              boxPosition.push(positionInfo)
-              }
-          });
-
-          boxPosition.sort(function(a,b) {return a.y - b.y; });
-
-          // https://stackoverflow.com/questions/35757899/how-to-avoid-overlapping-tooltips-of-multi-series-line-chart-d3-js
-          // NOTE: this shifts everything down. It would take a more complicated algorithm
-          // to shift the boxes either up or down depending on their vertical position
-          const tipboxSpacing = 3;
-
-          const tipboxTotalHeight = boxHeight + tipboxSpacing;
-
-          boxPosition.forEach (function(p,i) {
-            if (i > 0) {
-              var last = boxPosition[i-1].y;
-              boxPosition[i].shift = Math.max (0, (last + tipboxTotalHeight) - boxPosition[i].y);
-              boxPosition[i].y += boxPosition[i].shift;
-            }
-          })
-
-          boxPosition.sort(function(a,b) { return a.i - b.i; })
-
-          tipboxRectOffset = boxPosition.filter(d => d.id == dataByCategory.id)[0].shift
-
-          // build tooltip path shifting the y position of the tooltip up
-          // or down based on the topArrow vertical position
-          path = "M " + xStart + " " + yStart +
-            " l " + topArrowH + " " + (topArrowV + tipboxRectOffset) +
-            " l " + topFrontH + " " + topFrontV +
-            " l " + topH + " " + topV +
-            " l " + rightH + " " + rightV +
-            " l " + bottomH + " " + bottomV +
-            " l " + bottomFrontH + " " + bottomFrontV +
-            " l " + bottomArrowH + " " + (bottomArrowV - tipboxRectOffset);
-
-          return path
-        }
-      })
-      .style('fill', function (d,i) {
-        if (d) {
-          return updatedColors[d.id]
-        }
-      });
-
-      that.selectAll('.tipbox text')
-        .attr("x", function(d) {
-
-          data = d.values.filter(d => d.year == year)[0];
-
-          if (data != undefined) {
-
-            // determine x position of the text based on the x position
-            // of the left side of the tipbox path (the arrow), the width
-            // of the tipbox (44 pixels), and the length of the str value
-            // in pixels
-            const tipboxPath = d3.select(this.parentNode).select("path.path");
-            var tipboxLeftEdge = tipboxPath.node().getBBox().x
-
-            // add 8 pixels to the width calculation to account for the
-            // length of the connecting arrow (leftEdge is measured from
-            // the tip of the arrow, not the edge of the first horizontal)
-            var tipboxWidth = tipboxPath.node().getBBox().width + 8
-
-            // get total pixel width of text string as it appears
-            // in the text box (e.g., "52.1%","25.0%"")
-            let num = (data.proficiency * 100).toFixed(1);
-            const txtWidth = BrowserText.getWidth(`${num}%`, 9, "Inter, sans-serif")
-
-            tipboxRectOffset = (tipboxWidth - txtWidth) / 2
-
-            // adjustment when tipbox has been flipped to left
             if (year == years[years.length-1]) {
-              var pathX = tipboxLeftEdge + tipboxRectOffset - 8;
+              // https://yqnn.github.io/svg-path-editor/
+              // left-> M xStart yStart l -8 3 l 0 10 l -36 0 l -0 -26 l 36 -0 l 0 10 l 8 3
+              var topArrowH = -8
+              var topArrowV = 3
+              var topFrontH = 0
+              var topFrontV = 10
+              var topH = -boxWidth
+              var topV = 0
+              var rightH = 0
+              var rightV = -boxHeight
+              var bottomH = boxWidth
+              var bottomV = 0
+              var bottomFrontH = 0
+              var bottomFrontV = 10
+              var bottomArrowH = 8
+              var bottomArrowV = 3
             }
-            // normal right-side tipbox
             else {
-              var pathX = tipboxLeftEdge + tipboxRectOffset;
+              // right->  M xStart yStart l 8 -3 l 0 -10 l 36 0 l 0 26 l -36  0 l 0 -10 l -8 -3
+              var topArrowH = 8
+              var topArrowV = -3
+              var topFrontH = 0
+              var topFrontV = -10
+              var topH = boxWidth
+              var topV = 0
+              var rightH = 0
+              var rightV = boxHeight
+              var bottomH = -boxWidth
+              var bottomV = 0
+              var bottomFrontH = 0
+              var bottomFrontV = -10
+              var bottomArrowH = -8
+              var bottomArrowV = -3
             }
 
-            return pathX
+            // we don't want tipboxes to overlap, so we need to check the y position
+            // of each point and determine if an offset is necessary given the height
+            // of the tipbox (26px) and desired spacing (3px).
+            boxPosition = []
 
-          } else {
-            return null
+            Object.keys(yearData).forEach((k, i) => {
+              if (k != "Year") {
+                positionInfo = {}
+                positionInfo.id = k
+                positionInfo.i = i
+                positionInfo.y = y(yearData[k])
+                positionInfo.shift = 0
+                boxPosition.push(positionInfo)
+                }
+            });
+
+            boxPosition.sort(function(a,b) {return a.y - b.y; });
+
+            // https://stackoverflow.com/questions/35757899/how-to-avoid-overlapping-tooltips-of-multi-series-line-chart-d3-js
+            // NOTE: this shifts everything down. It would take a more complicated algorithm
+            // to shift the boxes either up or down depending on their vertical position
+            const tipboxSpacing = 3;
+
+            const tipboxTotalHeight = boxHeight + tipboxSpacing;
+
+            boxPosition.forEach (function(p,i) {
+              if (i > 0) {
+                var last = boxPosition[i-1].y;
+                boxPosition[i].shift = Math.max (0, (last + tipboxTotalHeight) - boxPosition[i].y);
+                boxPosition[i].y += boxPosition[i].shift;
+              }
+            })
+
+            boxPosition.sort(function(a,b) { return a.i - b.i; })
+
+            tipboxRectOffset = boxPosition.filter(d => d.id == dataByCategory.id)[0].shift
+
+            // build tooltip path shifting the y position of the tooltip up
+            // or down based on the topArrow vertical position
+            path = "M " + xStart + " " + yStart +
+              " l " + topArrowH + " " + (topArrowV + tipboxRectOffset) +
+              " l " + topFrontH + " " + topFrontV +
+              " l " + topH + " " + topV +
+              " l " + rightH + " " + rightV +
+              " l " + bottomH + " " + bottomV +
+              " l " + bottomFrontH + " " + bottomFrontV +
+              " l " + bottomArrowH + " " + (bottomArrowV - tipboxRectOffset);
+
+            return path
           }
         })
-        .attr("y", function(d) {
-          data = d.values.filter(d => d.year == year)[0];
-
-          // shift the y position of the text
-          if (data != undefined) {
-
-            // boxPosition.y should give us the middle of the tipBox as adjusted
-            // by any shifting. note, this assumes that dy is shifted to ensure
-            // the text is middle anchored vertically
-            let pathY = boxPosition.filter(d => d.id == data.id)[0].y;
-
-            return pathY
-
-          } else {
-
-            return null
-
-          }
-        })
-        .text(function(d) {
-          data = d.values.filter(d => d.year == year)[0];
-          if (data != undefined) {
-            return d3.format(",.1%")(data.proficiency);
-          }
-          else {
-            return null
+        .style('fill', function (d,i) {
+          if (d) {
+            return updatedColors[d.id]
           }
         });
-      } // end mouseMove
-    };  // chart fn
+
+        that.selectAll('.tipbox text')
+          .attr("x", function(d) {
+
+            data = d.values.filter(d => d.year == year)[0];
+
+            if (data != undefined) {
+
+              // determine x position of the text based on the x position
+              // of the left side of the tipbox path (the arrow), the width
+              // of the tipbox (44 pixels), and the length of the str value
+              // in pixels
+              const tipboxPath = d3.select(this.parentNode).select("path.path");
+              var tipboxLeftEdge = tipboxPath.node().getBBox().x
+
+              // add 8 pixels to the width calculation to account for the
+              // length of the connecting arrow (leftEdge is measured from
+              // the tip of the arrow, not the edge of the first horizontal)
+              var tipboxWidth = tipboxPath.node().getBBox().width + 8
+
+              // get total pixel width of text string as it appears
+              // in the text box (e.g., "52.1%","25.0%"")
+              let num = (data.proficiency * 100).toFixed(1);
+              const txtWidth = BrowserText.getWidth(`${num}%`, 9, "Inter, sans-serif")
+
+              tipboxRectOffset = (tipboxWidth - txtWidth) / 2
+
+              // adjustment when tipbox has been flipped to left
+              if (year == years[years.length-1]) {
+                var pathX = tipboxLeftEdge + tipboxRectOffset - 8;
+              }
+              // normal right-side tipbox
+              else {
+                var pathX = tipboxLeftEdge + tipboxRectOffset;
+              }
+
+              return pathX
+
+            } else {
+              return null
+            }
+          })
+          .attr("y", function(d) {
+            data = d.values.filter(d => d.year == year)[0];
+
+            // shift the y position of the text
+            if (data != undefined) {
+
+              // boxPosition.y should give us the middle of the tipBox as adjusted
+              // by any shifting. note, this assumes that dy is shifted to ensure
+              // the text is middle anchored vertically
+              let pathY = boxPosition.filter(d => d.id == data.id)[0].y;
+
+              return pathY
+
+            } else {
+
+              return null
+            }
+          })
+          .text(function(d) {
+            data = d.values.filter(d => d.year == year)[0];
+            if (data != undefined) {
+              return d3.format(",.1%")(data.proficiency);
+            }
+            else {
+              return null
+            }
+          });
+        } // end mouseMove
+    };  // end selection function
 
   // not sure we need all of these
   chart.data = function(value) {
@@ -1048,17 +1051,23 @@ function multiLine() {
       return chart;
     };
 
-  chart.subject = function(value) {
-    if (!arguments.length) return subject;
-    subject = value;
-    if (typeof updateSubject === 'function') updateSubject();
-    return chart;
-  };
+  // chart.subject = function(value) {
+  //   if (!arguments.length) return subject;
+  //   subject = value;
+  //   if (typeof updateSubject === 'function') updateSubject();
+  //   return chart;
+  // };
 
-  chart.category = function(value){
-    if (!arguments.length) return category;
-    category = value;
-    if (typeof updateCategory === 'function') updateCategory();
+  // chart.category = function(value){
+  //   if (!arguments.length) return category;
+  //   category = value;
+  //   if (typeof updateCategory === 'function') updateCategory();
+  //   return chart;
+  // };
+  chart.id = function(value){
+    if (!arguments.length) return id;
+    id = value;
+    if (typeof updateId === 'function') updateId();
     return chart;
   };
 
@@ -1067,17 +1076,10 @@ function multiLine() {
     width = value;
     if (typeof updateWidth === 'function') updateWidth();
     return chart;
-};
-
-  chart.id = function(value){
-    if (!arguments.length) return id;
-    id = value;
-    if (typeof updateId === 'function') updateId();
-    return chart;
   };
 
   return chart;
-  }; // end lineChart function
+}; // end lineChart function
 
 
 /// single line chart with tooltip (e.g., enrollmentChart) ///
@@ -1298,7 +1300,7 @@ function singleLine() {
           .on("mouseout", mouseOut)
           .on("mousemove", mouseMove);
 
-      } // end update Function
+      }; // end update Function
 
       updateWidth = function() {
 
@@ -1334,10 +1336,9 @@ function singleLine() {
           .attr("cy", function (d,i) { return y(d["Total Enrollment"])});
 
         svg.select("rect.overlay").attr("width", widthScale + transformAdjust);
-
       };
-
-    }) // end each
+    
+    }) // end selection.each
 
     updateData();
 
@@ -1447,9 +1448,9 @@ function singleLine() {
             return xPos  + "px"
           }
         })
-
       }; // end mouseMove
-  }; // end selection
+
+    }; // end selection function
 
   chart.data = function(value) {
     if (!arguments.length) return data;
@@ -1470,7 +1471,7 @@ function singleLine() {
     width = value;
     if (typeof updateWidth === 'function') updateWidth();
     return chart;
-};
+  };
 
   return chart;
 }; // end simpleLineChart function
@@ -1573,7 +1574,7 @@ function horizontalGroupBar() {
 
           svg.selectAll(".titletext").remove();
           svg.selectAll(".titlerect").remove();
-          svg.selectAll(".groupedbar").remove();
+          svg.selectAll(".group").remove();
           svg.selectAll(".endtext").remove();
           svg.selectAll(".legendcontainer").remove();
           svg.selectAll("rect").remove();
@@ -1605,254 +1606,254 @@ function horizontalGroupBar() {
         }
         else {
 
-        chartData = data[0]
-        missingString = data[1]
+          chartData = data[0]
+          missingString = data[1]
 
-        categoryKeys = Array.from(chartData).map(d => d[0]);
-        entityKeys = Array.from(Array.from(chartData)[0][1]).map(d=>d[0]);
+          categoryKeys = Array.from(chartData).map(d => d[0]);
+          entityKeys = Array.from(Array.from(chartData)[0][1]).map(d=>d[0]);
 
-        x.domain([0, 1]).nice();
-        y0.domain(categoryKeys);
-        y1.domain(entityKeys).range([0, y0.bandwidth()]);
+          x.domain([0, 1]).nice();
+          y0.domain(categoryKeys);
+          y1.domain(entityKeys).range([0, y0.bandwidth()]);
 
-        let color = d3.scaleOrdinal()
-          .domain(entityKeys)
-          .range(colorList);
+          let color = d3.scaleOrdinal()
+            .domain(entityKeys)
+            .range(colorList);
 
-        const dur = 200;
-        const t = d3.transition().duration(dur);
+          const dur = 200;
+          const t = d3.transition().duration(dur);
 
-        svg.select("g.x.axis")
-          .transition(t)
-          .call(xAxis)
-          .call(g => {
-            g.select(".domain").remove()
-          });
+          svg.select("g.x.axis")
+            .transition(t)
+            .call(xAxis)
+            .call(g => {
+              g.select(".domain").remove()
+            });
 
-        svg.select("g.y.axis")
-          .transition(t)
-          .call(yAxis)
-          .call(g => {
-            g.select(".domain").remove()
-          });
-
-        setTimeout(() => {
           svg.select("g.y.axis")
-            .selectAll(".tick text")
+            .transition(t)
+            .call(yAxis)
+            .call(g => {
+              g.select(".domain").remove()
+            });
+
+          setTimeout(() => {
+            svg.select("g.y.axis")
+              .selectAll(".tick text")
+              .style("font-size", 10)
+              .style("font-family", "Inter, sans-serif")
+              .attr('dy', 0)
+              .call(wrap, 60);
+          }, 0);
+
+          legendContainer.selectAll('.legend').remove();
+          legendContainer.attr('display', 'block');
+
+          // transform is handled below to allow for legend to wrap
+          const fontWidth = 6;
+          const rectOffset = 12;
+
+          var legend = legendContainer.selectAll('.legend')
+            .data(entityKeys)
+            .enter().append('g')
+            .attr('class', 'legend');
+
+          legend.append('rect')
+            .attr("x", function(d, i) {
+              const xPost = legendXPosition(d, i, fontWidth);
+              return xPost;
+            })
+            .attr('y', 20)
+            .attr('width', 8)
+            .attr('height', 8)
+            .style('fill', function (d) {
+              return color(d);
+            });
+
+          legend.append("text")
+            .attr("x", function(d, i) {
+              const xPost = legendXPositionText(d, i, rectOffset, fontWidth);
+              return xPost;
+            })
+            .attr('y', 27) // shifts text to middle of rect
             .style("font-size", 10)
-            .style("font-family", "Inter, sans-serif")
-            .attr('dy', 0)
-            .call(wrap, 60);
-        }, 0);
+            .style('fill', "#6783a9")
+            .text(function (d) {
+              return d;
+            });
 
-        legendContainer.selectAll('.legend').remove();
-        legendContainer.attr('display', 'block');
+          // offset legend labels from one another
+          var x_offset = 0
+          var row = 1;
+          var yPosition = 0;
+          const fontSize = 10;
 
-        // transform is handled below to allow for legend to wrap
-        const fontWidth = 6;
-        const rectOffset = 12;
+          svg.selectAll("g.legend")
+            .attr("transform", function (d, i) {
 
-        var legend = legendContainer.selectAll('.legend')
-          .data(entityKeys)
-          .enter().append('g')
-          .attr('class', 'legend');
+              var maxStrLength = d3.select(this).select("text").node().getComputedTextLength();
 
-        legend.append('rect')
-          .attr("x", function(d, i) {
-            const xPost = legendXPosition(d, i, fontWidth);
-            return xPost;
-          })
-          .attr('y', 20)
-          .attr('width', 8)
-          .attr('height', 8)
-          .style('fill', function (d) {
-            return color(d);
-          });
+              if (maxStrLength == 0) {
+                maxStrLength = BrowserText.getWidth(d.id, fontSize, "Inter, sans-serif")
+              }
 
-        legend.append("text")
-          .attr("x", function(d, i) {
-            const xPost = legendXPositionText(d, i, rectOffset, fontWidth);
-            return xPost;
-          })
-          .attr('y', 27) // shifts text to middle of rect
-          .style("font-size", 10)
-          .style('fill', "#6783a9")
-          .text(function (d) {
-            return d;
-          });
+              // width of svg
+              const svgWidth = d3.select("svg")._groups[0][0].attributes[0].value
 
-        // offset legend labels from one another
-        var x_offset = 0
-        var row = 1;
-        var yPosition = 0;
-        const fontSize = 10;
-
-        svg.selectAll("g.legend")
-          .attr("transform", function (d, i) {
-
-            var maxStrLength = d3.select(this).select("text").node().getComputedTextLength();
-
-            if (maxStrLength == 0) {
-              maxStrLength = BrowserText.getWidth(d.id, fontSize, "Inter, sans-serif")
-            }
-
-            // width of svg
-            const svgWidth = d3.select("svg")._groups[0][0].attributes[0].value
-
-            // offset is the length of the string plus the previous offset value
-            x_offset = x_offset + maxStrLength;
-
-            // if the length of the string + the current xposition exceeds
-            // the width of the svg, we want to wrap to next line - the first
-            // condition only triggers if the length of the string measured from
-            // the current offset is longer than total width of svg.
-            if ((svgWidth - x_offset) <= maxStrLength ) {
-
-              // reset x_offset to 0 (back to left side)
-              x_offset = 0
+              // offset is the length of the string plus the previous offset value
               x_offset = x_offset + maxStrLength;
 
-              // shift down 15 pixels
-              yPosition = row * 15
+              // if the length of the string + the current xposition exceeds
+              // the width of the svg, we want to wrap to next line - the first
+              // condition only triggers if the length of the string measured from
+              // the current offset is longer than total width of svg.
+              if ((svgWidth - x_offset) <= maxStrLength ) {
 
-              // NOTE: because this is a "group" translation, it doesn't directly impact
-              // the rec/text position (x values) determined by legendXPosition functions.
-              // Set x value back to left edge
-              d3.select(this).select("rect").attr("x", 0)
-              d3.select(this).select("text").attr("x", rectOffset)
+                // reset x_offset to 0 (back to left side)
+                x_offset = 0
+                x_offset = x_offset + maxStrLength;
 
-              row+=1
-            }
-            else {
-              // First row
-              if (row == 1) {
-                  yPosition = 0
+                // shift down 15 pixels
+                yPosition = row * 15
+
+                // NOTE: because this is a "group" translation, it doesn't directly impact
+                // the rec/text position (x values) determined by legendXPosition functions.
+                // Set x value back to left edge
+                d3.select(this).select("rect").attr("x", 0)
+                d3.select(this).select("text").attr("x", rectOffset)
+
+                row+=1
               }
               else {
+                // First row
+                if (row == 1) {
+                    yPosition = 0
+                }
+                else {
 
-                let rectWidth = parseInt(d3.select(this).select("rect")._groups[0][0].attributes[2].value)
+                  let rectWidth = parseInt(d3.select(this).select("rect")._groups[0][0].attributes[2].value)
 
-                // account for rect size and 12 pixel offset between rect and text
-                // add twice to text to account for prior and current offset
-                d3.select(this).select("rect").attr("x", rectWidth + rectOffset)
-                d3.select(this).select("text").attr("x", rectWidth + rectOffset + rectOffset)
-              }
-            };
-            return "translate(" + (x_offset - maxStrLength) + "," + yPosition + ")"
-          });
+                  // account for rect size and 12 pixel offset between rect and text
+                  // add twice to text to account for prior and current offset
+                  d3.select(this).select("rect").attr("x", rectWidth + rectOffset)
+                  d3.select(this).select("text").attr("x", rectWidth + rectOffset + rectOffset)
+                }
+              };
+              return "translate(" + (x_offset - maxStrLength) + "," + yPosition + ")"
+            });
 
-        let barUpdate = svg.selectAll(".groupedbar")
-          .data([chartData])
-          .join('g')
-          .attr('class', 'groupedbar');
+          let groupSelection = svg.selectAll(".group")
+            .data([chartData])
+            .join('g')
+            .attr('class', 'group');
 
-        let bars = barUpdate.selectAll("g")
-          .data(chartData)
-          .join("g")
-            .attr("transform", function(d) { return `translate(0,${y0(d[0])})` })
-          .selectAll("rect")
-          .data(function (d) { return d[1] })
-          .join("rect")
-            .attr('class', 'bars')
-            .transition(t)
-            .attr("x", function(d) { return x(0) })
-            .attr("y", function (d) { return y1(d[0]) })
-            .attr("height", y1.bandwidth())
-            .attr("width", function (d) { return x(d[1])} )
-            .attr("fill", function(d) {return color(d[0])});
+          let bars = groupSelection.selectAll("g")
+            .data(chartData)
+            .join("g")
+              .attr("transform", function(d) { return `translate(0,${y0(d[0])})` })
+            .selectAll("rect")
+            .data(function (d) { return d[1] })
+            .join("rect")
+              .attr('class', 'bars')
+              .transition(t)
+              .attr("x", function(d) { return x(0) })
+              .attr("y", function (d) { return y1(d[0]) })
+              .attr("height", y1.bandwidth())
+              .attr("width", function (d) { return x(d[1])} )
+              .attr("fill", function(d) {return color(d[0])});
 
-        labels = barUpdate.selectAll("g")
-          .data(chartData)
-          .join("g")
-          .selectAll("text")
-          .data(function (d) { return d[1] })
-          .join("text")
-          .attr('class', 'label')
-          .attr("x", function(d) {
-            return x(d[1]) + 5;
-          })
-          .attr("fill", function(d) {
-            return color(d[0])
-          })
-          .attr("y", function(d, i) {
-            return y1(d[0]) + y0.bandwidth()/4;
-          })
-          .style("font-size", 10)
-          .style("font-family", "Inter, sans-serif")
-          .text(function(d, i) {
-            return d3.format(".2%")(d[1]);
-          });
+          labels = groupSelection.selectAll("g")
+            .data(chartData)
+            .join("g")
+            .selectAll("text")
+            .data(function (d) { return d[1] })
+            .join("text")
+            .attr('class', 'label')
+            .attr("x", function(d) {
+              return x(d[1]) + 5;
+            })
+            .attr("fill", function(d) {
+              return color(d[0])
+            })
+            .attr("y", function(d, i) {
+              return y1(d[0]) + y0.bandwidth()/4;
+            })
+            .style("font-size", 10)
+            .style("font-family", "Inter, sans-serif")
+            .text(function(d, i) {
+              return d3.format(".2%")(d[1]);
+            });
 
-        svg.selectAll("text.endtext").remove();
+          svg.selectAll("text.endtext").remove();
 
-        if (missingString.length > 0) {
-          endnote = [missingString]
+          if (missingString.length > 0) {
+            endnote = [missingString]
 
-          endtext.selectAll(".endnote")
-            .data(endnote, function(d) { return d })
-            .enter()
-            .append("text")
-              .style("fill", "steelblue")
-              .style("font-size", 10)
-              .attr("x", -(margin.right*2))
-              .attr("y", height + 40)
-              .attr("class","endtext")
-              .style("font-weight", 300)
-              .text(function(d) { return d })
-              .call(wrap, width + margin.right);
+            endtext.selectAll(".endnote")
+              .data(endnote, function(d) { return d })
+              .enter()
+              .append("text")
+                .style("fill", "steelblue")
+                .style("font-size", 10)
+                .attr("x", -(margin.right*2))
+                .attr("y", height + 40)
+                .attr("class","endtext")
+                .style("font-weight", 300)
+                .text(function(d) { return d })
+                .call(wrap, width + margin.right);
+          };
+
+          // update title
+
+        // title is positioned with respect to the svg, but we want
+        // to position it with respect to the parent container - so
+        // we get parent container width and left offset
+        let divWidth = dom._groups[0][0].parentElement.clientWidth;
+        let divElement = document.getElementById(id).parentElement;
+        let paddingLeft = parseInt(getComputedStyle(divElement).paddingLeft);
+
+        let xShift = paddingLeft/2;
+        let rectWidth = divWidth - ((margin.left + margin.right) * 2);
+        let textShift = (rectWidth / 2) - paddingLeft;
+
+        // NOTE: Removal is hacky - need to figure out why update adds new rect
+        // each update/width change
+        title.select("rect").remove();
+        title.select("text").remove();
+
+        title.append("rect")
+          .classed("titlerect", true)
+          .attr("width", rectWidth)
+          .attr("x", -xShift)
+          .attr("y", -70)
+          .attr("rx", 5)
+          .style("fill", "#6783a9")
+          .attr("height", "30px");
+
+        selectedYear = document.getElementById("yearSelect").value;
+
+        yearString = longYear(selectedYear);
+
+        if (exists(data[0], 'Free or Reduced Price Meals')) {
+          titleText = ["Enrollment by Subgroup (" + yearString +")"]
+        }
+        else {
+          titleText = ["Enrollment by Ethnicity (" + yearString +")"]
         };
 
-        // update title
-
-      // title is positioned with respect to the svg, but we want
-      // to position it with respect to the parent container - so
-      // we get parent container width and left offset
-      let divWidth = dom._groups[0][0].parentElement.clientWidth;
-      let divElement = document.getElementById(id).parentElement;
-      let paddingLeft = parseInt(getComputedStyle(divElement).paddingLeft);
-
-      let xShift = paddingLeft/2;
-      let rectWidth = divWidth - ((margin.left + margin.right) * 2);
-      let textShift = (rectWidth / 2) - paddingLeft;
-
-      // NOTE: Removal is hacky - need to figure out why update adds new rect
-      // each update/width change
-      title.select("rect").remove();
-      title.select("text").remove();
-
-      title.append("rect")
-        .classed("titlerect", true)
-        .attr("width", rectWidth)
-        .attr("x", -xShift)
-        .attr("y", -70)
-        .attr("rx", 5)
-        .style("fill", "#6783a9")
-        .attr("height", "30px");
-
-      selectedYear = document.getElementById("yearSelect").value;
-
-      yearString = longYear(selectedYear);
-
-      if (exists(data[0], 'Free or Reduced Price Meals')) {
-        titleText = ["Enrollment by Subgroup (" + yearString +")"]
-      }
-      else {
-        titleText = ["Enrollment by Ethnicity (" + yearString +")"]
-      };
-
-      title.append("text")
-        .classed("titletext", true)
-        .attr("fill", "white")
-        .style("font-weight", 700)
-        .attr("font-size", "12px")
-        .style("font-family", "Inter, sans-serif")
-        .style('text-anchor','middle')
-        .style('alignment-baseline', 'middle')
-        .attr('dx', textShift)
-        .attr('y', -55)
-        .text(titleText);
-      }
-    }; // end update Function
+        title.append("text")
+          .classed("titletext", true)
+          .attr("fill", "white")
+          .style("font-weight", 700)
+          .attr("font-size", "12px")
+          .style("font-family", "Inter, sans-serif")
+          .style('text-anchor','middle')
+          .style('alignment-baseline', 'middle')
+          .attr('dx', textShift)
+          .attr('y', -55)
+          .text(titleText);
+        }
+      }; // end update Function
 
       updateWidth = function() {
 
@@ -1930,12 +1931,12 @@ function horizontalGroupBar() {
           .attr("x", -(margin.right*2))
           .text(function(d) { return d })
           .call(wrap, widthScale + margin.right);
-    };
-    }); // end each
+      };
+    }); // end selection.each
 
     updateData();
 
-  }; // end selection
+  }; // end selection function
 
   chart.data = function(value) {
     if (!arguments.length) return data;
@@ -1956,7 +1957,7 @@ function horizontalGroupBar() {
     width = value;
     if (typeof updateWidth === 'function') updateWidth();
     return chart;
-};
+  };
 
   return chart;
 }; // end horizontalGroupBarChart
@@ -2372,13 +2373,13 @@ function horizontalStackedBar() {
             .attr('dy', 16)
             .text("Proficiency Breakdown (" + selectedYear +")");
         }; // end Update
-      }); // end each
+    }); // end selection.each
 
-      updateData();
+    updateData();
 
-    }; // end stackedBar chart
+  }; // end selection function
 
-    // getter and setter methods
+  // getter and setter methods
   chart.data = function(value) {
     if (!arguments.length) return data;
     data = value;
@@ -2394,7 +2395,8 @@ function horizontalStackedBar() {
   };
 
   return chart;
-}; // end stackedBar
+}; // end stackedBar function
+
 
 // Analysis Grouped Bar //
 // https://dataviz.unhcr.org/tools/d3/d3_grouped_column_chart.html
@@ -2404,9 +2406,10 @@ function verticalGroupBar() {
     width = 1000 - margin.left - margin.right,
     height = 360 - margin.top - margin.bottom,
     fontSize = 10,
+    updateWidth,
     updateData,
-    y = d3.scaleLinear().range([height, 0]),
-    x0 = d3.scaleBand().range([0, width]).padding(.1),
+    y = d3.scaleLinear().domain([0, 1]).nice(),
+    x0 = d3.scaleBand().padding(.1),
     x1 = d3.scaleBand().padding(0.05);
 
   let data,
@@ -2431,17 +2434,20 @@ function verticalGroupBar() {
       const categoryKeys = Array.from(chartData).map(d => d[0]);
       const entityKeys = Array.from(Array.from(chartData)[0][1]).map(d=>d[0]);
 
-      y.domain([0, 1]).nice();
-      x0.domain(categoryKeys);
+      y.range([height, 0]);
+      x0.domain(categoryKeys).range([0, width]);
       x1.domain(entityKeys).range([0, x0.bandwidth()]);
 
       var dom = d3.select("#" + id);
 
-      var svg = dom.append("svg")
-        .attr("viewBox", "0 0 600 360")
-        .attr("preserveAspectRatio", "xMinYMin")
+      let svg = dom.append("svg")
+        // .attr("viewBox", `0 0 ${width} ${height}`)
+        // .style("width", "100%")
+        // .style("height", "auto")
         .attr("width", width + margin.left + margin.right)
         .attr("height", height + margin.top + margin.bottom)
+        // .attr("viewBox", "0 0 600 360")
+        // .attr("preserveAspectRatio", "xMinYMin")
         .append("g")
           .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
@@ -2493,10 +2499,6 @@ function verticalGroupBar() {
         .style("fill", "steelblue")
         .style("font-size", 10);
 
-
-      // NOTE: Is there a better way to do this?
-      const svgWidth = width + margin.left + margin.right;
-
       updateData = function() {
 
         // TODO: CHECK EMPTY CHART HERE //
@@ -2511,7 +2513,7 @@ function verticalGroupBar() {
 
           tooltipContainer.selectAll(".bartooltip").remove();
           svg.selectAll("g.endtext").remove();
-          svg.selectAll("g.groupedbar").remove();
+          svg.selectAll("g.group").remove();
           svg.selectAll(".x.axis").remove();
           svg.selectAll(".y.axis").remove();
           
@@ -2534,81 +2536,248 @@ function verticalGroupBar() {
         }
         else {
           
-        let chartData = [...data];
+          let chartData = [...data];
 
-        const colorObject = chartData.pop()
+          const colorObject = chartData.pop()
+          
+          const categoryKeys = Array.from(chartData).map(d => d[0]);
+          const entityKeys = colorObject.map(obj => obj.school);
+          const colorList = colorObject.map(obj => obj.color);
+
+          // y.domain([0, 1]).nice();
+          x0.domain(categoryKeys).range([0, width]);
+          x1.domain(entityKeys).range([0, x0.bandwidth()]);
+
+          let color = d3.scaleOrdinal()
+            .domain(entityKeys)
+            .range(colorList);
+
+          const dur = 200;
+          const t = d3.transition().duration(dur);
+
+          svg.select("g.x.axis")
+            .transition(t)
+            .call(xAxis)
+            .call(g => {
+              g.select(".domain").remove()
+            });
+
+          svg.select("g.y.axis")
+            .transition(t)
+            .call(yAxis)
+            .call(g => {
+              g.select(".domain").remove()
+            });
+
+          setTimeout(() => {
+            svg.select("g.y.axis")
+              .selectAll(".tick text")
+              .style("font-size", 10)
+              .style("font-family", "Inter, sans-serif")
+              .attr('dy', 0)
+              .call(wrap, 60);
+          }, 0);
+
+          // TODO: Trying to nest groups -> entire chart -> by category -> by school ->
+          // TODO: text, rect, tooltip. Cannot seem to figure it out
+          // https://stackoverflow.com/questions/27500617/d3-js-enter-update-exit-with-group-element-in-between
+          // https://stackoverflow.com/questions/69819222/what-is-the-difference-between-append-and-join-in-d3-js
+
+          // all bars on the page
+          const groupSelection = svg.selectAll(".group")
+            .data([chartData])
+            .join('g')
+            .attr('class', 'group');
+
+          const bars = groupSelection.selectAll("g")
+            .data(chartData)
+            .join("g")
+              .attr("transform", function(d) { 
+                return `translate(${x0(d[0])},0)` 
+              })
+            .selectAll("rect")
+            .data(function (d) { return d[1]  })
+            .join("rect");
+
+          // NOTE: if/else blocks are to ensure that labels look consistent regardless
+          // of how high or wide they are. Note, 0% appears as text with no bar
+          let labels = groupSelection.selectAll("g")
+            .data(chartData)
+            .join("g")
+            .selectAll("text")
+            .data(function (d) { return d[1] })
+            .join("text")
+            .attr("text-anchor", "middle")
+            .attr("y", function(d) {
+              // if (d[1] == "***") {  
+              //   return y(0)
+              // } else 
+              if (d[1] < .06) {
+                return y(d[1]) - 5
+              } else if ((d[1] < .08)) {
+                return y(d[1]) + 11
+              } else
+              {
+                return y(d[1]) + 12
+              }
+            })
+            .attr("fill", function(d) {
+              if (d[1] < .06) {
+                return color(d[0])
+              } else {
+                return "#ffffff"
+              }
+            })
+            .attr("x", function(d, i) {
+              return x1(d[0]) + x1.bandwidth()/2 + 0.5;
+            })
+            .style("font-size", function(d, i) {
+              if (x1.bandwidth() < 27) {
+                return 8
+              }
+              else {
+                return 9
+              }
+            })
+            .style("font-weight", 600)
+            .style("font-family", "Inter, sans-serif")
+            .text(function(d, i) {
+              return d3.format(".0%")(d[1]);
+            })
+            .style("pointer-events", "none");   // so text doesn't react to mouseover
+            
+          bars.transition(t)
+              .attr("x", function (d) { return x1(d[0]) })
+              .attr("y", function(d) { return y(d[1]) })
+              .attr("width", x1.bandwidth())
+              .attr("height", function (d) { return height - y(d[1]) })
+              .attr("fill", function(d) {return color(d[0])});
+
+          bars
+            .on("mouseover", function(d) {
+              var matrix = this.getScreenCTM()
+                .translate(+ this.getAttribute("x"), + this.getAttribute("y"));
+
+              // gets width of text string
+              boxwidth = BrowserText.getWidth(d[0], fontSize, "Inter, sans-serif")
+
+              tooltip.transition().duration(200).style('display', 'block');
+              tooltip.html(`${d[0]}<br>Proficiency: ${d3.format(".0%")(d[1])}`)
+                .style("left", (window.scrollX + matrix.e + x1.bandwidth()) + "px")
+                .style("top", (window.scrollY + matrix.f - 15) + "px") // 15 is half of box height + top/bottom padding
+                .style("width",boxwidth + 4 + "px");
+              })
+            .on('mouseout', function(d) {
+              tooltip.transition().duration(500).style('display', "none");
+            });
+
+  // TODO: ADD ENDNOTES
+          // svg.selectAll("text.endtext").remove();
+
+          // if (missingString.length > 0) {
+          //   endnote = [missingString]
+
+          //   endtext.selectAll(".endnote")
+          //     .data(endnote, function(d) { return d })
+          //     .enter()
+          //     .append("text")
+          //       .style("fill", "steelblue")
+          //       .style("font-size", 10)
+          //       .attr("x", -(margin.right*2))
+          //       .attr("y", height + 40)
+          //       .attr("class","endtext")
+          //       .style("font-weight", 300)
+          //       .text(function(d) { return d })
+          //       .call(wrap, width + margin.right);
+          // };
+
+          // uupdate title
+          // let selectedYear = document.getElementById("yearSelect").value
+          // let yearString = longYear(selectedYear);
+
+          // if (exists(data[0], 'Free or Reduced Price Meals')) {
+          //   groupTitleText = ["ELA: Comparison By Subgroup (" + yearString +")"]
+          // }
+          // else {
+          //   groupTitleText = ["ELA: Comparison By Ethnicity (" + yearString +")"]
+          // }
+
+          // svg.selectAll("text.titletext").remove();
+
+          // groupTitle.selectAll("text.titletext")
+          //   .data(groupTitleText, function(d) { return d })
+          //   .enter()
+          //   .append("text")
+          //     .attr('class', 'titletext')
+          //     .attr("fill", "white")
+          //     .style("font-weight", 700)
+          //     .attr("font-size", "12px")
+          //     .style("font-family", "Inter, sans-serif")
+          //     .style('text-anchor','middle')
+          //     .style('alignment-baseline', 'middle')
+          //     .attr('dx', function(d) {
+          //       return (width + margin.left + margin.right)/2 - margin.left - margin.right/2
+          //     })
+          //     .attr('y', -55)
+          //     .text(function(d) { return d });
+
+        } // end else
+      }; // end update Function
+    
+      updateWidth = function() {
+
+        const innerWidth = Math.max(0, width - margin.left - margin.right);
+        const innerHeight = Math.max(0, height - margin.top - margin.bottom);
+
+        // TODO: Reconcile widthscale and innderWidt
+        // width is passed in as window.innerWidth/2
+        widthScale = width - margin.left - margin.right;
+  
+        let actualSvg = d3.select(svg._groups[0][0].parentNode);
+  
+        // need to add this to ensure axis don't overlap container
+        transformAdjust = 80;
+
+        const newWidth = widthScale + transformAdjust;
+        actualSvg.transition().duration(250).attr('width', newWidth);
         
-        const categoryKeys = Array.from(chartData).map(d => d[0]);
-        const entityKeys = colorObject.map(obj => obj.school);
-        const colorList = colorObject.map(obj => obj.color);
-
-        y.domain([0, 1]).nice();
-        x0.domain(categoryKeys);
-        x1.domain(entityKeys).range([0, x0.bandwidth()]);
-
-        let color = d3.scaleOrdinal()
-          .domain(entityKeys)
-          .range(colorList);
-
-        const dur = 200;
-        const t = d3.transition().duration(dur);
-
+        y.range([innerHeight,0])
+        x0.range([0, innerWidth]);
+        x1.range([0, x0.bandwidth()]);
+  
         svg.select("g.x.axis")
-          .transition(t)
+          .transition()
           .call(xAxis)
           .call(g => {
             g.select(".domain").remove()
           });
-
+  
         svg.select("g.y.axis")
-          .transition(t)
+          .transition()
           .call(yAxis)
           .call(g => {
             g.select(".domain").remove()
           });
 
-        setTimeout(() => {
-          svg.select("g.y.axis")
-            .selectAll(".tick text")
-            .style("font-size", 10)
-            .style("font-family", "Inter, sans-serif")
-            .attr('dy', 0)
-            .call(wrap, 60);
-        }, 0);
+        let updateGroup = svg.selectAll(".group");
 
-        // TODO: Trying to nest groups -> entire chart -> by category -> by school -> text, rect, tooltip
-        // TODO: Cannot seem to figure it out
-//https://stackoverflow.com/questions/27500617/d3-js-enter-update-exit-with-group-element-in-between
-//https://stackoverflow.com/questions/69819222/what-is-the-difference-between-append-and-join-in-d3-js
+        // shift group
+        updateGroup.selectAll("g")
+          .attr("transform", function(d) { 
+            return `translate(${x0(d[0])},0)` 
+          })
 
-        // all bars on the page
-        let barUpdate = svg.selectAll(".groupedbar")
-          .data([chartData])
-          .join('g')
-          .attr('class', 'groupedbar');
+        // resize recs
+        updateGroup.selectAll("g").selectAll("rect")
+          .transition()
+          .attr("x", function (d) { return x1(d[0]) })
+          .attr("y", function(d) { return y(d[1]) })
+          .attr("width", x1.bandwidth())
+          .attr("height", function (d) { return innerHeight - y(d[1]) })
 
-        let bars = barUpdate.selectAll("g")
-          .data(chartData)
-          .join("g")
-            .attr("transform", function(d) { return `translate(${x0(d[0])},0)` })
-          .selectAll("rect")
-          .data(function (d) { return d[1] })
-          .join("rect");
-
-        // NOTE: All of the if/else blocks are to ensure that labels look consistent regardless
-        // of how high or wide they are. Note, 0% appears as text with no bar
-        labels = barUpdate.selectAll("g")
-          .data(chartData)
-          .join("g")
-          .selectAll("text")
-          .data(function (d) { return d[1] })
-          .join("text")
-          .attr("text-anchor", "middle")
+        // shift text
+        updateGroup.selectAll("g").selectAll("text")
           .attr("y", function(d) {
-            
-            // if (d[1] == "***") {  
-            //   return y(0)
-            // } else 
             if (d[1] < .06) {
               return y(d[1]) - 5
             } else if ((d[1] < .08)) {
@@ -2616,13 +2785,6 @@ function verticalGroupBar() {
             } else
             {
               return y(d[1]) + 12
-            }
-          })
-          .attr("fill", function(d) {
-            if (d[1] < .06) {
-              return color(d[0])
-            } else {
-              return "#ffffff"
             }
           })
           .attr("x", function(d, i) {
@@ -2635,134 +2797,14 @@ function verticalGroupBar() {
             else {
               return 9
             }
-          })
-          .style("font-weight", 600)
-          .style("font-family", "Inter, sans-serif")
-          .text(function(d, i) {
-            return d3.format(".0%")(d[1]);
-          })
-          .style("pointer-events", "none");   // this ensures that text doesn't react to mouseover
-          
-
-        bars.transition(t)
-            .attr("x", function (d) { return x1(d[0]) })
-            .attr("y", function(d) { return y(d[1]) })
-            .attr("width", x1.bandwidth())
-            .attr("height", function (d) { return height - y(d[1])} )
-            .attr("fill", function(d) {return color(d[0])});
-
-
-        bars
-          // .on("mouseover", mouseOver)
-          // .on("mouseout", mouseOut)
-          // .on("mousemove", mouseMove)
-          .on("mouseover", function(d) {
-            var matrix = this.getScreenCTM()
-              .translate(+ this.getAttribute("x"), + this.getAttribute("y"));
-
-            // gets width of text string
-            boxwidth = BrowserText.getWidth(d[0], fontSize, "Inter, sans-serif")
-
-            tooltip.transition().duration(200).style('display', 'block');
-            tooltip.html(`${d[0]}<br>Proficiency: ${d3.format(".0%")(d[1])}`)
-              .style("left", (window.scrollX + matrix.e + x1.bandwidth()) + "px")
-              .style("top", (window.scrollY + matrix.f - 15) + "px") // 15 is half of box height + top/bottom padding
-              .style("width",boxwidth + 4 + "px");
-            })
-          .on('mouseout', function(d) {
-            tooltip.transition().duration(500).style('display', "none");
           });
-
-        // TODO: TESTING
-        // let tipBox = bars.selectAll(".tipbox")
-        //   // .data(chartData)
-        //   .enter().append('g')
-        //   .attr('class', 'tipbox');
-
-        // tipBox.append('path')
-        //   .style("fill", function (d,i) { return "blue"}) //colors[d.id]})
-        //   .attr('class', 'path');
-
-        // tipBox.append("text")
-        //   .style("fill", "white")
-        //   .style("font-size", 9)
-        //   .style("font-weight", "500")
-        //   .style("font-family", "font-family: 'Open Sans', verdana, arial, sans-serif")
-        //   .attr("z-index", 99)
-        //   .attr("dy", "0.35em")   // anchor text close to middle vertically
-        //   .attr('class', 'text');
-       // TODO: TESTING
-
-
-// TODO: ADD ENDNOTES
-        // svg.selectAll("text.endtext").remove();
-
-        // if (missingString.length > 0) {
-        //   endnote = [missingString]
-
-        //   endtext.selectAll(".endnote")
-        //     .data(endnote, function(d) { return d })
-        //     .enter()
-        //     .append("text")
-        //       .style("fill", "steelblue")
-        //       .style("font-size", 10)
-        //       .attr("x", -(margin.right*2))
-        //       .attr("y", height + 40)
-        //       .attr("class","endtext")
-        //       .style("font-weight", 300)
-        //       .text(function(d) { return d })
-        //       .call(wrap, width + margin.right);
-        // };
-
-        // uupdate title
-        // let selectedYear = document.getElementById("yearSelect").value
-        // let yearString = longYear(selectedYear);
-
-        // if (exists(data[0], 'Free or Reduced Price Meals')) {
-        //   groupTitleText = ["ELA: Comparison By Subgroup (" + yearString +")"]
-        // }
-        // else {
-        //   groupTitleText = ["ELA: Comparison By Ethnicity (" + yearString +")"]
-        // }
-
-        // svg.selectAll("text.titletext").remove();
-
-        // groupTitle.selectAll("text.titletext")
-        //   .data(groupTitleText, function(d) { return d })
-        //   .enter()
-        //   .append("text")
-        //     .attr('class', 'titletext')
-        //     .attr("fill", "white")
-        //     .style("font-weight", 700)
-        //     .attr("font-size", "12px")
-        //     .style("font-family", "Inter, sans-serif")
-        //     .style('text-anchor','middle')
-        //     .style('alignment-baseline', 'middle')
-        //     .attr('dx', function(d) {
-        //       return (width + margin.left + margin.right)/2 - margin.left - margin.right/2
-        //     })
-        //     .attr('y', -55)
-        //     .text(function(d) { return d });
-
-      } // end else
-      }; // end update Function
-    }); // end each
-
+      };
+  
+    }); // end selection.each
+    
     updateData();
 
   // TODO: TESTING TIPBOX PATH WITH WEE LITTLE ARROW
-  // function mouseOver() {
-  //   focus.style("display", null);
-  //   d3.select(this).selectAll('.tipbox')
-  //     .style("display", null);
-  // }
-
-  // function mouseOut() {
-  //   focus.style("display", "none");
-  //   d3.select(this).selectAll('.tipbox')
-  //     .style("display", "none");
-  // }
-
   // function mouseMove() {
 
   //   // used later for tipBox positioning
@@ -3041,8 +3083,6 @@ function verticalGroupBar() {
   //       });
   //     } // end mouseMove
        // TODO: TESTING
-
-
   }; // end selection
 
   chart.data = function(value) {
@@ -3058,6 +3098,13 @@ function verticalGroupBar() {
     if (typeof updateId === 'function') updateId();
     return chart;
   };
+
+  chart.width = function(value) {
+    if (!arguments.length) return width;
+    width = value;
+    if (typeof updateWidth === 'function') updateWidth();
+    return chart;
+};
 
   return chart;
 }; // end verticalBar

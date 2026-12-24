@@ -191,7 +191,7 @@
             </div>
             <div data-tab="tab-n-3">
                <section id="tab-three">
-               <div class="row">
+               <!-- <div class="row"> -->
                   <div class="nav-container twelve columns">
                      <div class = "lower-ui">
                         <label id="comparisonLabel">Add or Remove Schools:</label>
@@ -199,8 +199,8 @@
                      </div>
                         <div id="max-message"></div>
                   </div>
-               </div>
-               <div class="row">
+               <!-- </div> -->
+               <!-- <div class="row"> -->
                   <div class="nav-container twelve columns">
                      <div class="grid">
                         <div class="empty-box tab3-label-1" id="analysis-container-iread-label-1"><div data-field="analysis-iread-label-1" class="label__header"></div></div>
@@ -320,7 +320,7 @@
                         </div>
                      </div>
                   </div>
-               </div>
+               <!-- </div> -->
                </section>
             </div>
          </div>
@@ -609,16 +609,17 @@ const yearSelect = document.getElementById("yearSelect");
 const schoolSelect = document.getElementById("schoolSelect");
 
 // process all ui events
+// type: click/change, target: targetted class, current target: upper-ui/lower-ui 
 async function uiEvent(e) {
 
    if (
       !e.target.matches("button[data-tab]") && !e.target.matches("#yearSelect") &&
-      !e.target.matches("#schoolSelect") && !e.target.matches("#corpSelect")
+      !e.target.matches("#schoolSelect") && !e.target.matches("#corpSelect") && 
+      !e.target.matches("#compSelect")
    ) return;
 
-   console.log("event triggered")
-   // type: click/change, target: targetted class, current target: upper-ui/lower-ui 
-   console.log(e.type, e.target, e.currentTarget);
+   // console.log("event triggered")
+   // console.log(e.type, e.target, e.currentTarget);
 
   // Nav Tabs
    const button = e.target.closest('button');
@@ -685,8 +686,8 @@ async function uiEvent(e) {
          const msgDiv = document.getElementById("max-message");
 
          const numX = slimComp.getSelected().length;
-
-         if (numX === compSelect.settings.maxSelected) {
+         
+         if (numX === slimComp.settings.maxSelected) {
             const msgElement = document.createElement('div');
             msgElement.classList.add('ss-max-selection-message');
             msgElement.textContent = 'Maximum number of schools (8) reached.';
@@ -984,6 +985,8 @@ async function navigateHandler(e) {
 
    let state = uiState.getState()
 
+   console.log(state)
+
    const selectedPage = state.page_tab;
    const k8Selection = state.k8_tab;
    const hsSelection = state.hs_tab;
@@ -1083,7 +1086,6 @@ async function navigateHandler(e) {
          el.style.display = "none";
       });
 
-
       // find the indicies of respective charts - used for the
       // loops below to call chart width
       // let ireadChartEle = [...document.querySelectorAll(
@@ -1117,6 +1119,13 @@ async function navigateHandler(e) {
             infoIlearnContainers.forEach(el => {
                el.style.display = "flex";
             });
+
+            // for (const idx of ilearnChartIndicies) {
+            //    console.log(idx)
+            //    console.log(infoCharts[idx])
+            //    infoCharts[idx].width(windowWidth);
+            // }
+
          }
          else {
             k8Categories.classList.add("open");
@@ -1137,8 +1146,7 @@ async function navigateHandler(e) {
                infoIlearnContainers.forEach(el => {
                   el.style.display = "flex";
                });
-
-               /// TODO: REWORK WIDTH - CRASHING HERE BECAUSE CHARTS NOT YET CREATED ///
+               
                // for (const idx of ilearnChartIndicies) {
                //    console.log(idx)
                //    console.log(infoCharts[idx])
@@ -1183,21 +1191,6 @@ async function navigateHandler(e) {
          }
       };
 
-      // TODO: Testing removing this
-      // if (intYear > curAcademicYear) {
-      //    yearValue = curAcademicYear.toString();
-      // }
-      // else {
-      //    yearValue = strYear;
-      // };
-
-      // yearSelect.value = yearValue;
-      // yearSelect.setAttribute("value", yearValue);
-
-      // selectedValues.year = yearValue;
-      // const rawComparisonList = await loadComparisonSchools(uiState.getState());
-      // await setComparisonList(rawComparisonList, uiState.getState());
-      
       const academicInfoData = await getAcademicInfoData(state);
       academicInfoPage(academicInfoData, state)
     }
@@ -1294,43 +1287,6 @@ async function navigateHandler(e) {
             });
          }
       };
-
-// TODO: TEST REMOVE
-      // if (intYear > curAcademicYear) {
-      //    yearValue = curAcademicYear.toString();
-      // }
-      // else {
-      //    yearValue = strYear;
-      // };
-
-      // yearSelect.value = yearValue;
-      // yearSelect.setAttribute("value", yearValue);
-
-
-// TODO: load comparison schools based which type tab is selected
-// getComparisonSchools automatically repopulates the dropdown -
-// NOTE: We ONLY want to call getComparison schools with the
-// following targets: 1) analysisTab; 2) k8Tab; 3) hsTab.
-// if (typeTab == "k8Tab") {
-//    selectedValues.school_subtype = "K8"
-// } else {
-//    selectedValues.school_subtype = "HS"
-// };
-
-      //// TODO: What was this doing?? ////
-
-      // if (target.id.match("analysisTab") || target.id.match("hsTab") ||
-      //    target.id.match("k8Tab")) {
-
-      //       const rawComparisonList = await loadComparisonSchools(uiState.getState());
-      //       await setComparisonList(rawComparisonList, uiState.getState());
-      // };
-
-      // const comp_school_list = compSelect.getSelected();
-      
-      // uiState.setState({
-      //    comp_list: comp_school_list
-      // });
 
       const rawComparisonList = await loadComparisonSchools(uiState.getState());
       await setComparisonList(rawComparisonList, uiState.getState());
@@ -1704,13 +1660,13 @@ async function academicInfoPage(data, state) {
    for (let i = 0; i < chartIds.length; i++) {
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
          const mData = getInfoChartData(data, categories[i], subjects[i], state)
-         infoCharts[chrtIdx+i] = multiLine().data(mData).id(chartIds[i]);
-         d3.select("#" + chartIds[i]).call(infoCharts[chrtIdx+i]);
+         infoCharts[chartIdx+i] = multiLine().data(mData).id(chartIds[i]);
+         d3.select("#" + chartIds[i]).call(infoCharts[chartIdx+i]);
       } else {
          const updateData = getInfoChartData(
             data, categories[i], subjects[i], state
          );
-         infoCharts[chrtIdx+i].data(updateData).id(chartIds[i]);
+         infoCharts[chartIdx+i].data(updateData).id(chartIds[i]);
       }
    };  
 
@@ -1973,39 +1929,28 @@ async function academicAnalysisPage(data, state) {
       }
    };
 
-   // const testData = yearData.filter((obj, index) => !(obj.Year > Number(year)));
-
    // Analysis Charts //
    for (let i = 0; i < chartIds.length; i++) {
 
-      // const rawData = getAnalysisChartData(yearData, categories[i], subjects[i], state);
-      
-      let testChartData = getAnalysisData(
+      let rawChartData = getAnalysisData(
          yearData, categories[i], subjects[i], state, colorState
       );
 
-      // const totalColumns = Object.keys(rawData.find(d => d["School Name"] === schoolName));
-      const totalColumns2 = Object.keys(testChartData.find(d => d["School Name"] === schoolName));
-      const totalColumns = totalColumns2.filter(item => item !== 'Color');
+      const allColumns = Object.keys(rawChartData.find(d => d["School Name"] === schoolName));
+      const finalColumns = allColumns.filter(item => item !== 'Color');
 
-      // const filteredData = filterKeys(rawData, totalColumns);
+      const filteredData = filterKeys(rawChartData, finalColumns);
+      const transposedData = transposeData(filteredData, "School Name");
 
-      const filteredData2 = filterKeys(testChartData, totalColumns);
+      let chartData = processBarData(transposedData);
 
-      // const transposedData = transposeData(filteredData, "School Name");
-      const transposedData2 = transposeData(filteredData2, "School Name");
-
-      // let chartData = processBarData(transposedData);
-      let chartData2 = processBarData(transposedData2);
-
-      // chartData.push(colorState);
-      chartData2.push(colorState);
+      chartData.push(colorState);
 
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-         analysisCharts[i] = verticalGroupBar().data(chartData2).id(chartIds[i]);
+         analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
          d3.select("#" + chartIds[i]).call(analysisCharts[i]);
       } else {
-         analysisCharts[i].data(chartData2).id(chartIds[i]);
+         analysisCharts[i].data(chartData).id(chartIds[i]);
       }
    };
 
@@ -2026,10 +1971,12 @@ async function academicAnalysisPage(data, state) {
       if (!analysisTableData || !analysisTableData.length) {
          analysisTableOptions = emptyTableOptions;
          analysisTableGridDiv.style.setProperty('--ag-borders-critical', 'none');
-         // hide table without data
+
+         // NOTE: Another option is to hide table without data
          // const tableContainer = analysisTableID.replace("#analysis", "analysis-container");
          // const emptyTable = document.getElementById(tableContainer);
          // emptyTable.style.display = 'none';
+
       } else {
 
          let missingCategories = analysisTableData.pop()
@@ -2056,12 +2003,14 @@ async function academicAnalysisPage(data, state) {
          } else {
             analysisGridApi[i].destroy();
             analysisGridApi[i] = agGrid.createGrid(analysisTableGridDiv, analysisTableOptions); // create
-            // // ensure table with data is displayed
+            
+            // [Necessary]- ensure table with data is displayed
             // const tableContainer = analysisTableID.replace(
             //    "#analysis", "analysis-container"
             // );
             // const emptyTable = document.getElementById(tableContainer);
             // emptyTable.style.display = "flex";
+
          }
       } else {
          analysisGridApi[i] = agGrid.createGrid(analysisTableGridDiv, analysisTableOptions); // create
@@ -2070,7 +2019,7 @@ async function academicAnalysisPage(data, state) {
 };
 
 
-// TODO: ADD Multi-Year Analysis Page
+//** TODO: ADD Multi-Year Analysis Page **//
 
 
 /* Initialize App */
@@ -2126,7 +2075,50 @@ if (document.readyState !== "loading") {
 };
 
 
+// TODO: Testing This //
+
+// function drawChart(width) {
+//   const height = 400;
+//   const margin = { top: 20, right: 30, bottom: 30, left: 40 };
+
+//   // Clear previous render or use .join() for smooth updates
+//   container.selectAll("svg").remove();
+
+//   const svg = container.append("svg")
+//     .attr("width", width)
+//     .attr("height", height);
+
+//   // Update scales using the dynamic width
+//   const x = d3.scaleLinear()
+//     .domain([0, 100])
+//     .range([margin.left, width - margin.right]);
+
+//   const y = d3.scaleLinear()
+//     .domain([0, 100])
+//     .range([height - margin.bottom, margin.top]);
+
+//   svg.append("g")
+//     .attr("transform", `translate(0,${height - margin.bottom})`)
+//     .call(d3.axisBottom(x));
+
+//   svg.append("g")
+//     .attr("transform", `translate(${margin.left},0)`)
+//     .call(d3.axisLeft(y));
+// }
+
+// // Watch the container for size changes
+// const observer = new ResizeObserver((entries) => {
+//   for (let entry of entries) {
+//     const width = entry.contentRect.width;
+//     if (width > 0) drawChart(width);
+//   }
+// });
+
+// observer.observe(container.node());
+
+
 d3.select(window).on("resize", resize);
+
 async function resize() {
 // TODO: prob better way to do this- at this point setting size
 // as half the value of the innerwidth of the window
@@ -2136,35 +2128,54 @@ async function resize() {
 
    let state = uiState.getState();
 
-   // selectedValues = await getSelectedValues();
+   let windowWidth = window.innerWidth;
 
-   let windowWidth = window.innerWidth/2 - 125;
+      // find the indicies of respective charts - used for the
+      // loops below to call chart width
+      let ireadChartEle = [...document.querySelectorAll(
+         '[id^="info-container-iread-chart"]')].map(item => item.id);
+      var ireadChartIndicies = scrapeNumbers(ireadChartEle);
 
+      let ilearnChartEle = [...document.querySelectorAll(
+         '[id^="info-container-ilearn-chart"]')].map(item => item.id);
+      var ilearnChartIndicies = scrapeNumbers(ilearnChartEle);
+
+      let satChartElem = [...document.querySelectorAll(
+         '[id^="info-container-gradrate-chart"]')].map(item => item.id);
+      var satChartIndicies = scrapeNumbers(satChartElem);
+
+      let gradChartElem = [...document.querySelectorAll(
+         '[id^="info-container-sat-chart"]')].map(item => item.id);
+      var gradChartIndicies = scrapeNumbers(gradChartElem);
+      
    if (windowWidth >= 290) {
 
       if (state.page_tab === "analysisTab") {
-
-         // TODO: This isn't working for some reason //
-
-         // ireadComparisonTotal.width(windowWidth);
-         // ireadComparisonEthnicity.width(windowWidth);
-         // ireadComparisonSubgroup.width(windowWidth);
-         // elaILEARNComparisonTotal.width(windowWidth);
-         // elaILEARNComparisonGrade.width(windowWidth);
-         // elaILEARNComparisonEthnicity.width(windowWidth);
-         // elaILEARNComparisonSubgroup.width(windowWidth);
-         // mathILEARNComparisonTotal.width(windowWidth);
-         // mathILEARNComparisonGrade.width(windowWidth);
-         // mathILEARNComparisonEthnicity.width(windowWidth);
-         // mathILEARNComparisonSubgroup.width(windowWidth);
+         
+         windowWidth = windowWidth - 125;
+         
+         for (let i = 0; i < 17; i++) {
+            analysisCharts[i].width(windowWidth);
+         }
 
       }
       else if (state.page_tab === "infoTab") {
-         for (let i = 0; i < 18; i++) {
-            infoCharts[i].width(windowWidth);
+         windowWidth = (windowWidth/2) - 125;
+         
+         for (const idx of ilearnChartIndicies) {
+            console.log(idx)
+            console.log(infoCharts[idx])
+            infoCharts[idx].width(windowWidth);
          }
+         
+         // for (let i = 0; i < 18; i++) {
+         //    console.log(infoCharts)
+         //    infoCharts[i].width(windowWidth);
+         // }
       }
       else {
+         windowWidth = (windowWidth/2) - 125;
+
          enrollmentChart.width(windowWidth);
          attendanceChart.width(windowWidth);
          ethnicityDemoChart.width(windowWidth);

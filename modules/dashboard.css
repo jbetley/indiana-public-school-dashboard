@@ -34,12 +34,32 @@ h3 {
   margin-top: 10px;
 }
 
+.text-center * {
+  justify-content: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.row {
+  display: flex;
+}
+
+.column, .columns {
+  float: left;
+}
+
+.twelve.columns {
+  width: 100%;
+  margin-left: 0;
+}
+
 /* TODO - CHECK THE FOLLOWING. USED? IF NOT REMOVE*/
 svg {
   overflow: visible;
 }
 
-.key-colour {
+/* .key-colour {
   width: 10px;
   height: 10px;
   margin-right: 8px;
@@ -49,9 +69,9 @@ svg {
 .key-key {
   margin-right: 6px;
   font-weight: 600;
-}
+} */
 
-.points text {
+/* .points text {
   font-size: .75rem;
   position: absolute;
   min-width: 80px;
@@ -60,9 +80,9 @@ svg {
   text-align: left;
   padding: 6px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-}
+} */
 
-.tooltip h4 {
+/* .tooltip h4 {
   text-align: center;
   width: 100%;
   margin: 0 auto;
@@ -80,12 +100,9 @@ svg {
   flex-wrap: nowrap;
   justify-content: flex-start;
   align-items: center;
-}
-.tick {
-  padding-top: 10px;
-}
-/* TODO */
+} */
 
+/* TODO */
 
 .stack-title {
   height: auto;
@@ -174,29 +191,11 @@ div[data-tab].active {
   display: block;
 }
 
-.row {
-  display: flex;
-}
-
-.column, .columns {
-  float: left;
-}
-
-.twelve.columns {
-  width: 100%;
-  margin-left: 0;
-}
-
 .nav-container {
   display: grid;
   place-items: center;
-  /* justify-content: center;
-  text-align: center;
-  align-items: center; */
-  /* display: flex; */
   margin-bottom: 5px;
   width: 100%;
-  /* line-height: 1.3 !important; */
 }
 
 .typenav, .k8nav, .hsnav, .analysisnav, .k8nav.close, .hsnav.close, .typenav.close, .analysisnav.close {
@@ -292,16 +291,6 @@ div[data-tab].active {
 
 .tab.hsinfo, .tab.hsinfo:active, .tab.hsinfo:hover {
   width: 85px;
-  /* width: 105px; */
-  /* height: 40px; */
-}
-
-.panel-container  {
-  border: solid #c0c1c7 1px;
-  padding: 10px;
-  border-radius: .5em;
-  -moz-border-radius: .5em;
-  -webkit-border-radius: .5em;
 }
 
 /* Dropdown Menu */
@@ -315,11 +304,7 @@ div[data-tab].active {
  padding: .2em;
 }
 
-/* #corpSelect {
-  width: 45%
-} */
-
-/* override slimselect defaults for corp dropdown */
+/* slimselect overrides */
 .slim-corp .ss-main {
   width: 70%;
   background: #f2f2f2;
@@ -336,7 +321,6 @@ div[data-tab].active {
 .ss-content .ss-search input {
   font-family: inherit;
   color: steelblue;
-  /* font-size: 14px; */
 }
 
 select {
@@ -355,6 +339,7 @@ select {
 #corpSelect > select {
   width: 45%
 }
+
 select option {
   color: steelblue;
 }
@@ -368,7 +353,7 @@ select:focus {
   outline-offset: 2px;
 }
 
-/* Tooltip line */
+/* Chart Tooltip */
 .overlay {
   fill: none;
   pointer-events: all;
@@ -385,11 +370,14 @@ select:focus {
   stroke-width: 3.5px;
 }
 
-/* TODO: Testing info message at bottom of table */
-div[id^="analysis-container-ilearn-table"], div[id^="analysiscontainerireadtable"],
+.tick {
+  padding-top: 10px;
+}
+
+div[id^="analysis-container-ilearn-table"], div[id^="analysis-container-iread-table"],
 div[id^="analysis-container-gradrate-table"], div[id^="analysis-container-sat-table"] {
-    position: relative;
-    padding-bottom: 40px;
+  position: relative;
+  padding-bottom: 40px;
 }
 
 div[id*="ilearn-msg"], div[id*="iread-msg"], div[id*="gradrate-msg"], div[id*="sat-msg"] {
@@ -406,6 +394,7 @@ div[id*="ilearn-msg"], div[id*="iread-msg"], div[id*="gradrate-msg"], div[id*="s
   dynamically-changing-the-number-of-rows-in-a-css-grid
 */
 
+/* Demographic Page */
 section {
   margin-top: -0.6em;
 }
@@ -556,8 +545,6 @@ section#tab-two .grid  {
 .tab2-chart-10 { 
   grid-column: 2 / span 1;
 }
-
-
 .tab2-label-11 { 
   grid-column: 1 / span 2;
 }
@@ -631,7 +618,6 @@ section#tab-two .grid  {
   grid-column: 2 / span 1;
 }
 
-
 /* Academic Analysis Tables and Charts */
 section#tab-three .grid  {
   display: grid;
@@ -639,9 +625,6 @@ section#tab-three .grid  {
   margin: 1em;
   grid-gap: 1em;
 }
-/* .tab3-a-label {
-  grid-column: 1 / span 1; 
-} */
 .tab3-chart-1 {
   grid-column: 1 / span 1;  
 }
@@ -666,17 +649,7 @@ section#tab-three .grid  {
 .tab3-table-4 { 
   grid-column: 1 / span 1; 
 }
-/* .tab3-b-label { 
-  grid-column: 1 / span 1; 
-}
-.tab3-b-group { 
-  grid-column: 1 / span 1; 
-} */
 
-
-/* .tipbox {
-  background-color: red
-} */
 
 /* Containers */
 .box {
@@ -748,11 +721,15 @@ section#tab-three .grid  {
   align-items: center;
 }
 
-/* .cellClassRules { 
-  --ag-cell-no-border: true; 
-}  */
+.panel-container  {
+  border: solid #c0c1c7 1px;
+  padding: 10px;
+  border-radius: .5em;
+  -moz-border-radius: .5em;
+  -webkit-border-radius: .5em;
+}
 
-/* Ag Grid */
+/* Ag Grid overrides */
 /* https://www.ag-grid.com/javascript-data-grid/global-style-customisation-variables/ */
 /* https://www.ag-grid.com/javascript-data-grid/global-style-customisation-css/ */
 
@@ -777,7 +754,6 @@ section#tab-three .grid  {
   --ag-font-family: 'Inter', sans-serif;
   --ag-font-size: 12px;
   --ag-borders: none;
-  /* --ag-borders-critical: solid 1px; */
   --ag-border-color: steelblue;
   --ag-header-foreground-color:steelblue;
   --ag-data-color:steelblue;
@@ -787,14 +763,12 @@ section#tab-three .grid  {
   --ag-header-background-color: #fff;
   --ag-odd-row-background-color: rgb(238, 238, 238);
 }
+
 .ag-theme-quartz .ag-cell-value {
   font-size: 10px;
   font-weight: 600;
   line-height: 15px !important;
   word-break: normal; /* prevent words from breaking */
-  /* padding (line-height+padding = 23*/
-  /* padding-top: 8px;  */
-  /* padding-bottom: 5px; */
 }
 
 .ag-theme-quartz .ag-row-odd {
@@ -820,9 +794,7 @@ section#tab-three .grid  {
   text-align: left;
 }
 
-/* Currently affecting all headers */ 
-/* TODO: Center header text not working */
-
+/* Currently affecting all headers (for some reason) */ 
 .ag-theme-quartz .ag-header {
   font-family: 'Inter', sans-serif;
 }
@@ -854,11 +826,4 @@ section#tab-three .grid  {
 
 #enrollmentTable .ag-header {
   display:none;
-}
-
-.text-center * {
-  justify-content: center;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }

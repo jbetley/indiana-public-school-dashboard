@@ -1,14 +1,17 @@
 // Indiana Public School Academic Dashboard
 // d3.js utility functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9
-// date:     03.11.25
+// version:  1.0
+// date:     12.21.26
 
 
-// function to wrap text in d3 chart
-// https://bl.ocks.org/mbostock/7555321 //
-// modified: 1) added 'x' dimension; 2) briefly remove pane class to ensure
-// getComputedTextLength() works if text is initially rendered behind a tab
+/**
+   * wrap text in d3 chart - see https://bl.ocks.org/mbostock/7555321
+   * modified to: 1) add 'x' dimension; 2) remove pane class to ensure that
+   * getComputedTextLength() works if text is initially rendered behind a tab
+   * @param {String} text
+   * @param {Number} width
+**/
 function wrap(text, width) {
   text.each(function() {
 
@@ -35,8 +38,8 @@ function wrap(text, width) {
         tspan.text(line.join(" "));
         line = [word];
 
-// TODO: This is a wacky kludge to get the words to split evenly, no idea
-// TODO: what is happening here - need to figure it out
+        // NOTE: This appears to be a kludge to get words to split evenly-
+        // no idea what early me was doing here, but it works
         let dyTmp;
         
         if (lineNumber == 1) {
@@ -52,10 +55,15 @@ function wrap(text, width) {
     }
     tabs.classed('tab-pane', true);
   });
-}
+};
 
-// gets the approximate width of text in pixels as it is rendered
-// on the DOM
+/**
+   * gets the approximate width of text in pixels as it is rendered
+   * on the DOM
+   * @param {String} text
+   * @param {String} font
+   * @return {Number}
+**/
 function getTextWidthDOM(text, font) {
   const span = document.createElement("span");
   span.style.font = font;
@@ -71,10 +79,15 @@ function getTextWidthDOM(text, font) {
   return width;
 }
 
-
-// d3 legend functions - positions horizontal legend components (rect + text)
-//https://stackoverflow.com/questions/13954489/how-to-create-a-horizontal-
-// legend-with-d3-js
+/**
+   * positions horizontal legend components (rect + text), see: 
+   *  https://stackoverflow.com/questions/13954489/how-to-create-a-horizontal-legend-with-d3-js
+   * @param {String} data
+   * @param {Number} position
+   * @param {Number} textOffset
+   * @param {Number} avgFontWidth
+   * @return {Number}
+**/
 function legendXPositionText(data, position, textOffset, avgFontWidth) {
   return legendXPosition(data, position, avgFontWidth) + textOffset;
 }
@@ -87,8 +100,7 @@ function legendXPosition(data, position, avgFontWidth) {
   } else {
     var xPosition = 0;
     for (i = 0; i < position; i++) {
-// TODO: Trying to determine why data[i].length used to work but doesnt
-// TODO:  now- is 1 sufficient?
+// TODO: Why data[i].length used to work but doesnt now- is "1 *" sufficient?
       // console.log(data[i].length)
       xPosition += (1 * avgFontWidth + labelWidth); //data[i].length
     }
