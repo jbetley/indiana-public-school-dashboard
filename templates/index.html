@@ -333,9 +333,11 @@
 
 // Indiana Public School Academic Dashboard
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9901
+// version:  0.998
 // date:     11.30.26
 
+
+// TODO: Does this accomplish anything?
 
 // const dropdownGroup = {
 //    compSelection: document.getElementById("compSelect"),
@@ -453,8 +455,7 @@ async function setSchoolList(corp_id) {
 };
 
 
-// TODO: Do these need to be global??
-// Demographic Page
+// TODO: Is there a way to not make these global //
 var enrollmentChart,
    attendanceChart,
    ethnicityDemoChart,
@@ -487,7 +488,7 @@ var infoCharts = [],
 // 3. Separate state from the DOM. Keep your data in JavaScript objects. Render the DOM
 // from that data. Never read the DOM to determine application state. This makes your
 // code predictable and testable.
-
+// TODO //
 
 /** State Management **/
 function createStore(initialState) {
@@ -679,8 +680,6 @@ async function uiEvent(e) {
          uiState.setState({
             comp_prev: uiState.getState().comp_list
          })
-
-         // console.log(uiState.getState())
 
          // show message when maximum # of schools have been selected
          const msgDiv = document.getElementById("max-message");
@@ -985,6 +984,7 @@ async function navigateHandler(e) {
 
    let state = uiState.getState()
 
+   console.log("Nav Trigger")
    console.log(state)
 
    const selectedPage = state.page_tab;
@@ -1024,10 +1024,6 @@ async function navigateHandler(e) {
       typeCategories.classList.remove("open");
       analysisPages.classList.remove("open");
 
-      // TODO: Need to do this? // reset year value
-      // yearSelect.value = strYear;
-      // yearSelect.setAttribute("value", strYear);
-
       const demographicData = await getDemographicData(state);
       demographicsPage(demographicData, state);
 
@@ -1055,7 +1051,6 @@ async function navigateHandler(e) {
          typeCategories.classList.remove("open");
       };
 
-// TODO: Width code - FIX not working properly
       let windowWidth = window.innerWidth/2 - 125;
 
       // used to set visibility
@@ -1086,24 +1081,6 @@ async function navigateHandler(e) {
          el.style.display = "none";
       });
 
-      // find the indicies of respective charts - used for the
-      // loops below to call chart width
-      // let ireadChartEle = [...document.querySelectorAll(
-      //    '[id^="info-container-iread-chart"]')].map(item => item.id);
-      // var ireadChartIndicies = scrapeNumbers(ireadChartEle);
-
-      // let ilearnChartEle = [...document.querySelectorAll(
-      //    '[id^="info-container-ilearn-chart"]')].map(item => item.id);
-      // var ilearnChartIndicies = scrapeNumbers(ilearnChartEle);
-
-      // let satChartElem = [...document.querySelectorAll(
-      //    '[id^="info-container-gradrate-chart"]')].map(item => item.id);
-      // var satChartIndicies = scrapeNumbers(satChartElem);
-
-      // let gradChartElem = [...document.querySelectorAll(
-      //    '[id^="info-container-sat-chart"]')].map(item => item.id);
-      // var gradChartIndicies = scrapeNumbers(gradChartElem);
-
       if (
          schoolType == "K8" ||
             (
@@ -1119,6 +1096,9 @@ async function navigateHandler(e) {
             infoIlearnContainers.forEach(el => {
                el.style.display = "flex";
             });
+
+// TODO: ADD WIDTH CHECK ON SCHOOL CHANGE! Here? or in
+//       chart function?
 
             // for (const idx of ilearnChartIndicies) {
             //    console.log(idx)
@@ -1523,10 +1503,6 @@ async function demographicsPage(data, state) {
 /// Academic Information ///
 async function academicInfoPage(data, state) {
 
-   // TODO: selectedValues is reset each time it is called, so values do not necessarily
-   // // persist - switch to Store
-   // selectedValues = await getSelectedValues();
-
    const year = state.year;
    const schoolType = state.school_type
    let schoolSubtype;
@@ -1739,9 +1715,6 @@ async function academicInfoPage(data, state) {
 // Chart Academic Information
 async function academicAnalysisPage(data, state) {
 
-   // console.log("ACADMEIC ANALYSIS - STATE")
-   // console.log(state)
-
    const year = state.year;
    const schoolType = state.school_type;
    const schoolSubtype = state.school_subtype;
@@ -1751,7 +1724,8 @@ async function academicAnalysisPage(data, state) {
    const k8Tab = state.k8_tab;
    const hsTab = state.hs_tab;
 
-   let subject;
+   let subject,
+       chartIdx;
    let newColors = [];
    let usedColors = [];
    let remainingColors = [];
@@ -1857,6 +1831,7 @@ async function academicAnalysisPage(data, state) {
          (schoolSubtype == "K8" || typeTab == "k8Tab"))
    ) {
       if (k8Tab == "ireadTab") {
+         chartIdx = 1;
 
          subjects =  ["IREAD", "IREAD", "IREAD"];
          categories = [total, ethnicity, subgroup];
@@ -1873,7 +1848,9 @@ async function academicAnalysisPage(data, state) {
          chartIds =[...document.querySelectorAll(
             '[id^="analysis-iread"][id*="chart"]:not([id*="container"])'
          )].map(item => item.id);
+
       } else {
+         chartIdx = 4;
 
          subjects = ["ELA", "ELA", "ELA", "ELA", "Math", "Math", "Math", "Math"]
          categories = [total, gradeAll, ethnicity, subgroup, total, gradeAll, ethnicity, subgroup];
@@ -1895,6 +1872,8 @@ async function academicAnalysisPage(data, state) {
                (schoolSubtype == "HS" || typeTab == "hsTab"))
    ) {
       if (hsTab == "gradTab") {
+         chartIdx = 15;
+
          subjects = ["Graduation", "Graduation", "Graduation"];
          categories = [gradTotal, ethnicity, subgroup];
 
@@ -1912,6 +1891,8 @@ async function academicAnalysisPage(data, state) {
          )].map(item => item.id);
       }
       else {
+         chartIdx = 12;
+
          subjects = ["EBRW", "EBRW", "EBRW", "Math", "Math", "Math"];
          categories = [total, ethnicity, subgroup, total, ethnicity, subgroup];
 
@@ -1947,10 +1928,10 @@ async function academicAnalysisPage(data, state) {
       chartData.push(colorState);
 
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-         analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
-         d3.select("#" + chartIds[i]).call(analysisCharts[i]);
+         analysisCharts[chartIdx+i] = verticalGroupBar().data(chartData).id(chartIds[i]);
+         d3.select("#" + chartIds[i]).call(analysisCharts[chartIdx+i]);
       } else {
-         analysisCharts[i].data(chartData).id(chartIds[i]);
+         analysisCharts[chartIdx+i].data(chartData).id(chartIds[i]);
       }
    };
 
@@ -2004,7 +1985,7 @@ async function academicAnalysisPage(data, state) {
             analysisGridApi[i].destroy();
             analysisGridApi[i] = agGrid.createGrid(analysisTableGridDiv, analysisTableOptions); // create
             
-            // [Necessary]- ensure table with data is displayed
+            // [Necessary?]- ensure table with data is displayed
             // const tableContainer = analysisTableID.replace(
             //    "#analysis", "analysis-container"
             // );
@@ -2075,36 +2056,15 @@ if (document.readyState !== "loading") {
 };
 
 
-// TODO: Testing This //
+d3.select(window).on("resize", resize);
 
-// function drawChart(width) {
-//   const height = 400;
-//   const margin = { top: 20, right: 30, bottom: 30, left: 40 };
+async function resize() {
+// TODO: better way to do this? at this point setting size
+//       as half the value of the innerwidth of the window
+// TODO: Add breakpoint for single cols
+// TODO: Add call to fix chart legends
 
-//   // Clear previous render or use .join() for smooth updates
-//   container.selectAll("svg").remove();
-
-//   const svg = container.append("svg")
-//     .attr("width", width)
-//     .attr("height", height);
-
-//   // Update scales using the dynamic width
-//   const x = d3.scaleLinear()
-//     .domain([0, 100])
-//     .range([margin.left, width - margin.right]);
-
-//   const y = d3.scaleLinear()
-//     .domain([0, 100])
-//     .range([height - margin.bottom, margin.top]);
-
-//   svg.append("g")
-//     .attr("transform", `translate(0,${height - margin.bottom})`)
-//     .call(d3.axisBottom(x));
-
-//   svg.append("g")
-//     .attr("transform", `translate(${margin.left},0)`)
-//     .call(d3.axisLeft(y));
-// }
+// TODO: Is drawobserver better than what we are using?
 
 // // Watch the container for size changes
 // const observer = new ResizeObserver((entries) => {
@@ -2116,74 +2076,19 @@ if (document.readyState !== "loading") {
 
 // observer.observe(container.node());
 
-
-d3.select(window).on("resize", resize);
-
-async function resize() {
-// TODO: prob better way to do this- at this point setting size
-// as half the value of the innerwidth of the window
-// TODO: Add breakpoint for single cols
-// TODO: create function for width calls
-// TODO: Add call to fix chart legends
-
    let state = uiState.getState();
-
-   // const schoolType = state.school_type;
-   // const schoolSubtype = state.school_subtype;
-   // const schoolID = state.school_id;
-   // const pageTab = state.page_tab;
-   // const typeTab = state.type_tab;
-   // const k8Tab = state.k8_tab;
-   // const hsTab = state.hs_tab;
 
    let windowWidth = window.innerWidth;
 
-// TODO: CHANGE CODE TO USE INDICIES INSTEAD OF NUMS - CHECK OUT ABOVE AS WELL
-
-   // find the indicies of respective charts - used for the
-   // loops below to call chart width
-   // let ireadChartEle = [...document.querySelectorAll(
-   //    '[id^="info-container-iread-chart"]')].map(item => item.id);
-   // var ireadChartIndicies = scrapeNumbers(ireadChartEle);
-
-   // let ilearnChartEle = [...document.querySelectorAll(
-   //    '[id^="info-container-ilearn-chart"]')].map(item => item.id);
-   // var ilearnChartIndicies = scrapeNumbers(ilearnChartEle);
-
-   // let satChartElem = [...document.querySelectorAll(
-   //    '[id^="info-container-gradrate-chart"]')].map(item => item.id);
-   // var satChartIndicies = scrapeNumbers(satChartElem);
-
-   // let gradChartElem = [...document.querySelectorAll(
-   //    '[id^="info-container-sat-chart"]')].map(item => item.id);
-   // var gradChartIndicies = scrapeNumbers(gradChartElem);
-
-   // let ireadAnalysisEle = [...document.querySelectorAll(
-   //    '[id^="analysis-container-iread-chart"]')].map(item => item.id);
-   // var ireadAnalysisIndicies = scrapeNumbers(ireadAnalysisEle);
-
-   // let ilearnAnalysisEle = [...document.querySelectorAll(
-   //    '[id^="analysis-container-ilearn-chart"]')].map(item => item.id);
-   // var ilearnAnalysisIndicies = scrapeNumbers(ilearnAnalysisEle);
-
-   // let satAnalysisElem = [...document.querySelectorAll(
-   //    '[id^="analysis-container-gradrate-chart"]')].map(item => item.id);
-   // var satAnalysisIndicies = scrapeNumbers(satAnalysisElem);
-
-   // let gradAnalysisElem = [...document.querySelectorAll(
-   //    '[id^="analysis-container-sat-chart"]')].map(item => item.id);
-   // var gradAnalysisIndicies = scrapeNumbers(gradAnalysisElem);
-
-   // console.log(ireadAnalysisIndicies) // 1,2,3
-   // console.log(ilearnAnalysisIndicies) // 4,5,6,7,8,9,10,11
-   // console.log(satAnalysisIndicies) // 12,13,14
-   // console.log(gradAnalysisIndicies) // 15,16,17
-   console.log("INDICIES")
-   // console.log(ireadChartIndicies) // 1,2,3
-   // console.log(ilearnChartIndicies) // 4,5,6,7,8,9
-   // console.log(satChartIndicies) // 10, 11, 12
-   // console.log(gradChartIndicies) // 13, 14, 15, 16, 17, 18
-
+   // Chart Indicies
+   // ireadAnalysisIndicies: 1,2,3
+   // ilearnAnalysisIndicies: 4,5,6,7,8,9,10,11
+   // satAnalysisIndicies: 12,13,14
+   // gradAnalysisIndicies: 15,16,17
+   // ireadChartIndicies: 1,2,3
+   // ilearnChartIndicies: 4,5,6,7,8,9
+   // satChartIndicies: 10,11,12
+   // gradChartIndicies: 13,14,15,16,17,18
 
    let indicies;
    if (windowWidth >= 290) {
@@ -2206,16 +2111,10 @@ async function resize() {
                }
             }
          }
-         // console.log(indicies)
-         // console.log(analysisCharts)
-         // for (const idx of indicies) {
-         //    analysisCharts[idx].width(windowWidth);
-         // }
 
-         for (let i = 0; i < analysisCharts.length; i++) {
-            analysisCharts[i].width(windowWidth);
+         for (const idx of indicies) {
+            analysisCharts[idx].width(windowWidth);
          }
-
       }
       else if (state.page_tab === "infoTab") {
          windowWidth = (windowWidth/2) - 125;
@@ -2236,17 +2135,9 @@ async function resize() {
             }
          }
 
-         // TODO: Figure out why indicies is working for infoCharts but not analySis
-
-         // console.log(indicies)
-         // console.log(analysisCharts)
          for (const idx of indicies) {
             infoCharts[idx].width(windowWidth);
          }
-
-         // for (let i = 0; i < infoCharts.length; i++) {
-         //    infoCharts[i].width(windowWidth);
-         // }         
       }
       else {
          windowWidth = (windowWidth/2) - 125;
