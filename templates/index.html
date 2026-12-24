@@ -2128,50 +2128,125 @@ async function resize() {
 
    let state = uiState.getState();
 
+   // const schoolType = state.school_type;
+   // const schoolSubtype = state.school_subtype;
+   // const schoolID = state.school_id;
+   // const pageTab = state.page_tab;
+   // const typeTab = state.type_tab;
+   // const k8Tab = state.k8_tab;
+   // const hsTab = state.hs_tab;
+
    let windowWidth = window.innerWidth;
 
-      // find the indicies of respective charts - used for the
-      // loops below to call chart width
-      let ireadChartEle = [...document.querySelectorAll(
-         '[id^="info-container-iread-chart"]')].map(item => item.id);
-      var ireadChartIndicies = scrapeNumbers(ireadChartEle);
+// TODO: CHANGE CODE TO USE INDICIES INSTEAD OF NUMS - CHECK OUT ABOVE AS WELL
 
-      let ilearnChartEle = [...document.querySelectorAll(
-         '[id^="info-container-ilearn-chart"]')].map(item => item.id);
-      var ilearnChartIndicies = scrapeNumbers(ilearnChartEle);
+   // find the indicies of respective charts - used for the
+   // loops below to call chart width
+   // let ireadChartEle = [...document.querySelectorAll(
+   //    '[id^="info-container-iread-chart"]')].map(item => item.id);
+   // var ireadChartIndicies = scrapeNumbers(ireadChartEle);
 
-      let satChartElem = [...document.querySelectorAll(
-         '[id^="info-container-gradrate-chart"]')].map(item => item.id);
-      var satChartIndicies = scrapeNumbers(satChartElem);
+   // let ilearnChartEle = [...document.querySelectorAll(
+   //    '[id^="info-container-ilearn-chart"]')].map(item => item.id);
+   // var ilearnChartIndicies = scrapeNumbers(ilearnChartEle);
 
-      let gradChartElem = [...document.querySelectorAll(
-         '[id^="info-container-sat-chart"]')].map(item => item.id);
-      var gradChartIndicies = scrapeNumbers(gradChartElem);
-      
+   // let satChartElem = [...document.querySelectorAll(
+   //    '[id^="info-container-gradrate-chart"]')].map(item => item.id);
+   // var satChartIndicies = scrapeNumbers(satChartElem);
+
+   // let gradChartElem = [...document.querySelectorAll(
+   //    '[id^="info-container-sat-chart"]')].map(item => item.id);
+   // var gradChartIndicies = scrapeNumbers(gradChartElem);
+
+   // let ireadAnalysisEle = [...document.querySelectorAll(
+   //    '[id^="analysis-container-iread-chart"]')].map(item => item.id);
+   // var ireadAnalysisIndicies = scrapeNumbers(ireadAnalysisEle);
+
+   // let ilearnAnalysisEle = [...document.querySelectorAll(
+   //    '[id^="analysis-container-ilearn-chart"]')].map(item => item.id);
+   // var ilearnAnalysisIndicies = scrapeNumbers(ilearnAnalysisEle);
+
+   // let satAnalysisElem = [...document.querySelectorAll(
+   //    '[id^="analysis-container-gradrate-chart"]')].map(item => item.id);
+   // var satAnalysisIndicies = scrapeNumbers(satAnalysisElem);
+
+   // let gradAnalysisElem = [...document.querySelectorAll(
+   //    '[id^="analysis-container-sat-chart"]')].map(item => item.id);
+   // var gradAnalysisIndicies = scrapeNumbers(gradAnalysisElem);
+
+   // console.log(ireadAnalysisIndicies) // 1,2,3
+   // console.log(ilearnAnalysisIndicies) // 4,5,6,7,8,9,10,11
+   // console.log(satAnalysisIndicies) // 12,13,14
+   // console.log(gradAnalysisIndicies) // 15,16,17
+   console.log("INDICIES")
+   // console.log(ireadChartIndicies) // 1,2,3
+   // console.log(ilearnChartIndicies) // 4,5,6,7,8,9
+   // console.log(satChartIndicies) // 10, 11, 12
+   // console.log(gradChartIndicies) // 13, 14, 15, 16, 17, 18
+
+
+   let indicies;
    if (windowWidth >= 290) {
 
       if (state.page_tab === "analysisTab") {
-         
          windowWidth = windowWidth - 125;
-         
-         for (let i = 0; i < 17; i++) {
+
+         if (state.type_tab == "k8Tab") {
+            if (state.k8_tab == "ireadTab") {
+               indicies = [1,2,3]
+            } else {
+               indicies = [4,5,6,7,8,9,10,11]
+            }
+         } else {
+            if (state.type_tab == "hsTab") {
+               if (state.hs_tab == "gradTab") {
+                  indicies = [12,13,14]
+               } else {
+                  indicies = [15,16,17]
+               }
+            }
+         }
+         // console.log(indicies)
+         // console.log(analysisCharts)
+         // for (const idx of indicies) {
+         //    analysisCharts[idx].width(windowWidth);
+         // }
+
+         for (let i = 0; i < analysisCharts.length; i++) {
             analysisCharts[i].width(windowWidth);
          }
 
       }
       else if (state.page_tab === "infoTab") {
          windowWidth = (windowWidth/2) - 125;
-         
-         for (const idx of ilearnChartIndicies) {
-            console.log(idx)
-            console.log(infoCharts[idx])
+
+         if (state.type_tab == "k8Tab") {
+            if (state.k8_tab == "ireadTab") {
+               indicies = [1,2,3]
+            } else {
+               indicies = [4,5,6,7,8,9]
+            }
+         } else {
+            if (state.type_tab == "hsTab") {
+               if (state.hs_tab == "gradTab") {
+                  indicies = [13,14,15,16,17,18]
+               } else {
+                  indicies = [10,11,12]
+               }
+            }
+         }
+
+         // TODO: Figure out why indicies is working for infoCharts but not analySis
+
+         // console.log(indicies)
+         // console.log(analysisCharts)
+         for (const idx of indicies) {
             infoCharts[idx].width(windowWidth);
          }
-         
-         // for (let i = 0; i < 18; i++) {
-         //    console.log(infoCharts)
+
+         // for (let i = 0; i < infoCharts.length; i++) {
          //    infoCharts[i].width(windowWidth);
-         // }
+         // }         
       }
       else {
          windowWidth = (windowWidth/2) - 125;
