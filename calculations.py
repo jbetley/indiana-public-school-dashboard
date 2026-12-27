@@ -539,6 +539,33 @@ def round_percentages(percentages: list) -> list:
     return [percentage[0] for percentage in result]
 
 
+def calculate_gradespan(data):
+    grade_cols = [
+        "Grade 3",
+        "Grade 4",
+        "Grade 5",
+        "Grade 6",
+        "Grade 7",
+        "Grade 8",
+        "Grade 9",
+        "Grade 10",
+        "Grade 11",
+        "Grade 12",
+    ]
+        
+    # Create a boolean mask of valid (non-null) data
+    valid = data[grade_cols].notna()
+    has_any = valid.any(axis=1)
+
+    # 3. Find the first and last column names
+    data['Low Grade'] = valid.idxmax(axis=1).where(has_any, np.nan)
+    data['High Grade'] = valid.iloc[:, ::-1].idxmax(axis=1).where(has_any, np.nan)
+
+    data[['Low Grade', 'High Grade']] = data[['Low Grade', 'High Grade']].replace("Grade ", "", regex=True)
+
+    return data
+    
+    
 def check_for_no_data(data: pd.DataFrame) -> tuple[pd.DataFrame, str]:
     """
     Takes a dataframe, finds the Years where all values are "***", nan, or none

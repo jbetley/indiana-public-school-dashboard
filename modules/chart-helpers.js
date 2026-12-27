@@ -322,37 +322,44 @@ function transposeData(data, onKey) {
 // For Academic info charts - need to add empty chart test logic
 function getInfoChartData(data, category, subject, state) {
 
-  const type = state.school_type;
-  const subtype = state.school_subtype;
+  // const type = state.school_type;
+  // const subtype = state.school_subtype;
+  const gradeSpan = state.grade_span;
   const typeTab = state.type_tab;
 
+  // if (
+  //       type == "K8" ||
+  //       (
+  //         type == "K12" && (
+  //           subtype == "K8" || typeTab == "k8Tab"
+  //         )
+  //       ) ||
+  //       (
+  //         typeof type === "undefined" && typeof subtype === "undefined"
+  //       )
+  //   ) {
+
   if (
-        type == "K8" ||
-        (
-          type == "K12" && (
-            subtype == "K8" || typeTab == "k8Tab"
-          )
-        ) ||
-        (
-          typeof type === "undefined" && typeof subtype === "undefined"
-        )
-    ) {
+    (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
+  ) {
     if (['ELA', 'Math'].includes(subject)) {
-        search_str = "|" + subject + " Proficient %"
+      search_str = "|" + subject + " Proficient %"
     }
     else {
       search_str = "|IREAD Proficient %"
     }
-
   }
+  // else if (
+  //   type == "HS" || type == "AHS" ||
+  //   (
+  //     type == "K12" && (
+  //       subtype == "HS" || typeTab == "hsTab"
+  //     )
+  //   )
+  // ){
   else if (
-    type == "HS" || type == "AHS" ||
-    (
-      type == "K12" && (
-        subtype == "HS" || typeTab == "hsTab"
-      )
-    )
-  ){
+    (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
+  ) {
     if (['EBRW', 'Math'].includes(subject)) {
       search_str = "|" + subject + " Benchmark %"
     }
@@ -381,26 +388,33 @@ function getInfoChartData(data, category, subject, state) {
 
 function getAnalysisChartData(data, category, subject, state) {
 
-  const type = state.school_type;
-  const subtype = state.school_subtype;
+  // const type = state.school_type;
+  // const subtype = state.school_subtype;
+  const gradeSpan = state.grade_span;
   const schoolID = state.school_id;
+  const typeTab = state.type_tab;
   const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
 
-  if (
-      type == "K8" ||
-      (type == "K12" && (subtype == "K8" || subtype == "K12")) ||
-      (typeof type === "undefined" && typeof subtype === "undefined")
+  // if (
+  //     type == "K8" ||
+  //     (type == "K12" && (subtype == "K8" || subtype == "K12")) ||
+  //     (typeof type === "undefined" && typeof subtype === "undefined")
+  // ) {
+  if  (
+    (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
   ) {
     if (['ELA', 'Math'].includes(subject)) {
-        search_str = "|" + subject + " Proficient %"
+      search_str = "|" + subject + " Proficient %"
     }
     else {
       search_str = "|IREAD Proficient %"
     }
-
   }
-  else if (type == "HS" || type == "AHS" ||
-    (type == "K12" && subtype == "HS")) {
+  // else if (type == "HS" || type == "AHS" ||
+  //   (type == "K12" && subtype == "HS")) {
+  else if (
+    (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
+  ) {
     if (['EBRW', 'Math'].includes(subject)) {
       search_str = "|" + subject + " Benchmark %"
     }

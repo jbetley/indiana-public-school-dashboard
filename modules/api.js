@@ -72,7 +72,7 @@
 
 
 async function loadComparisonSchools(select) {
-   console.log("LOADING COMPARISON SCHOOLS")
+
    const comparisonSchoolList = await fetch(`${window.origin}/where`, {
       method: "POST",
       headers: {

@@ -108,10 +108,12 @@ def load_school_coordinates():
     selections = request.get_json()
     school_id = selections["school_id"]
     year = int(selections["year"])
-    school_type = selections["school_type"]
-
+    # school_type = selections["school_type"]
+    gradespan = selections["grade_span"]
+    print("selections")
+    print(selections)
     # get coordinates for all schools for a year
-    coordinates = get_school_coordinates(year, school_type)
+    coordinates = get_school_coordinates(year, gradespan)
 
     # Drop any school not testing at least 20 students (probably only
     # impacts ~20 schools). the second condition ensures that the school
@@ -203,20 +205,20 @@ def load_academic_data():
     # school_subtype for K12 will either be K8 or HS, school_subtype
     # for K8 will be ES, MS, or K8
 
-    if data["school_type"] == "K12":
-        if data["school_subtype"] == "K12":
-            school_type = "HS" if data["type_tab"] == "hsTab" else "K8"
-        else:
-            school_type = data["school_subtype"]
-    else:
-        school_type = data["school_type"]
+    # if data["school_type"] == "K12":
+    #     if data["school_subtype"] == "K12":
+    #         school_type = "HS" if data["type_tab"] == "hsTab" else "K8"
+    #     else:
+    #         school_type = data["school_subtype"]
+    # else:
+    #     school_type = data["school_type"]
 
-    raw_data = get_academic_data(schools, school_type)
+    raw_data = get_academic_data(schools, data["grade_span"])
 
     data = clean_academic_data(
         raw_data,
         schools,
-        school_type,
+        data["grade_span"],
         data["year"],
         data["page_tab"],
     )

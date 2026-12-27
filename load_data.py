@@ -10,9 +10,8 @@ import numpy as np
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-from calculations import (
-    calculate_percentage,  # TODO: Move this as well
-)
+# TODO: Move this as well (?)
+from calculations import calculate_gradespan, calculate_percentage
 
 engine = create_engine("sqlite:///data/indiana_schools_public.db")
 
@@ -155,7 +154,7 @@ def get_excluded_years(year: str, category: str) -> list:
 
 
 def get_geo_corp(*args):
-    keys = ["id", "type"]
+    keys = ["id", "gradespan"]
     params = dict(zip(keys, args, strict=False))
     """
     Given School ID and Type returns the Corp ID of the school
@@ -171,7 +170,9 @@ def get_geo_corp(*args):
         string: Corp ID
     """
 
-    if params["type"] == "K8":
+    print(params["gradespan"][1] < 9)
+    if params["gradespan"][1] < 9:
+    # if params["type"] == "K8":
         q = text(
             """
             SELECT DISTINCT GEOCorp
@@ -196,10 +197,17 @@ def get_geo_corp(*args):
 
 
 def get_school_coordinates(*args):
-    keys = ["year", "type"]
+    keys = ["year", "gradespan"]
+    print(args)
     params = dict(zip(keys, args, strict=False))
 
-    if params["type"] == "HS":
+    # if params["type"] == "HS":
+    # TODO: WHY NOT LIST???
+    print("gradespanb")
+    print(params["gradespan"])
+    print(type(params["gradespan"]))
+    print(int(params["gradespan"][1]))
+    if int(params["gradespan"][1]) >= 9:
         q = text(
             """
             SELECT Lat, Lon, SchoolID, SchoolName, HighGrade, LowGrade,
@@ -257,100 +265,96 @@ def get_school_list(*args):
 
     results = run_query(q, params)
 
-    # get school type
-    grades = results[
-        [
-            "Grade 3",
-            "Grade 4",
-            "Grade 5",
-            "Grade 6",
-            "Grade 7",
-            "Grade 8",
-            "Grade 9",
-            "Grade 10",
-            "Grade 11",
-            "Grade 12",
-        ]
-    ]
-    grades = grades.replace(0, np.nan)
-    grades = grades.replace("0", np.nan)
+       # def calculate_gradespan(data):
+    #     # Create a boolean mask of valid (non-null) data
+    #     valid = data[grade_cols].notna()
+    #     has_any = valid.any(axis=1)
 
-    low_high = pd.DataFrame()
-    low_high["Low Grade"] = (
-        grades.dropna(how="all").notna().idxmax(axis=1).astype("string")
-    )
-    low_high["High Grade"] = grades.apply(
-        pd.Series.last_valid_index, axis=1,
-    ).reset_index(drop=True)
+    #     # 3. Find the first and last column names
+    #     data['Low Grade'] = valid.idxmax(axis=1).where(has_any, np.nan)
+    #     data['High Grade'] = valid.iloc[:, ::-1].idxmax(axis=1).where(has_any, np.nan)
 
-    low_high["Low Grade"] = low_high["Low Grade"].str.replace("Grade ", "")
-    low_high["High Grade"] = low_high["High Grade"].str.replace("Grade ", "")
-
-    low_high["School Type"] = np.where(
-        (low_high["Low Grade"].astype(int) < 9)
-        & (low_high["High Grade"].astype(int) < 9),
-        "K8",
-        np.where(
-            low_high["Low Grade"].astype(int) >= 9,
-            "HS",
-            np.where(
-                (low_high["Low Grade"].astype(int) <= 8)   #K12 stands in for any school with grades 9-12+
-                & (low_high["High Grade"].astype(int) >= 9),
-                "K12",
-                "K8",
-            ),
-        ),
-    )
-
-    low_high["Sub Type"] = np.where(
-        (low_high["Low Grade"].astype(int) < 5)
-        & (low_high["High Grade"].astype(int) <= 5),
-        "ES",
-        np.where(
-            (low_high["Low Grade"].astype(int) >= 5)
-            & (low_high["High Grade"].astype(int) < 9),
-            "MS",
-            np.where(
-                low_high["Low Grade"].astype(int) >= 9,
-                "HS",
-                np.where(
-                    (low_high["Low Grade"].astype(int) <= 8)
-                    & (low_high["High Grade"].astype(int) >= 9),
-                    "K12",
-                    "K8",
-                ),
-            ),
-        ),
-    )
-
-    filtered = results[
-        ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name"]
-    ]
-
-    dropdown_list = pd.merge(
-        filtered,
-        low_high[["School Type", "Sub Type"]],
-        left_index=True,
-        right_index=True,
-    )
-
-    # TODO: Add?
-    # # cannot identify AHS by gradespan because their grade levels are
-    # # not reliably stored in the demographics file (usually as 11 & 12,
-    # # rarely "Adult")
-    # ahs_data = get_ahs_averages()
-
-    # ahs_data = ahs_data[["School ID", "School Type"]]
-    # ahs_data["Sub Type"] = ahs_data["School Type"]
-
-    # ahs_data = ahs_data.drop_duplicates(subset=["School ID"])
-
-    # ahs_data = ahs_data.set_index(["School ID"])
-    # dropdown_list = dropdown_list.set_index(["School ID"])
-
-    # dropdown_list.update(ahs_data)
+    #     data[['Low Grade', 'High Grade']] = data[['Low Grade', 'High Grade']].replace("Grade ", "", regex=True)
     
-    # return dropdown_list.reset_index()
+    #     return data
+    
+    filtered = calculate_gradespan(results)
+    
+    # # Create a boolean mask of valid (non-null) data
+    # valid = results[grade_cols].notna()
+    # has_any = valid.any(axis=1)
+
+    # # 3. Find the first and last column names
+    # results['Low Grade'] = valid.idxmax(axis=1).where(has_any, np.nan)
+    # results['High Grade'] = valid.iloc[:, ::-1].idxmax(axis=1).where(has_any, np.nan)
+
+    # results[['Low Grade', 'High Grade']] = results[['Low Grade', 'High Grade']].replace("Grade ", "", regex=True)
+    
+    
+    # # NOTE: THis calculates a schoolType based on existing grades
+    # grades = grades.replace(0, np.nan)
+    # grades = grades.replace("0", np.nan)
+
+    # low_high = pd.DataFrame()
+    # low_high["Low Grade"] = (
+    #     grades.dropna(how="all").notna().idxmax(axis=1).astype("string")
+    # )
+    # low_high["High Grade"] = grades.apply(
+    #     pd.Series.last_valid_index, axis=1,
+    # ).reset_index(drop=True)
+
+    # low_high["Low Grade"] = low_high["Low Grade"].str.replace("Grade ", "")
+    # low_high["High Grade"] = low_high["High Grade"].str.replace("Grade ", "")
+
+    # low_high["School Type"] = np.where(
+    #     (low_high["Low Grade"].astype(int) < 9)
+    #     & (low_high["High Grade"].astype(int) < 9),
+    #     "K8",
+    #     np.where(
+    #         low_high["Low Grade"].astype(int) >= 9,
+    #         "HS",
+    #         np.where(
+    #             (low_high["Low Grade"].astype(int) <= 8)   #K12 stands in for any school with grades 9-12+
+    #             & (low_high["High Grade"].astype(int) >= 9),
+    #             "K12",
+    #             "K8",
+    #         ),
+    #     ),
+    # )
+
+    # low_high["Sub Type"] = np.where(
+    #     (low_high["Low Grade"].astype(int) < 5)
+    #     & (low_high["High Grade"].astype(int) <= 5),
+    #     "ES",
+    #     np.where(
+    #         (low_high["Low Grade"].astype(int) >= 5)
+    #         & (low_high["High Grade"].astype(int) < 9),
+    #         "MS",
+    #         np.where(
+    #             low_high["Low Grade"].astype(int) >= 9,
+    #             "HS",
+    #             np.where(
+    #                 (low_high["Low Grade"].astype(int) <= 8)
+    #                 & (low_high["High Grade"].astype(int) >= 9),
+    #                 "K12",
+    #                 "K8",
+    #             ),
+    #         ),
+    #     ),
+    # )
+
+    dropdown_list = filtered[
+        ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name", "Low Grade", "High Grade"]
+    ]
+    # filename99 = "grtade_tst.csv"
+    # dropdown_list.to_csv(filename99, index=False)
+    
+    # dropdown_list = pd.merge(
+    #     filtered,
+    #     low_high[["School Type", "Sub Type"]],
+    #     left_index=True,
+    #     right_index=True,
+    # )
 
     dropdown_list.sort_values(by='School Name', ascending=False)
 
@@ -368,96 +372,99 @@ def get_public_dropdown():
 
     results = run_query(q, params)
 
-    grades = results[
-        [
-            "Grade 3",
-            "Grade 4",
-            "Grade 5",
-            "Grade 6",
-            "Grade 7",
-            "Grade 8",
-            "Grade 9",
-            "Grade 10",
-            "Grade 11",
-            "Grade 12",
-        ]
+    filtered = calculate_gradespan(results)
+    
+    # grades = results[
+    #     [
+    #         "Grade 3",
+    #         "Grade 4",
+    #         "Grade 5",
+    #         "Grade 6",
+    #         "Grade 7",
+    #         "Grade 8",
+    #         "Grade 9",
+    #         "Grade 10",
+    #         "Grade 11",
+    #         "Grade 12",
+    #     ]
+    # ]
+    # grades = grades.replace(0, np.nan)
+    # grades = grades.replace("0", np.nan)
+
+    # low_high = pd.DataFrame()
+    # low_high["Low Grade"] = (
+    #     grades.dropna(how="all").notna().idxmax(axis=1).astype("string")
+    # )
+    # low_high["High Grade"] = grades.apply(
+    #     pd.Series.last_valid_index, axis=1,
+    # ).reset_index(drop=True)
+
+    # low_high["Low Grade"] = low_high["Low Grade"].str.replace("Grade ", "")
+    # low_high["High Grade"] = low_high["High Grade"].str.replace("Grade ", "")
+
+    # low_high["School Type"] = np.where(
+    #     (low_high["Low Grade"].astype(int) < 9)
+    #     & (low_high["High Grade"].astype(int) < 9),
+    #     "K8",
+    #     np.where(
+    #         low_high["Low Grade"].astype(int) >= 9,
+    #         "HS",
+    #         np.where(
+    #             (low_high["Low Grade"].astype(int) <= 8)   #K12 stands in for any school with grades 9-12+
+    #             & (low_high["High Grade"].astype(int) >= 9),
+    #             "K12",
+    #             "K8",
+    #         ),
+    #     ),
+    # )
+
+    # low_high["Sub Type"] = np.where(
+    #     (low_high["Low Grade"].astype(int) < 5)
+    #     & (low_high["High Grade"].astype(int) <= 5),
+    #     "ES",
+    #     np.where(
+    #         (low_high["Low Grade"].astype(int) >= 5)
+    #         & (low_high["High Grade"].astype(int) < 9),
+    #         "MS",
+    #         np.where(
+    #             low_high["Low Grade"].astype(int) >= 9,
+    #             "HS",
+    #             np.where(
+    #                 (low_high["Low Grade"].astype(int) <= 8)
+    #                 & (low_high["High Grade"].astype(int) >= 9),
+    #                 "K12",
+    #                 "K8",
+    #             ),
+    #         ),
+    #     ),
+    # )
+
+    dropdown_list = filtered[
+        ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name", "Low Grade", "High Grade"]
     ]
-    grades = grades.replace(0, np.nan)
-    grades = grades.replace("0", np.nan)
 
-    low_high = pd.DataFrame()
-    low_high["Low Grade"] = (
-        grades.dropna(how="all").notna().idxmax(axis=1).astype("string")
-    )
-    low_high["High Grade"] = grades.apply(
-        pd.Series.last_valid_index, axis=1,
-    ).reset_index(drop=True)
+    # dropdown_list = pd.merge(
+    #     filtered,
+    #     low_high[["School Type", "Sub Type"]],
+    #     left_index=True,
+    #     right_index=True,
+    # )
 
-    low_high["Low Grade"] = low_high["Low Grade"].str.replace("Grade ", "")
-    low_high["High Grade"] = low_high["High Grade"].str.replace("Grade ", "")
-
-    low_high["School Type"] = np.where(
-        (low_high["Low Grade"].astype(int) < 9)
-        & (low_high["High Grade"].astype(int) < 9),
-        "K8",
-        np.where(
-            low_high["Low Grade"].astype(int) >= 9,
-            "HS",
-            np.where(
-                (low_high["Low Grade"].astype(int) <= 8)   #K12 stands in for any school with grades 9-12+
-                & (low_high["High Grade"].astype(int) >= 9),
-                "K12",
-                "K8",
-            ),
-        ),
-    )
-
-    low_high["Sub Type"] = np.where(
-        (low_high["Low Grade"].astype(int) < 5)
-        & (low_high["High Grade"].astype(int) <= 5),
-        "ES",
-        np.where(
-            (low_high["Low Grade"].astype(int) >= 5)
-            & (low_high["High Grade"].astype(int) < 9),
-            "MS",
-            np.where(
-                low_high["Low Grade"].astype(int) >= 9,
-                "HS",
-                np.where(
-                    (low_high["Low Grade"].astype(int) <= 8)
-                    & (low_high["High Grade"].astype(int) >= 9),
-                    "K12",
-                    "K8",
-                ),
-            ),
-        ),
-    )
-
-    filtered = results[
-        ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name"]
-    ]
-
-    dropdown_list = pd.merge(
-        filtered,
-        low_high[["School Type", "Sub Type"]],
-        left_index=True,
-        right_index=True,
-    )
-
+    # NOTE: Adult high schools
     # cannot identify AHS by gradespan because their grade levels are
     # not reliably stored in the demographics file (usually as 11 & 12,
     # rarely "Adult")
-    ahs_data = get_ahs_averages()
+    # ahs_data = get_ahs_averages()
 
-    ahs_data = ahs_data[["School ID", "School Type"]]
-    ahs_data["Sub Type"] = ahs_data["School Type"]
+    # ahs_data = ahs_data[["School ID", "School Type"]]
+    # ahs_data["Sub Type"] = ahs_data["School Type"]
 
-    ahs_data = ahs_data.drop_duplicates(subset=["School ID"])
+    # ahs_data = ahs_data.drop_duplicates(subset=["School ID"])
 
-    ahs_data = ahs_data.set_index(["School ID"])
-    dropdown_list = dropdown_list.set_index(["School ID"])
+    # ahs_data = ahs_data.set_index(["School ID"])
+    # dropdown_list = dropdown_list.set_index(["School ID"])
 
-    dropdown_list.update(ahs_data)
+    # dropdown_list.update(ahs_data)
     
     return dropdown_list.reset_index()
 
@@ -504,21 +511,29 @@ def get_academic_dropdown_years(*args):
 # Gets demographic data, attendance rate, and chronic absenteeism
 # data for selected school and GEO Corp
 def get_demographic_data(params):
+    print("GET DD")
+    print(params)
     school_id = params["school_id"]
-    school_type = params["school_type"]
+    grade_span = params["grade_span"]
+    
+    # school_type = params["school_type"]
     year = params["year"]
 
-    geo_corp = get_geo_corp(school_id, school_type)
+    geo_corp = get_geo_corp(school_id, grade_span)
 
     # NOTE: For K12 schools, attendance data is the same in both
     # k8 and hs files - need to eventually fix this
     # TODO: currently treating K12 schools as K8 - need to fix once
     # TODO: have K8/HS Functionality
 
-    if school_type == "K8" or school_type == "K12":
-        table = "academic_data_k8"
-    elif school_type == "HS":
+    if params["grade_span"][1] >= 9:
+    # if school_type == "K8" or school_type == "K12":
+        # table = "academic_data_k8"
         table = "academic_data_hs"
+    else:
+    # elif school_type == "HS":
+        # table = "academic_data_hs"    
+        table = "academic_data_k8"
 
     # School demographic and attendance data
     w = text(
@@ -639,11 +654,12 @@ def get_academic_data(*args):
         data: pd.DataFrame
     """
 
-    keys = ["schools", "type"]
+    keys = ["schools", "gradespan"]
 
     params = dict(zip(keys, args, strict=False))
 
-    school_table = "academic_data_k8" if params["type"] == "K8" else "academic_data_hs"
+    school_table = "academic_data_k8" if params["gradespan"][1] < 9 else "academic_data_hs"
+    # school_table = "academic_data_k8" if params["type"] == "K8" else "academic_data_hs"
     
     db = engine.raw_connection()
     cur = db.cursor()
@@ -814,11 +830,12 @@ def get_corporation_academic_data(*args: str) -> pd.DataFrame:
     Returns:
         pd.DataFrame: ilearn proficiency data for corporation
     """
-    keys = ["id", "type"]
+    keys = ["id", "gradespan"]
     params = dict(zip(keys, args))
 
     # TODO: What if AHS?
-    if params["type"] == "HS":  # or params["type"] == "AHS":
+    # if params["type"] == "HS":  # or params["type"] == "AHS":
+    if params["gradespan"][1] >= 9:
         table = "corporation_data_hs"
     else:
         table = "corporation_data_k8"

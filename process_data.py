@@ -50,7 +50,7 @@ def reorder_columns(data: pd.DataFrame, match_cols: list) -> list:
 
 
 def check_total_tested(
-    df: pd.DataFrame, school_id: str, school_type: str,
+    df: pd.DataFrame, school_id: str, grade_span: list,
 ) -> pd.DataFrame:
     """
     Drop all columns for a Category if the value of "Total Tested" for
@@ -60,7 +60,7 @@ def check_total_tested(
     Args:
     raw_df (pd.DataFrame): academic data
     school_id (str): the SchoolID
-    school_type (str): the school type
+    grade_span (list): low and high grades in 2 item list
 
     Returns:
         data (pd.DataFrame): df with null/0 categories removed
@@ -75,7 +75,8 @@ def check_total_tested(
     
     data["Corporation ID"] = data["Corporation ID"].astype("Int64").astype("str")
 
-    if school_type == "K8":
+    # if school_type == "K8":
+    if grade_span[1] < 9:
         tested_cols = [
             col
             for col in data.columns.to_list()
@@ -99,7 +100,8 @@ def check_total_tested(
             if "Total Tested" in col:
                 match_string = " Total Tested"
             else:
-                match_string = " Test N" if school_type == "K8" else "|Cohort Count"
+                # match_string = " Test N" if school_type == "K8" else "|Cohort Count"
+                match_string = " Test N" if grade_span[1] < 9 else "|Cohort Count"
 
             matching_cols = data.columns[
                 pd.Series(data.columns).str.startswith(col.split(match_string)[0])
@@ -346,7 +348,7 @@ def transpose_data(raw_df: pd.DataFrame, school_type: str) -> pd.DataFrame:
 
 
 def clean_academic_data(
-    df: pd.DataFrame, school_list: list, school_type: str, year: str, location: str,
+    df: pd.DataFrame, school_list: list, grade_span: list, year: str, location: str,
 ) -> pd.DataFrame:
     """
     A big chonky function that takes raw academic data and processes it in
@@ -355,7 +357,7 @@ def clean_academic_data(
     Args:
         df (pd.DataFrame): raw academic data
         school_list (list): list of school(s)
-        school_type (str): school type
+        grade_span (list): low and high grade in 2 item list
         year (str): selected year
 
     Returns:
@@ -386,11 +388,11 @@ def clean_academic_data(
     # and corp data
     if is_analysis is True:
 
-        if school_type == "AHS":
-            raw_ahs_data = get_ahs_averages()
-            corp_data = calculate_ahs_average(raw_ahs_data)
-        else:
-            corp_data = get_corporation_academic_data(corp_id, school_type)
+        # if school_type == "AHS":
+        #     raw_ahs_data = get_ahs_averages()
+        #     corp_data = calculate_ahs_average(raw_ahs_data)
+        # else:
+        corp_data = get_corporation_academic_data(corp_id, grade_span)
 
         # add columns not in corp database
         corp_data["School ID"] = corp_data["Corporation ID"]
@@ -421,7 +423,8 @@ def clean_academic_data(
     school_data = school_data.reset_index(drop=True)
 
     # drop ELA and Math/EBRW and Math columns
-    if school_type == "HS" or school_type == "AHS":
+    # if school_type == "HS" or school_type == "AHS":
+    if grade_span[1] >= 9:
         school_data = school_data.drop(
             list(school_data.filter(regex="EBRW and Math")), axis=1,
         )
@@ -430,10 +433,11 @@ def clean_academic_data(
             list(school_data.filter(regex="ELA and Math")), axis=1,
         )
 
-    data = check_total_tested(school_data, school_id, school_type)
+    data = check_total_tested(school_data, school_id, grade_span)
 
     # HS/AHS data
-    if school_type == "HS" or school_type == "AHS":
+    # if school_type == "HS" or school_type == "AHS":
+    if grade_span[1] >= 9:
         processed_data = data.copy()
 
         # In Cohort Grad Rate
@@ -445,117 +449,118 @@ def clean_academic_data(
             processed_data = calculate_sat_rate(processed_data)
 
         # AHS only data
-        if school_type == "AHS":
+        # if school_type == "AHS":
 
-            ahs_data = processed_data.copy()
-            if "AHS|CCR" in ahs_data.columns:
-                ahs_data["AHS|CCR"] = pd.to_numeric(
-                    ahs_data["AHS|CCR"], errors="coerce",
-                )
+        #     ahs_data = processed_data.copy()
+        #     if "AHS|CCR" in ahs_data.columns:
+        #         ahs_data["AHS|CCR"] = pd.to_numeric(
+        #             ahs_data["AHS|CCR"], errors="coerce",
+        #         )
 
-            if "AHS|Actual Graduates" in ahs_data.columns:
-                ahs_data["AHS|Actual Graduates"] = pd.to_numeric(
-                    ahs_data["AHS|Actual Graduates"], errors="coerce",
-                )
+        #     if "AHS|Actual Graduates" in ahs_data.columns:
+        #         ahs_data["AHS|Actual Graduates"] = pd.to_numeric(
+        #             ahs_data["AHS|Actual Graduates"], errors="coerce",
+        #         )
 
-            # Student performance, dual-credit accumulation and/or industry
-            # certification reflects college and career readiness, based on
-            # the percentage of non-duplicated graduating students in the
-            # current school year
-            if {"AHS|CCR", "AHS|Actual Graduates"}.issubset(ahs_data.columns):
-                ahs_data["CCR Percentage"] = (
-                    ahs_data["AHS|CCR"] / ahs_data["AHS|Actual Graduates"]
-                )
+        #     # Student performance, dual-credit accumulation and/or industry
+        #     # certification reflects college and career readiness, based on
+        #     # the percentage of non-duplicated graduating students in the
+        #     # current school year
+        #     if {"AHS|CCR", "AHS|Actual Graduates"}.issubset(ahs_data.columns):
+        #         ahs_data["CCR Percentage"] = (
+        #             ahs_data["AHS|CCR"] / ahs_data["AHS|Actual Graduates"]
+        #         )
 
-            # AHS|Actual Graduates is used in three calculations where we want to
-            # track N-Size, "Graduation Graduation to Enrollment", "Grade 12
-            # Graduation", and "CCR Percentage"
-            ahs_data["Graduation to Enrollment|Cohort Count"] = ahs_data[
-                "AHS|Actual Graduates"
-            ]
-            ahs_data["CCR Percentage|Count"] = ahs_data["AHS|Actual Graduates"]
+        #     # AHS|Actual Graduates is used in three calculations where we want to
+        #     # track N-Size, "Graduation Graduation to Enrollment", "Grade 12
+        #     # Graduation", and "CCR Percentage"
+        #     ahs_data["Graduation to Enrollment|Cohort Count"] = ahs_data[
+        #         "AHS|Actual Graduates"
+        #     ]
+        #     ahs_data["CCR Percentage|Count"] = ahs_data["AHS|Actual Graduates"]
 
-            ahs_data = ahs_data.rename(
-                columns={"AHS|Actual Graduates": "Grade 12|Cohort Count"},
-            )
+        #     ahs_data = ahs_data.rename(
+        #         columns={"AHS|Actual Graduates": "Grade 12|Cohort Count"},
+        #     )
 
-            if "AHS|Actual Enrollment" in ahs_data.columns:
-                ahs_data["AHS|Actual Enrollment"] = pd.to_numeric(
-                    ahs_data["AHS|Actual Enrollment"], errors="coerce",
-                )
+        #     if "AHS|Actual Enrollment" in ahs_data.columns:
+        #         ahs_data["AHS|Actual Enrollment"] = pd.to_numeric(
+        #             ahs_data["AHS|Actual Enrollment"], errors="coerce",
+        #         )
 
-            # Students enrolled in grade 12 graduate within the school
-            # year being assessed.
-            if {
-                "AHS|Actual Enrollment",
-                "Grade 12|Cohort Count",
-            }.issubset(ahs_data.columns):
-                ahs_data["Grade 12|Graduation Rate"] = (
-                    ahs_data["Grade 12|Cohort Count"]
-                    / ahs_data["AHS|Actual Enrollment"]
-                )
+        #     # Students enrolled in grade 12 graduate within the school
+        #     # year being assessed.
+        #     if {
+        #         "AHS|Actual Enrollment",
+        #         "Grade 12|Cohort Count",
+        #     }.issubset(ahs_data.columns):
+        #         ahs_data["Grade 12|Graduation Rate"] = (
+        #             ahs_data["Grade 12|Cohort Count"]
+        #             / ahs_data["AHS|Actual Enrollment"]
+        #         )
 
-            ## Graduation To Enrollment Calculation (AHS Accountability)
-            # NOTE: a school must have at least ten (10) students graduate
-            # in the school year being assessed. If school has fewer than ten
-            # (10) graduates for a year based calculation on the current graduates
-            # aggregated with each immediately preceding year's graduates until
-            # a cohort of at least ten (10) graduates is reached
+        #     ## Graduation To Enrollment Calculation (AHS Accountability)
+        #     # NOTE: a school must have at least ten (10) students graduate
+        #     # in the school year being assessed. If school has fewer than ten
+        #     # (10) graduates for a year based calculation on the current graduates
+        #     # aggregated with each immediately preceding year's graduates until
+        #     # a cohort of at least ten (10) graduates is reached
 
-            # TODO: Get GEOCorp here as corp_id? or just corp_id
-            # selected_school = get_school_index(school_id)  # noqa: ERA001
-            # corp_id = int(selected_school["Corporation ID"].values[0])  # noqa: ERA001
-            # corp_id = 9999  # noqa: ERA001
-            # get adm average and add to dataframe matching on school_id and Year
-            # TODO: Corp ID working from above?
+        #     # TODO: Get GEOCorp here as corp_id? or just corp_id
+        #     # selected_school = get_school_index(school_id)  # noqa: ERA001
+        #     # corp_id = int(selected_school["Corporation ID"].values[0])  # noqa: ERA001
+        #     # corp_id = 9999  # noqa: ERA001
+        #     # get adm average and add to dataframe matching on school_id and Year
+        #     # TODO: Corp ID working from above?
 
-            raw_adm = get_adm_data(corp_id)
-            adm_average = clean_adm_data(raw_adm)
+        #     raw_adm = get_adm_data(corp_id)
+        #     adm_average = clean_adm_data(raw_adm)
 
-            school_adm = adm_average.T.rename_axis("Year").reset_index()
-            school_adm = school_adm.rename(columns={0: "ADM Average"})
-            school_adm["School ID"] = school_id
+        #     school_adm = adm_average.T.rename_axis("Year").reset_index()
+        #     school_adm = school_adm.rename(columns={0: "ADM Average"})
+        #     school_adm["School ID"] = school_id
 
-            for col in school_adm.columns:
-                school_adm[col] = pd.to_numeric(school_adm[col], errors="coerce")
+        #     for col in school_adm.columns:
+        #         school_adm[col] = pd.to_numeric(school_adm[col], errors="coerce")
 
-            ahs_data["School ID"] = ahs_data["School ID"].astype(int)
+        #     ahs_data["School ID"] = ahs_data["School ID"].astype(int)
 
-            processed_data = pd.merge(
-                ahs_data,
-                school_adm,
-                how="left",
-                on=["Year", "School ID"],
-                suffixes=("", "_y"),
-            )
+        #     processed_data = pd.merge(
+        #         ahs_data,
+        #         school_adm,
+        #         how="left",
+        #         on=["Year", "School ID"],
+        #         suffixes=("", "_y"),
+        #     )
 
-            # need to convert back to str or else we get a numpy error around
-            # line 1360 (data check)
-            processed_data["School ID"] = ahs_data["School ID"].astype(str)
+        #     # need to convert back to str or else we get a numpy error around
+        #     # line 1360 (data check)
+        #     processed_data["School ID"] = ahs_data["School ID"].astype(str)
 
-            # NOTE: graduation calculation proposed by AHS. This is not unlike
-            # the Indiana Adult Accountability Graduation to Enrollment Percentage
-            # calculation (weighted 90%). the denominator is the school's
-            # within-year-average number of students (ADM average), the numerator
-            # is the total number of graduates for the assessed year, and then
-            # quotient is multiplied by 4
-            processed_data["Graduation to Enrollment|Graduation Rate"] = (
-                processed_data["Graduation to Enrollment|Cohort Count"]
-                / processed_data["ADM Average"]
-            ) * 4
+        #     # NOTE: graduation calculation proposed by AHS. This is not unlike
+        #     # the Indiana Adult Accountability Graduation to Enrollment Percentage
+        #     # calculation (weighted 90%). the denominator is the school's
+        #     # within-year-average number of students (ADM average), the numerator
+        #     # is the total number of graduates for the assessed year, and then
+        #     # quotient is multiplied by 4
+        #     processed_data["Graduation to Enrollment|Graduation Rate"] = (
+        #         processed_data["Graduation to Enrollment|Cohort Count"]
+        #         / processed_data["ADM Average"]
+        #     ) * 4
 
-            # "Grade 12 Grad Rate" and "Grad to Enrollment" are capped at 100%
-            processed_data.loc[
-                processed_data["Grade 12|Graduation Rate"] > 1,
-                "Grade 12|Graduation Rate",
-            ] = 1
-            processed_data.loc[
-                processed_data["Graduation to Enrollment|Graduation Rate"] > 1,
-                "Graduation to Enrollment|Graduation Rate",
-            ] = 1
+        #     # "Grade 12 Grad Rate" and "Grad to Enrollment" are capped at 100%
+        #     processed_data.loc[
+        #         processed_data["Grade 12|Graduation Rate"] > 1,
+        #         "Grade 12|Graduation Rate",
+        #     ] = 1
+        #     processed_data.loc[
+        #         processed_data["Graduation to Enrollment|Graduation Rate"] > 1,
+        #         "Graduation to Enrollment|Graduation Rate",
+        #     ] = 1
 
     # K8 data
-    elif school_type == "K8":
+    # elif school_type == "K8":
+    else:
         processed_data = data.copy()
 
         processed_data = calculate_proficiency(processed_data)
@@ -602,7 +607,8 @@ def clean_academic_data(
         # analysis page (single?)
         if is_analysis is True:
             ## HS/AHS academic_analysis_single
-            if school_type == "HS" or school_type == "AHS":
+            # if school_type == "HS" or school_type == "AHS":
+            if grade_span[1] >= 9:
                 hs_data = processed_data.copy()
 
                 # NOTE: Cohort data (not currently kept): Actual Graduates,
@@ -639,8 +645,8 @@ def clean_academic_data(
                     analysis_data["School ID"] == str(school_id)
                 ].tolist()[0]
 
-                filename99 = "analysis_data.csv"
-                analysis_data.to_csv(filename99, index=False)
+                # filename99 = "analysis_data.csv"
+                # analysis_data.to_csv(filename99, index=False)
 
                 # for col in hs_cols:
                 #     analysis_data[col] = pd.to_numeric(
@@ -695,9 +701,13 @@ def clean_academic_data(
                 # TODO: Is there a K12?
                 # one last check
                 if (
-                    (school_type == "K8" or school_type == "K12")
-                    and len(analysis_data.index) > 0
+                    (grade_span[1] < 9) and (len(analysis_data.index) > 0)
                 ) and check_for_unchartable_data.isnull().all().all() is True:
+
+                # if (
+                #     (school_type == "K8" or school_type == "K12")
+                #     and len(analysis_data.index) > 0
+                # ) and check_for_unchartable_data.isnull().all().all() is True:
                     # and check_for_unchartable_data.isnull().all().all() == True:
 
                     return pd.DataFrame()
