@@ -3,8 +3,8 @@
 # main application & backend            #
 #########################################
 # author:   jbetley (https://github.com/jbetley)
-# version:  0.9  # noqa: ERA001
-# date:     01/06/25
+# version:  0.99
+# date:     12/28/26
 
 # https://www.geeksforgeeks.org/connect-flask-to-a-database-with-flask-sqlalchemy/
 # https://realpython.com/flask-javascript-frontend-for-rest-api/
@@ -26,10 +26,10 @@ from calculations import calculate_comparison_school_list
 
 # local imports
 from load_data import (
-    current_academic_year,
-    current_demographic_year,
+    # current_academic_year,
+    # current_demographic_year,
     get_academic_data,
-    get_available_years,
+    # get_available_years,
     get_corp_list,
     get_demographic_data,
     get_public_dropdown,
@@ -52,14 +52,14 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/config", methods=["GET"])
-def load_config():
+# @app.route("/config", methods=["GET"])
+# def load_config():
 
-    # these are global values  calculated in load_data
-    return {
-        "academic_year": current_academic_year,
-        "demographic_year": current_demographic_year,
-    }
+#     # these are global values  calculated in load_data
+#     return {
+#         "academic_year": current_academic_year,
+#         "demographic_year": current_demographic_year,
+#     }
 
 
 # school dropdown list
@@ -108,10 +108,8 @@ def load_school_coordinates():
     selections = request.get_json()
     school_id = selections["school_id"]
     year = int(selections["year"])
-    # school_type = selections["school_type"]
     gradespan = selections["grade_span"]
-    print("selections")
-    print(selections)
+
     # get coordinates for all schools for a year
     coordinates = get_school_coordinates(year, gradespan)
 
@@ -166,32 +164,37 @@ def load_demographic_data():
     return [all_demographic_data_object]
 
 
-@app.route("/years", methods=["POST"])
-def get_years():
+# @app.route("/years", methods=["POST"])
+# def get_years():
 
-    data = request.get_json()
+#     data = request.get_json()
     
-    school_id = data["school_id"]
-
-    # school_subtype for K12 will either be K8 or HS, school_subtype
-    # for K8 will be ES, MS, or K8
-
-    if data["school_type"] == "K12":
-        if data["school_subtype"] == "K12":
-            school_type = "HS" if data["type_tab"] == "hsTab" else "K8"
-        else:
-            school_type = data["school_subtype"]
-    else:
-        school_type = data["school_type"]
-
-    category = data["k8_tab"] if school_type == "K8" else data["hs_tab"]
-
-    available_years = get_available_years(school_id, category)
+#     school_id = data["school_id"]
+#     gradespan = data["grade_span"]
     
-    return available_years
+#     # school_subtype for K12 will either be K8 or HS, school_subtype
+#     # for K8 will be ES, MS, or K8
+
+#     if gradespan[1] < 9 or (gradespan[0] < 9 and gradespan[1] >=9):
+#         if data["school_subtype"] == "K12":
+#             school_type = "HS" if data["type_tab"] == "hsTab" else "K8"
+#         else:
+#             school_type = data["school_subtype"]
+#     else:
+#         school_type = data["school_type"]
+
+#     category = data["k8_tab"] if school_type == "K8" else data["hs_tab"]
+
+#     available_years = get_available_years(school_id, category)
+    
+#     return available_years
 
 
 # academic data
+# grade_span (list): [low,high]
+# year (str): YYYY
+# page_tab (str): infoTab,DemoTab, analysisTab
+# type_tab (str): k8Tab, hsTab
 @app.route("/academic", methods=["POST"])
 def load_academic_data():
 
@@ -202,18 +205,9 @@ def load_academic_data():
     else:
         schools = [data["school_id"]]
     
-    # school_subtype for K12 will either be K8 or HS, school_subtype
-    # for K8 will be ES, MS, or K8
-
-    # if data["school_type"] == "K12":
-    #     if data["school_subtype"] == "K12":
-    #         school_type = "HS" if data["type_tab"] == "hsTab" else "K8"
-    #     else:
-    #         school_type = data["school_subtype"]
-    # else:
-    #     school_type = data["school_type"]
-
-    raw_data = get_academic_data(schools, data["grade_span"])
+    raw_data = get_academic_data(
+        schools, data["grade_span"], data["year"], data["page_tab"], data["type_tab"]
+    )
 
     data = clean_academic_data(
         raw_data,
@@ -221,6 +215,7 @@ def load_academic_data():
         data["grade_span"],
         data["year"],
         data["page_tab"],
+        data["type_tab"]
     )
 
     # df is empty or only has information cols (e.g., MS for IREAD data)

@@ -48,48 +48,48 @@ def conditional_fillna(data: pd.DataFrame) -> pd.DataFrame:
     return data
 
 
-def calculate_ahs_average(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Takes raw dataframe of adult high school graduation data and produces
-    an average graduation rate for all adult high schools.
+# def calculate_ahs_average(df: pd.DataFrame) -> pd.DataFrame:
+#     """
+#     Takes raw dataframe of adult high school graduation data and produces
+#     an average graduation rate for all adult high schools.
 
-    Args:
-        df (pd.DataFrame): raw adult hish school graduation data
+#     Args:
+#         df (pd.DataFrame): raw adult hish school graduation data
 
-    Returns:
-        final_data (pd.DataFrame): processed dataframe with statewide AHS grad averages
-    """
-    data = df.copy()
+#     Returns:
+#         final_data (pd.DataFrame): processed dataframe with statewide AHS grad averages
+#     """
+#     data = df.copy()
 
-    drop_cols = ["School Name", "School Type", "Lat", "Lon"]
-    data = data.drop(drop_cols, axis=1)
+#     drop_cols = ["School Name", "School Type", "Lat", "Lon"]
+#     data = data.drop(drop_cols, axis=1)
 
-    non_sum_cols = [
-        "Year",
-        "School ID",
-        "Corporation ID",
-        "Corporation Name",
-        "Low Grade",
-        "High Grade",
-    ]
-    sum_cols = [c for c in data.columns if c not in non_sum_cols]
+#     non_sum_cols = [
+#         "Year",
+#         "School ID",
+#         "Corporation ID",
+#         "Corporation Name",
+#         "Low Grade",
+#         "High Grade",
+#     ]
+#     sum_cols = [c for c in data.columns if c not in non_sum_cols]
 
-    for col in sum_cols:
-        data[col] = pd.to_numeric(data[col], errors="coerce")
+#     for col in sum_cols:
+#         data[col] = pd.to_numeric(data[col], errors="coerce")
 
-    # create a dict for agg()
-    column_map = {col: "first" for col in non_sum_cols}
-    column_map2 = {col: "sum" for col in sum_cols}
-    column_map3 = {"Attendance Rate": "mean"}
-    group_cols = {**column_map, **column_map2, **column_map3}
+#     # create a dict for agg()
+#     column_map = {col: "first" for col in non_sum_cols}
+#     column_map2 = {col: "sum" for col in sum_cols}
+#     column_map3 = {"Attendance Rate": "mean"}
+#     group_cols = {**column_map, **column_map2, **column_map3}
 
-    final_data = data.groupby(["Year"], as_index=False).agg(group_cols)
+#     final_data = data.groupby(["Year"], as_index=False).agg(group_cols)
 
-    final_data["Corporation Name"] = "AHS State Average"
-    final_data["Corporation ID"] = 9999
-    final_data["School ID"] = 9999
+#     final_data["Corporation Name"] = "AHS State Average"
+#     final_data["Corporation ID"] = 9999
+#     final_data["School ID"] = 9999
 
-    return final_data.sort_values(by="Year")
+#     return final_data.sort_values(by="Year")
 
 
 
@@ -380,83 +380,83 @@ def calculate_year_over_year(
     )
 
 
-def set_academic_rating(data: str | float | None, threshold: list, flag: int) -> str:
-    """
-    Takes a value (which may be of type str, float, or None), a list (consisting
-    of floats defining the thresholds of the ratings), and an integer "flag," that
-    tells the function which switch to use.
+# def set_academic_rating(data: str | float | None, threshold: list, flag: int) -> str:
+#     """
+#     Takes a value (which may be of type str, float, or None), a list (consisting
+#     of floats defining the thresholds of the ratings), and an integer "flag," that
+#     tells the function which switch to use.
 
-    Args:
-        data (str|float|None): a Rating value
-        threshold (list): a list of floats
-        flag (int): a integer
+#     Args:
+#         data (str|float|None): a Rating value
+#         threshold (list): a list of floats
+#         flag (int): a integer
 
-    Returns:
-        str: metric rating
-    """
+#     Returns:
+#         str: metric rating
+#     """
 
-    # NOTE: The order of operations matter
-    if data == "***" or data == "No Grade" or data == "No Data":
-        return "NA"
+#     # NOTE: The order of operations matter
+#     if data == "***" or data == "No Grade" or data == "No Data":
+#         return "NA"
 
-    if data == "-***":
-        return "DNMS"
+#     if data == "-***":
+#         return "DNMS"
 
-    # if data is NoneType
-    if data is None:
-        return "NA"
+#     # if data is NoneType
+#     if data is None:
+#         return "NA"
 
-    # letter_grade ratings (type string)
-    if flag == 4:
-        if data == threshold[0]:
-            indicator = "ES"
-        elif data == threshold[1]:
-            indicator = "MS"
-        elif data == threshold[2]:
-            indicator = "AS"
-        else:
-            indicator = "DNMS"
-        return indicator
+#     # letter_grade ratings (type string)
+#     if flag == 4:
+#         if data == threshold[0]:
+#             indicator = "ES"
+#         elif data == threshold[1]:
+#             indicator = "MS"
+#         elif data == threshold[2]:
+#             indicator = "AS"
+#         else:
+#             indicator = "DNMS"
+#         return indicator
 
-    # numeric checks - ensure type is float
-    data = float(data)
+#     # numeric checks - ensure type is float
+#     data = float(data)
 
-    # if data is NaN
-    if np.isnan(data):
-        return "NA"
+#     # if data is NaN
+#     if np.isnan(data):
+#         return "NA"
 
-    # academic ratings (numeric)
-    if flag == 1:
-        if data >= threshold[0]:
-            indicator = "ES"
-        elif data > threshold[1]:
-            indicator = "MS"
-        elif data >= threshold[2]:
-            indicator = "AS"
-        else:
-            indicator = "DNMS"
+#     # academic ratings (numeric)
+#     if flag == 1:
+#         if data >= threshold[0]:
+#             indicator = "ES"
+#         elif data > threshold[1]:
+#             indicator = "MS"
+#         elif data >= threshold[2]:
+#             indicator = "AS"
+#         else:
+#             indicator = "DNMS"
 
-    # graduation rate ratings (numeric)
-    if flag == 2:
-        if data >= threshold[0]:
-            indicator = "ES"
-        elif data < threshold[0] and data >= threshold[1]:
-            indicator = "MS"
-        elif data < threshold[1] and data >= threshold[2]:
-            indicator = "AS"
-        else:
-            indicator = "DNMS"
+#     # graduation rate ratings (numeric)
+#     if flag == 2:
+#         if data >= threshold[0]:
+#             indicator = "ES"
+#         elif data < threshold[0] and data >= threshold[1]:
+#             indicator = "MS"
+#         elif data < threshold[1] and data >= threshold[2]:
+#             indicator = "AS"
+#         else:
+#             indicator = "DNMS"
 
-    # attendance rate ratings (numeric)
-    if flag == 3:
-        if data > threshold[0]:
-            indicator = "ES"
-        elif data < threshold[0] and data >= threshold[1]:
-            indicator = "MS"
-        else:
-            indicator = "DNMS"
+#     # attendance rate ratings (numeric)
+#     if flag == 3:
+#         if data > threshold[0]:
+#             indicator = "ES"
+#         elif data < threshold[0] and data >= threshold[1]:
+#             indicator = "MS"
+#         else:
+#             indicator = "DNMS"
 
-    return indicator
+#     return indicator
 
 
 def round_nearest(data: pd.DataFrame, step: int) -> int:
@@ -917,6 +917,7 @@ def calculate_comparison_school_list(
     # minimum (a value of "1" means a 2 grade overlap, "2" means 3 grade overlap, etc.).
     overlap = 1
 
+# TODO: HERE - FIX THIS
     schools = schools.replace({"Low Grade": {"PK": 0, "KG": 1}})
     schools["Low Grade"] = schools["Low Grade"].astype(int)
     schools["High Grade"] = schools["High Grade"].astype(int)

@@ -91,23 +91,23 @@ async function loadComparisonSchools(select) {
    return comparisonSchoolList;
 };
 
-async function getAvailableYears(select) {
-   const yearData = await fetch(`${window.origin}/years`, {
-      method: "POST",
-         credentials: "include",
-         cache: "no-cache",
-         headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-      },
-      body:JSON.stringify(select)})
-      .then(response=>{
-         if (response.ok) {
-            return response.json()
-         } else {
-            alert("Network Error: Could not load data.")
-         }
-      });
+// async function getAvailableYears(select) {
+//    const yearData = await fetch(`${window.origin}/years`, {
+//       method: "POST",
+//          credentials: "include",
+//          cache: "no-cache",
+//          headers: {
+//             Accept: "application/json",
+//             "Content-Type": "application/json",
+//       },
+//       body:JSON.stringify(select)})
+//       .then(response=>{
+//          if (response.ok) {
+//             return response.json()
+//          } else {
+//             alert("Network Error: Could not load data.")
+//          }
+//       });
 
-   return yearData
-};
+//    return yearData
+// };

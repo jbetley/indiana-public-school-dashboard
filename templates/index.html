@@ -496,16 +496,14 @@ function createStore(initialState) {
 const uiState = createStore({
    school_id: null,
    corp_id: null,
-   // school_type: null,
-   // school_subtype: null,
    grade_span: [],
    year: null,
    comp_list: [],
    comp_prev: [],
    page_tab: null,
+   type_tab: null,
    k8_tab: null,
    hs_tab: null,
-   type_tab: null,
    analysis_tab: null
 });
 
@@ -617,8 +615,8 @@ async function uiEvent(e) {
       return;
    }
 
-   console.log("uiEvent TRIGGERED with Target:")
-   console.log(e.target)
+   // console.log("uiEvent TRIGGERED with Target:")
+   // console.log(e.target)
 
    if (e.type === 'change' &&
       (e.target.matches('select') || e.target.matches("#corpSelect"))
@@ -1460,14 +1458,7 @@ async function demographicsPage(data, state) {
 
 /// Academic Information ///
 async function academicInfoPage(data, state) {
-
-   // // if first school in list is K12, we need to manually set sub_type on initial load
-   // if (schoolType == "K12" && state.school_subtype == "K12") {
-   //    schoolSubtype = "K8";
-   // } else {
-   //    schoolSubtype = state.school_subtype;
-   // };
-
+  
    const year = state.year;
    const gradeSpan = state.grade_span;
    const pageTab = state.page_tab;
@@ -1497,9 +1488,6 @@ async function academicInfoPage(data, state) {
 
    let chartIdx;
 
-   console.log("gradeSpan LOGIC")
-   console.log(gradeSpan)
-
    let schoolType,
        hasGrade3 = false;
 
@@ -1515,27 +1503,8 @@ async function academicInfoPage(data, state) {
       hasGrade3 = true
    };
 
-   // set subject, type, and chart labels
-   // if (
-   //       schoolType == "K8" || (
-   //          schoolType == "K12" && (
-   //             schoolSubtype == "K8" || typeTab == "k8Tab"
-   //          )
-   //       )
-   //    ) {
-
-
-   // if (
-   //    (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
-   // ) {
-
    if (schoolType == "k8" || (schoolType == "k12" && typeTab == "k8Tab")) {
       
-      console.log("k8stuff")
-
-      // TODO: Check for grade three here?
-
-
       if (k8Tab == "ireadTab" && hasGrade3) {
          subjects =  ["IREAD", "IREAD", "IREAD"];
          categories = [total, ethnicity, subgroup];
@@ -1574,21 +1543,9 @@ async function academicInfoPage(data, state) {
          )].map(item => item.id);
       }
    }
-   // else if (
-   //       schoolType == "HS" || schoolType == "AHS" || (
-   //          schoolType == "K12" && (
-   //             schoolSubtype == "HS" || typeTab == "hsTab"
-   //          )
-   //       )
-   //    ) {
-   // else if (
-   //    (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
-   // ) {
    else if (schoolType == "hs" || (schoolType == "k12" && typeTab == "hsTab")) {
-      console.log("HS STUFF")
 
       if (hsTab == "gradTab") {
-         console.log("GRAD")
          subjects = ["Graduation", "Graduation", "Graduation"];
          categories = [gradTotal, ethnicity, subgroup];
          chartIdx = 10;
@@ -1625,6 +1582,9 @@ async function academicInfoPage(data, state) {
       }
    };
 
+   console.log("making info charts")
+   console.log(data)
+   
    // create or update multi-lines charts. infoCharts is an array of all 18 charts,
    // chartIdx is the index of the chart type
    for (let i = 0; i < chartIds.length; i++) {
@@ -1633,28 +1593,16 @@ async function academicInfoPage(data, state) {
          infoCharts[chartIdx+i] = multiLine().data(mData).id(chartIds[i]);
          d3.select("#" + chartIds[i]).call(infoCharts[chartIdx+i]);
       } else {
-         const updateData = getInfoChartData(
-            data, categories[i], subjects[i], state
-         );
+         const updateData = getInfoChartData(data, categories[i], subjects[i], state);
          infoCharts[chartIdx+i].data(updateData).id(chartIds[i]);
       }
    };  
 
    // create or update stack charts
-   // if ((schoolType == "K8" || schoolType == "K12") &&
-   // (typeTab == "k8Tab" && k8Tab == "ilearnTab"))
-   //  {
-
-   // if (
-   //    (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
-   //    && k8Tab == "ilearnTab"
-   // ) {
-
    if (
       (schoolType == "k8" || (schoolType == "k12" && typeTab == "k8Tab")) &&
       k8Tab == "ilearnTab"
    ) {      
-      console.log("MAKING STACKSES")
       for (let i = 0; i < stackIds.length; i++) {
          if (d3.select("#" + stackIds[i]).select("svg").empty()) {
             infoStacks[i] = horizontalStackedBar().data(
@@ -1677,16 +1625,12 @@ async function academicInfoPage(data, state) {
    // Remove objects with years > the selected year
    const tabledata = data.filter((obj, index) => !(obj.Year > Number(year)));
 
-   console.log("TAYTAYBLES")
-   console.log(tabledata)
    for (let k = 0; k < tableIds.length; k++) {
 
       let infoTableID = "#" + tableIds[k];
       const infoTableGridDiv = document.querySelector(infoTableID);
       
-      let infoTableData = getTableData(
-         tabledata, categories[k], subjects[k], state
-      );
+      let infoTableData = getTableData(tabledata, categories[k], subjects[k], state);
 
       if (!infoTableData || !infoTableData.length) {
          infoTableOptions = emptyTableOptions;
@@ -1744,6 +1688,8 @@ async function academicAnalysisPage(data, state) {
    //       (schoolType == "K12" && (schoolSubtype == "K8" || typeTab == "k8Tab" )) ||
    //       (typeof schoolType === "undefined" && typeof schoolSubtype === "undefined")
    //    ) {
+
+// TODO: Add k8,hs,k12 logic
 
    if (
       (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
@@ -1842,13 +1788,6 @@ async function academicAnalysisPage(data, state) {
       tableIds = [],
       chartIds = [];
 
-   console.log("analysis state")
-   console.log(state)
-
-   // if (schoolType == "K8" || (schoolType == "K12" &&
-   //       (schoolSubtype == "K8" || typeTab == "k8Tab"))
-   // ) {
-
    if (
       (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
    ) {
@@ -1935,9 +1874,6 @@ async function academicAnalysisPage(data, state) {
       }
    };
 
-   console.log("chartIdx")
-   console.log(chartIdx)
-   console.log(yearData)
    // Analysis Charts //
    for (let i = 0; i < chartIds.length; i++) {
 
@@ -2055,12 +1991,9 @@ if (document.readyState !== "loading") {
    await(waitForElementValue("schoolSelect"))
 
    const selectedSchool = document.getElementById("schoolSelect");
+
    // type and sub_type are set in setSchoolList() - initialize
    // remaining values here
-
-   console.log("selectedSchool")
-   console.log(selectedSchool)
-
    const lowhighStr = selectedSchool[0].getAttribute('data-lowhigh').split(",");
    const lowhigh = lowhighStr.map(Number);
 
@@ -2072,7 +2005,6 @@ if (document.readyState !== "loading") {
       // school_subtype: selectedSchool[0].getAttribute('data-subtype')
    });
 
-   console.log(uiState.getState())
    const rawComparisonList = await loadComparisonSchools(uiState.getState());
    await setComparisonList(rawComparisonList, uiState.getState());
 
@@ -2080,6 +2012,9 @@ if (document.readyState !== "loading") {
       comp_list: slimComp.getSelected(),
       comp_prev: slimComp.getSelected()
    });
+
+   console.log("Initialize state")
+   console.log(uiState.getState())
 
    document.querySelector(".k8nav").classList.remove("open");
    document.querySelector(".hsnav").classList.remove("open");

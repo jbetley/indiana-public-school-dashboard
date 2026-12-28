@@ -16,8 +16,6 @@ function getTableData(data, category, subject, state) {
     const hsTab = state.hs_tab;       // grad/sat
     const typeTab = state.type_tab;   // ONLY RELEVANT FOR K12
     const gradeSpan = state.grade_span;
-    // const schoolType = state.school_type;
-    // const schoolSubtype = state.school_subtype;
   
     let proficienctSuffix;
     let testedSuffix;
@@ -36,20 +34,10 @@ function getTableData(data, category, subject, state) {
     if (gradeSpan[0] <= 3 && gradeSpan[1] >= 3) {
       hasGrade3 = true
     };
-    // if (
-    //   schoolType == "K8" ||
-    //   (schoolType == "K12" && typeTab == "k8Tab")
-    // ) {
-    // if (
-    //   (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
-    // ) {
     
-      if (schoolType == "k8" || (schoolType == "k12" && typeTab == "k8Tab")) {
+    if (schoolType == "k8" || (schoolType == "k12" && typeTab == "k8Tab")) {
               
-      // if (k8Tab == "ireadTab" && schoolSubtype != "MS") 
-      if (
-        k8Tab == "ireadTab" && hasGrade3
-      ) {
+      if ( k8Tab == "ireadTab" && hasGrade3 ) {
         proficienctSuffix = "Pass N";
         testedSuffix = "Test N";
       } else {
@@ -57,14 +45,6 @@ function getTableData(data, category, subject, state) {
         testedSuffix = "Total Tested";
       }
     }
-    // else if (
-    //   schoolType == "HS" ||
-    //   (schoolType == "K12" && typeTab == "hsTab")
-    // )
-    // {
-    // else if (
-    //   (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
-    // ) { 
     else if (schoolType == "hs" || (schoolType == "k12" && typeTab == "hsTab")) {      
       if (hsTab == "gradTab") {
         proficienctSuffix = "Graduates";
@@ -89,7 +69,7 @@ function getTableData(data, category, subject, state) {
         categoryTested.push(category[a] + "|" + subject + " " + testedSuffix);
       }
     }
-  
+
     let filteredData = []
     // var noneTested = []
     // var insufficientN = []

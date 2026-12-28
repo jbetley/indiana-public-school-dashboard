@@ -322,22 +322,8 @@ function transposeData(data, onKey) {
 // For Academic info charts - need to add empty chart test logic
 function getInfoChartData(data, category, subject, state) {
 
-  // const type = state.school_type;
-  // const subtype = state.school_subtype;
   const gradeSpan = state.grade_span;
   const typeTab = state.type_tab;
-
-  // if (
-  //       type == "K8" ||
-  //       (
-  //         type == "K12" && (
-  //           subtype == "K8" || typeTab == "k8Tab"
-  //         )
-  //       ) ||
-  //       (
-  //         typeof type === "undefined" && typeof subtype === "undefined"
-  //       )
-  //   ) {
 
   if (
     (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
@@ -349,14 +335,6 @@ function getInfoChartData(data, category, subject, state) {
       search_str = "|IREAD Proficient %"
     }
   }
-  // else if (
-  //   type == "HS" || type == "AHS" ||
-  //   (
-  //     type == "K12" && (
-  //       subtype == "HS" || typeTab == "hsTab"
-  //     )
-  //   )
-  // ){
   else if (
     (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
   ) {
@@ -370,6 +348,9 @@ function getInfoChartData(data, category, subject, state) {
 
   category = category.concat(["Year", "School Name"])
 
+  console.log(data)
+  console.log(search_str)
+
   let filteredData = filterData(data, search_str, category);
 
   // rename keys
@@ -382,6 +363,8 @@ function getInfoChartData(data, category, subject, state) {
       })
   }
 
+  console.log("filterData")
+  console.log(filteredData)
   return filteredData
 };
 

@@ -4,13 +4,12 @@
 #########################################
 # author:   jbetley (https://github.com/jbetley)
 # version:  0.9901  # noqa: ERA001
-# date:     11/30/26
+# date:     12/30/26
 
 import numpy as np
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-# TODO: Move this as well (?)
 from calculations import calculate_gradespan, calculate_percentage
 
 engine = create_engine("sqlite:///data/indiana_schools_public.db")
@@ -98,7 +97,7 @@ def get_current_academic_year():
     return year
 
 
-current_academic_year = get_current_academic_year()
+# current_academic_year = get_current_academic_year()
 
 
 def get_current_demographic_year():
@@ -118,7 +117,7 @@ def get_current_demographic_year():
     return year
 
 
-current_demographic_year = get_current_demographic_year()
+# current_demographic_year = get_current_demographic_year()
 
 
 def get_excluded_years(year: str, category: str) -> list:
@@ -136,9 +135,9 @@ def get_excluded_years(year: str, category: str) -> list:
     excluded_years = []
 
     if category == "demographic":
-        test_year = current_demographic_year
+        test_year = get_current_demographic_year()
     else:
-        test_year = current_academic_year
+        test_year = get_current_academic_year()
 
     if int(year) == test_year:
         return []
@@ -170,9 +169,7 @@ def get_geo_corp(*args):
         string: Corp ID
     """
 
-    print(params["gradespan"][1] < 9)
     if params["gradespan"][1] < 9:
-    # if params["type"] == "K8":
         q = text(
             """
             SELECT DISTINCT GEOCorp
@@ -265,97 +262,12 @@ def get_school_list(*args):
 
     results = run_query(q, params)
 
-       # def calculate_gradespan(data):
-    #     # Create a boolean mask of valid (non-null) data
-    #     valid = data[grade_cols].notna()
-    #     has_any = valid.any(axis=1)
-
-    #     # 3. Find the first and last column names
-    #     data['Low Grade'] = valid.idxmax(axis=1).where(has_any, np.nan)
-    #     data['High Grade'] = valid.iloc[:, ::-1].idxmax(axis=1).where(has_any, np.nan)
-
-    #     data[['Low Grade', 'High Grade']] = data[['Low Grade', 'High Grade']].replace("Grade ", "", regex=True)
-    
-    #     return data
-    
     filtered = calculate_gradespan(results)
     
-    # # Create a boolean mask of valid (non-null) data
-    # valid = results[grade_cols].notna()
-    # has_any = valid.any(axis=1)
-
-    # # 3. Find the first and last column names
-    # results['Low Grade'] = valid.idxmax(axis=1).where(has_any, np.nan)
-    # results['High Grade'] = valid.iloc[:, ::-1].idxmax(axis=1).where(has_any, np.nan)
-
-    # results[['Low Grade', 'High Grade']] = results[['Low Grade', 'High Grade']].replace("Grade ", "", regex=True)
-    
-    
-    # # NOTE: THis calculates a schoolType based on existing grades
-    # grades = grades.replace(0, np.nan)
-    # grades = grades.replace("0", np.nan)
-
-    # low_high = pd.DataFrame()
-    # low_high["Low Grade"] = (
-    #     grades.dropna(how="all").notna().idxmax(axis=1).astype("string")
-    # )
-    # low_high["High Grade"] = grades.apply(
-    #     pd.Series.last_valid_index, axis=1,
-    # ).reset_index(drop=True)
-
-    # low_high["Low Grade"] = low_high["Low Grade"].str.replace("Grade ", "")
-    # low_high["High Grade"] = low_high["High Grade"].str.replace("Grade ", "")
-
-    # low_high["School Type"] = np.where(
-    #     (low_high["Low Grade"].astype(int) < 9)
-    #     & (low_high["High Grade"].astype(int) < 9),
-    #     "K8",
-    #     np.where(
-    #         low_high["Low Grade"].astype(int) >= 9,
-    #         "HS",
-    #         np.where(
-    #             (low_high["Low Grade"].astype(int) <= 8)   #K12 stands in for any school with grades 9-12+
-    #             & (low_high["High Grade"].astype(int) >= 9),
-    #             "K12",
-    #             "K8",
-    #         ),
-    #     ),
-    # )
-
-    # low_high["Sub Type"] = np.where(
-    #     (low_high["Low Grade"].astype(int) < 5)
-    #     & (low_high["High Grade"].astype(int) <= 5),
-    #     "ES",
-    #     np.where(
-    #         (low_high["Low Grade"].astype(int) >= 5)
-    #         & (low_high["High Grade"].astype(int) < 9),
-    #         "MS",
-    #         np.where(
-    #             low_high["Low Grade"].astype(int) >= 9,
-    #             "HS",
-    #             np.where(
-    #                 (low_high["Low Grade"].astype(int) <= 8)
-    #                 & (low_high["High Grade"].astype(int) >= 9),
-    #                 "K12",
-    #                 "K8",
-    #             ),
-    #         ),
-    #     ),
-    # )
-
     dropdown_list = filtered[
         ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name", "Low Grade", "High Grade"]
     ]
-    # filename99 = "grtade_tst.csv"
-    # dropdown_list.to_csv(filename99, index=False)
     
-    # dropdown_list = pd.merge(
-    #     filtered,
-    #     low_high[["School Type", "Sub Type"]],
-    #     left_index=True,
-    #     right_index=True,
-    # )
-
     dropdown_list.sort_values(by='School Name', ascending=False)
 
     return dropdown_list
@@ -374,98 +286,10 @@ def get_public_dropdown():
 
     filtered = calculate_gradespan(results)
     
-    # grades = results[
-    #     [
-    #         "Grade 3",
-    #         "Grade 4",
-    #         "Grade 5",
-    #         "Grade 6",
-    #         "Grade 7",
-    #         "Grade 8",
-    #         "Grade 9",
-    #         "Grade 10",
-    #         "Grade 11",
-    #         "Grade 12",
-    #     ]
-    # ]
-    # grades = grades.replace(0, np.nan)
-    # grades = grades.replace("0", np.nan)
-
-    # low_high = pd.DataFrame()
-    # low_high["Low Grade"] = (
-    #     grades.dropna(how="all").notna().idxmax(axis=1).astype("string")
-    # )
-    # low_high["High Grade"] = grades.apply(
-    #     pd.Series.last_valid_index, axis=1,
-    # ).reset_index(drop=True)
-
-    # low_high["Low Grade"] = low_high["Low Grade"].str.replace("Grade ", "")
-    # low_high["High Grade"] = low_high["High Grade"].str.replace("Grade ", "")
-
-    # low_high["School Type"] = np.where(
-    #     (low_high["Low Grade"].astype(int) < 9)
-    #     & (low_high["High Grade"].astype(int) < 9),
-    #     "K8",
-    #     np.where(
-    #         low_high["Low Grade"].astype(int) >= 9,
-    #         "HS",
-    #         np.where(
-    #             (low_high["Low Grade"].astype(int) <= 8)   #K12 stands in for any school with grades 9-12+
-    #             & (low_high["High Grade"].astype(int) >= 9),
-    #             "K12",
-    #             "K8",
-    #         ),
-    #     ),
-    # )
-
-    # low_high["Sub Type"] = np.where(
-    #     (low_high["Low Grade"].astype(int) < 5)
-    #     & (low_high["High Grade"].astype(int) <= 5),
-    #     "ES",
-    #     np.where(
-    #         (low_high["Low Grade"].astype(int) >= 5)
-    #         & (low_high["High Grade"].astype(int) < 9),
-    #         "MS",
-    #         np.where(
-    #             low_high["Low Grade"].astype(int) >= 9,
-    #             "HS",
-    #             np.where(
-    #                 (low_high["Low Grade"].astype(int) <= 8)
-    #                 & (low_high["High Grade"].astype(int) >= 9),
-    #                 "K12",
-    #                 "K8",
-    #             ),
-    #         ),
-    #     ),
-    # )
-
     dropdown_list = filtered[
         ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name", "Low Grade", "High Grade"]
     ]
 
-    # dropdown_list = pd.merge(
-    #     filtered,
-    #     low_high[["School Type", "Sub Type"]],
-    #     left_index=True,
-    #     right_index=True,
-    # )
-
-    # NOTE: Adult high schools
-    # cannot identify AHS by gradespan because their grade levels are
-    # not reliably stored in the demographics file (usually as 11 & 12,
-    # rarely "Adult")
-    # ahs_data = get_ahs_averages()
-
-    # ahs_data = ahs_data[["School ID", "School Type"]]
-    # ahs_data["Sub Type"] = ahs_data["School Type"]
-
-    # ahs_data = ahs_data.drop_duplicates(subset=["School ID"])
-
-    # ahs_data = ahs_data.set_index(["School ID"])
-    # dropdown_list = dropdown_list.set_index(["School ID"])
-
-    # dropdown_list.update(ahs_data)
-    
     return dropdown_list.reset_index()
 
 
@@ -511,31 +335,26 @@ def get_academic_dropdown_years(*args):
 # Gets demographic data, attendance rate, and chronic absenteeism
 # data for selected school and GEO Corp
 def get_demographic_data(params):
-    print("GET DD")
-    print(params)
-    school_id = params["school_id"]
-    grade_span = params["grade_span"]
-    
-    # school_type = params["school_type"]
+
+    schoolid = params["school_id"]
+    gradespan = params["grade_span"]
+    typetab = params["type_tab"]
     year = params["year"]
 
-    geo_corp = get_geo_corp(school_id, grade_span)
+    geo_corp = get_geo_corp(schoolid, gradespan)
 
     # NOTE: For K12 schools, attendance data is the same in both
     # k8 and hs files - need to eventually fix this
-    # TODO: currently treating K12 schools as K8 - need to fix once
-    # TODO: have K8/HS Functionality
-
-    if params["grade_span"][1] >= 9:
-    # if school_type == "K8" or school_type == "K12":
-        # table = "academic_data_k8"
+    if gradespan[1] < 9:
+        table = "academic_data_k8"
+    elif gradespan[0] >= 9:
         table = "academic_data_hs"
     else:
-    # elif school_type == "HS":
-        # table = "academic_data_hs"    
-        table = "academic_data_k8"
-
-    # School demographic and attendance data
+        if typetab == "hsTab":
+            table = "academic_data_hs"
+        else:
+            table = "academic_data_k8"
+                
     w = text(
         """
         SELECT *
@@ -622,7 +441,6 @@ def get_demographic_data(params):
 
     corp_merged = pd.merge(corp_demographics, corp_attendance, on="Year", how="left")
 
-    # merge school and corp data
     all_demographics = pd.concat([school_merged, corp_merged], axis=0)
 
     all_demographics = all_demographics.drop(
@@ -646,7 +464,7 @@ def get_academic_data(*args):
 
     Args:
     schools (list): list of school IDs
-    type (str): school type ("k8","k12","hs","ahs")
+    gradespan (str): [low,high]
     year (str): selected year
     page (str): page from which data is requested
 
@@ -654,13 +472,20 @@ def get_academic_data(*args):
         data: pd.DataFrame
     """
 
-    keys = ["schools", "gradespan"]
+    keys = ["schools", "gradespan", "year", "pagetab", "typetab"]
 
     params = dict(zip(keys, args, strict=False))
 
-    school_table = "academic_data_k8" if params["gradespan"][1] < 9 else "academic_data_hs"
-    # school_table = "academic_data_k8" if params["type"] == "K8" else "academic_data_hs"
-    
+    if params["gradespan"][1] < 9:
+        school_table = "academic_data_k8"
+    elif params["gradespan"][0] >= 9:
+        school_table = "academic_data_hs"
+    else:
+        if params["typetab"] == "hsTab":
+            school_table = "academic_data_hs"
+        else:
+            school_table = "academic_data_k8"
+   
     db = engine.raw_connection()
     cur = db.cursor()
     
@@ -687,135 +512,8 @@ def get_academic_data(*args):
 
     db.close()
     
-    return cleaned_df    
+    return cleaned_df
     
-
-def get_available_years(*args):
-    """Returns a list of years where the selected school has at least some data
-    for a particular tab. Drops all years where the school has no data at all for
-    a particular category.
-
-    Args:
-    school_id (int): a school ID
-    school_tab (str): the selected category tab (e.g., gradTab, ilearnTab)
-
-    Returns:
-        years: list
-    """
-
-    keys = ["school_id", "school_tab"]
-
-    params = dict(zip(keys, args, strict=False))
-
-    school_tab = params["school_tab"]
-    school_id = params["school_id"]
-
-    if school_tab == "satTab":
-        q = text(
-            """
-            SELECT "Year", "SchoolTotal|EBRWTotalTested","PaidMeals|EBRWTotalTested",
-                "FreeorReducedPriceMeals|EBRWTotalTested",
-                "GeneralEducation|EBRWTotalTested", "SpecialEducation|EBRWTotalTested",
-                "EnglishLanguageLearners|EBRWTotalTested",
-                "NonEnglishLanguageLearners|EBRWTotalTested","Asian|EBRWTotalTested",
-                "Black|EBRWTotalTested", "Hispanic|EBRWTotalTested",
-                "Multiracial|EBRWTotalTested",
-                "NativeHawaiianorOtherPacificIslander|EBRWTotalTested",
-                "White|EBRWTotalTested",
-                "SchoolTotal|MathTotalTested",
-                "PaidMeals|MathTotalTested",
-                "FreeorReducedPriceMeals|MathTotalTested",
-                "GeneralEducation|MathTotalTested", "SpecialEducation|MathTotalTested",
-                "EnglishLanguageLearners|MathTotalTested",
-                "NonEnglishLanguageLearners|MathTotalTested","Asian|MathTotalTested",
-                "Black|MathTotalTested", "Hispanic|MathTotalTested",
-                "Multiracial|MathTotalTested",
-                "NativeHawaiianorOtherPacificIslander|MathTotalTested",
-                "White|MathTotalTested"
-            FROM academic_data_hs
-            WHERE SchoolID = :school_id""",
-        )
-
-    elif school_tab == "gradTab":
-        q = text(
-            """
-            SELECT "Year","SchoolTotal|CohortCount", "PaidMeals|CohortCount",
-                "FreeorReducedPriceMeals|CohortCount", "GeneralEducation|CohortCount",
-                "SpecialEducation|CohortCount", "EnglishLanguageLearners|CohortCount",
-                "NonEnglishLanguageLearners|CohortCount", "Asian|CohortCount",
-                "Black|CohortCount", "Hispanic|CohortCount","Multiracial|CohortCount",
-                "NativeHawaiianorOtherPacificIslander|CohortCount", "White|CohortCount"
-            FROM academic_data_hs
-            WHERE SchoolID = :school_id""",
-            )
-
-    elif school_tab == "ireadTab":
-        q = text(
-            """
-            SELECT "Year","SchoolTotal|IREADTestN", "PaidMeals|IREADTestN",
-                "FreeorReducedPriceMeals|IREADTestN", "GeneralEducation|IREADTestN",
-                "SpecialEducation|IREADTestN", "EnglishLanguageLearners|IREADTestN",
-                "NonEnglishLanguageLearners|IREADTestN", "AmericanIndian|IREADTestN",
-                "Asian|IREADTestN", "Black|IREADTestN", "Hispanic|IREADTestN",
-                "Multiracial|IREADTestN",
-                "NativeHawaiianorOtherPacificIslander|IREADTestN", "White|IREADTestN"
-            FROM academic_data_k8
-            WHERE SchoolID = :school_id""",
-        )
-    else: # ilearnTab
-        q = text(
-            """
-            SELECT "Year","PaidMeals|ELATotalTested",
-                "FreeorReducedPriceMeals|ELATotalTested",
-                "GeneralEducation|ELATotalTested", "SpecialEducation|ELATotalTested",
-                "EnglishLanguageLearners|ELATotalTested",
-                "NonEnglishLanguageLearners|ELATotalTested",
-                "AmericanIndian|ELATotalTested", "Asian|ELATotalTested",
-                "Black|ELATotalTested", "Hispanic|ELATotalTested",
-                "Multiracial|ELATotalTested",
-                "NativeHawaiianorOtherPacificIslander|ELATotalTested",
-                "White|ELATotalTested","Grade3|ELATotalTested", "Grade4|ELATotalTested",
-                "Grade5|ELATotalTested","Grade6|ELATotalTested","Grade7|ELATotalTested",
-                "Grade8|ELATotalTested","SchoolTotal|ELATotalTested",
-                "PaidMeals|MathTotalTested", "FreeorReducedPriceMeals|MathTotalTested",
-                "GeneralEducation|MathTotalTested", "SpecialEducation|MathTotalTested",
-                "EnglishLanguageLearners|MathTotalTested",
-                "NonEnglishLanguageLearners|MathTotalTested",
-                "AmericanIndian|MathTotalTested", "Asian|MathTotalTested",
-                "Black|MathTotalTested", "Hispanic|MathTotalTested",
-                "Multiracial|MathTotalTested",
-                "NativeHawaiianorOtherPacificIslander|MathTotalTested",
-                "White|MathTotalTested","Grade3|MathTotalTested",
-                "Grade4|MathTotalTested","Grade5|MathTotalTested",
-                "Grade6|MathTotalTested","Grade7|MathTotalTested",
-                "Grade8|MathTotalTested","SchoolTotal|MathTotalTested"
-            FROM academic_data_k8
-            WHERE SchoolID = :school_id""",
-        )
-
-    result = run_query(q, params)
-
-    pd.set_option('display.max_columns', None)
-    pd.set_option('display.max_rows', None)
-
-    for col in result.columns:
-        result[col] = pd.to_numeric(result[col], errors="coerce")
-
-    result.replace(0, np.nan, inplace=True)
-
-    result = result.dropna(axis=1, how="all")
-
-    results = (
-        result.set_index("Year")
-        .T.rename_axis("Category")
-        .rename_axis(None, axis=1)
-        .reset_index()
-    )
-    results = results.dropna(axis=1, how="all")
-
-    years = results.columns.tolist()
-
-    return [str(col) for col in years if "Category" not in str(col)]
 
 
 def get_corporation_academic_data(*args: str) -> pd.DataFrame:
@@ -830,37 +528,26 @@ def get_corporation_academic_data(*args: str) -> pd.DataFrame:
     Returns:
         pd.DataFrame: ilearn proficiency data for corporation
     """
-    keys = ["id", "gradespan"]
+    keys = ["id", "gradespan", "typetab"]
     params = dict(zip(keys, args))
 
-    # TODO: What if AHS?
-    # if params["type"] == "HS":  # or params["type"] == "AHS":
-    if params["gradespan"][1] >= 9:
+    if params["gradespan"][1] < 9:
+        table = "corporation_data_k8"
+    elif params["gradespan"][0] >= 9:
         table = "corporation_data_hs"
     else:
-        table = "corporation_data_k8"
-
+        if params["typetab"] == "hsTab":
+            table = "corporation_data_hs"
+        else:
+            table = "corporation_data_k8"
+            
     q = text(
         """
         SELECT *
             FROM {}
             WHERE CorporationID = :id
-        """.format(
-            table
-        )
+        """.format(table)
     )
-
-    # q = text(
-    #     """
-    #     SELECT *
-    #         FROM {}
-    #         WHERE CorporationID = (
-    #             SELECT GEOCorp
-    #                 FROM school_index
-    #                 WHERE SchoolID = :id)""".format(
-    #         table
-    #     )
-    # )
 
     results = run_query(q, params)
 
@@ -903,30 +590,6 @@ def get_graduation_data():
 
     return results
 
-
-def get_ahs_averages():
-    """
-    Gets data for all AHS for all years
-
-    Args:
-
-    Returns:
-        pd.DataFrame: AHS Data
-    """
-    params = dict(id="")
-    q = text(
-        """
-        SELECT *
-            FROM academic_data_hs
-            WHERE SchoolType = "AHS"
-        """
-    )
-
-    results = run_query(q, params)
-
-    return results
-
-
 def get_adm_data(corp_id: str) -> pd.DataFrame:
     """
     gets a dataframe of detailed ADM data from IDOE's official ADM
@@ -953,193 +616,344 @@ def get_adm_data(corp_id: str) -> pd.DataFrame:
     return results
 
 
-# TODO: Eventually merge into get_academic_data()
-def get_year_over_year_data(*args):
-    keys = ["school_id", "comp_list", "category", "year", "flag"]
-    params = dict(zip(keys, args))
+# def get_available_years(*args):
+#     """Returns a list of years where the selected school has at least some data
+#     for a particular tab. Drops all years where the school has no data at all for
+#     a particular category.
 
-    school_str = ", ".join([str(int(v)) for v in params["comp_list"]])
+#     Args:
+#     school_id (int): a school ID
+#     school_tab (str): the selected category tab (e.g., gradTab, ilearnTab)
 
-    if params["flag"] == "sat":
-        school_table = "academic_data_hs"
-        corp_table = "corporation_data_hs"
+#     Returns:
+#         years: list
+#     """
 
-        tested = params["category"] + " Total Tested"
-        passed = params["category"] + " At Benchmark"
-        result = params["category"] + " % At Benchmark"
+#     keys = ["school_id", "school_tab"]
 
-        # if "School Total" - need to remove space
-        if params["category"] == "Total|":
-            tested = tested.replace("| ", "|")
-            passed = passed.replace("| ", "|")
-            result = result.replace("| ", "|")
+#     params = dict(zip(keys, args, strict=False))
 
-    elif params["flag"] == "grad":
-        school_table = "academic_data_hs"
-        corp_table = "corporation_data_hs"
+#     school_tab = params["school_tab"]
+#     # school_id = params["school_id"]
 
-        tested = params["category"] + "Cohort Count"
-        passed = params["category"] + "Graduates"
-        result = params["category"] + "Graduation Rate"
+#     if school_tab == "satTab":
+#         q = text(
+#             """
+#             SELECT "Year", "SchoolTotal|EBRWTotalTested","PaidMeals|EBRWTotalTested",
+#                 "FreeorReducedPriceMeals|EBRWTotalTested",
+#                 "GeneralEducation|EBRWTotalTested", "SpecialEducation|EBRWTotalTested",
+#                 "EnglishLanguageLearners|EBRWTotalTested",
+#                 "NonEnglishLanguageLearners|EBRWTotalTested","Asian|EBRWTotalTested",
+#                 "Black|EBRWTotalTested", "Hispanic|EBRWTotalTested",
+#                 "Multiracial|EBRWTotalTested",
+#                 "NativeHawaiianorOtherPacificIslander|EBRWTotalTested",
+#                 "White|EBRWTotalTested",
+#                 "SchoolTotal|MathTotalTested",
+#                 "PaidMeals|MathTotalTested",
+#                 "FreeorReducedPriceMeals|MathTotalTested",
+#                 "GeneralEducation|MathTotalTested", "SpecialEducation|MathTotalTested",
+#                 "EnglishLanguageLearners|MathTotalTested",
+#                 "NonEnglishLanguageLearners|MathTotalTested","Asian|MathTotalTested",
+#                 "Black|MathTotalTested", "Hispanic|MathTotalTested",
+#                 "Multiracial|MathTotalTested",
+#                 "NativeHawaiianorOtherPacificIslander|MathTotalTested",
+#                 "White|MathTotalTested"
+#             FROM academic_data_hs
+#             WHERE SchoolID = :school_id""",
+#         )
 
-        # if "Total" - need to remove space
-        if params["category"] == "Total|":
-            tested = tested.replace("| ", "|")
-            passed = passed.replace("| ", "|")
-            result = result.replace("| ", "|")
+#     elif school_tab == "gradTab":
+#         q = text(
+#             """
+#             SELECT "Year","SchoolTotal|CohortCount", "PaidMeals|CohortCount",
+#                 "FreeorReducedPriceMeals|CohortCount", "GeneralEducation|CohortCount",
+#                 "SpecialEducation|CohortCount", "EnglishLanguageLearners|CohortCount",
+#                 "NonEnglishLanguageLearners|CohortCount", "Asian|CohortCount",
+#                 "Black|CohortCount", "Hispanic|CohortCount","Multiracial|CohortCount",
+#                 "NativeHawaiianorOtherPacificIslander|CohortCount", "White|CohortCount"
+#             FROM academic_data_hs
+#             WHERE SchoolID = :school_id""",
+#             )
 
-    else:  # k8 categories
-        school_table = "academic_data_k8"
-        corp_table = "corporation_data_k8"
+#     elif school_tab == "ireadTab":
+#         q = text(
+#             """
+#             SELECT "Year","SchoolTotal|IREADTestN", "PaidMeals|IREADTestN",
+#                 "FreeorReducedPriceMeals|IREADTestN", "GeneralEducation|IREADTestN",
+#                 "SpecialEducation|IREADTestN", "EnglishLanguageLearners|IREADTestN",
+#                 "NonEnglishLanguageLearners|IREADTestN", "AmericanIndian|IREADTestN",
+#                 "Asian|IREADTestN", "Black|IREADTestN", "Hispanic|IREADTestN",
+#                 "Multiracial|IREADTestN",
+#                 "NativeHawaiianorOtherPacificIslander|IREADTestN", "White|IREADTestN"
+#             FROM academic_data_k8
+#             WHERE SchoolID = :school_id""",
+#         )
+#     else: # ilearnTab
+#         q = text(
+#             """
+#             SELECT "Year","PaidMeals|ELATotalTested",
+#                 "FreeorReducedPriceMeals|ELATotalTested",
+#                 "GeneralEducation|ELATotalTested", "SpecialEducation|ELATotalTested",
+#                 "EnglishLanguageLearners|ELATotalTested",
+#                 "NonEnglishLanguageLearners|ELATotalTested",
+#                 "AmericanIndian|ELATotalTested", "Asian|ELATotalTested",
+#                 "Black|ELATotalTested", "Hispanic|ELATotalTested",
+#                 "Multiracial|ELATotalTested",
+#                 "NativeHawaiianorOtherPacificIslander|ELATotalTested",
+#                 "White|ELATotalTested","Grade3|ELATotalTested", "Grade4|ELATotalTested",
+#                 "Grade5|ELATotalTested","Grade6|ELATotalTested","Grade7|ELATotalTested",
+#                 "Grade8|ELATotalTested","SchoolTotal|ELATotalTested",
+#                 "PaidMeals|MathTotalTested", "FreeorReducedPriceMeals|MathTotalTested",
+#                 "GeneralEducation|MathTotalTested", "SpecialEducation|MathTotalTested",
+#                 "EnglishLanguageLearners|MathTotalTested",
+#                 "NonEnglishLanguageLearners|MathTotalTested",
+#                 "AmericanIndian|MathTotalTested", "Asian|MathTotalTested",
+#                 "Black|MathTotalTested", "Hispanic|MathTotalTested",
+#                 "Multiracial|MathTotalTested",
+#                 "NativeHawaiianorOtherPacificIslander|MathTotalTested",
+#                 "White|MathTotalTested","Grade3|MathTotalTested",
+#                 "Grade4|MathTotalTested","Grade5|MathTotalTested",
+#                 "Grade6|MathTotalTested","Grade7|MathTotalTested",
+#                 "Grade8|MathTotalTested","SchoolTotal|MathTotalTested"
+#             FROM academic_data_k8
+#             WHERE SchoolID = :school_id""",
+#         )
 
-        if "IREAD" in params["category"]:
-            tested = params["category"] + " Test N"
-            passed = params["category"] + " Pass N"
-            result = params["category"] + " Passed"
-        else:
-            tested = params["category"] + " Total Tested"
-            passed = params["category"] + " Total Proficient"
-            result = params["category"] + " Proficient"
+#     result = run_query(q, params)
 
-    # Query strings (param must be passed in with spaces)
-    passed_query = passed.replace(" ", "")
-    tested_query = tested.replace(" ", "")
+#     pd.set_option('display.max_columns', None)
+#     pd.set_option('display.max_rows', None)
 
-    school_query_str = (
-        "Year, SchoolID, SchoolName, LowGrade, HighGrade, SchoolType, "
-        + '"'
-        + passed_query
-        + '", "'
-        + tested_query
-        + '"'
-    )
+#     for col in result.columns:
+#         result[col] = pd.to_numeric(result[col], errors="coerce")
 
-    corp_query_str = (
-        "Year, CorporationName, LowGrade, HighGrade, "
-        + '"'
-        + passed_query
-        + '", "'
-        + tested_query
-        + '"'
-    )
+#     result.replace(0, np.nan, inplace=True)
 
-    # School Data
-    query_string1 = """
-        SELECT {}
-            FROM {}
-	        WHERE SchoolID = :school_id
-        """.format(
-        school_query_str, school_table
-    )
+#     result = result.dropna(axis=1, how="all")
 
-    q1 = text(query_string1)
+#     results = (
+#         result.set_index("Year")
+#         .T.rename_axis("Category")
+#         .rename_axis(None, axis=1)
+#         .reset_index()
+#     )
+#     results = results.dropna(axis=1, how="all")
 
-    school_data = run_query(q1, params)
+#     years = results.columns.tolist()
 
-    # get school type and then drop column (this just gets the string
-    # value with the highest frequency - avoids situations where a
-    # specific year may not have a value)
-    school_type = school_data["School Type"].value_counts().index.values[0]
+#     return [str(col) for col in years if "Category" not in str(col)]
 
-    school_data = school_data.drop(["School Type"], axis=1)
 
-    # track school name, school id, and gradespan separately
-    school_info = school_data[["School Name", "School ID", "Low Grade", "High Grade"]]
+# def get_ahs_averages():
+#     """
+#     Gets data for all AHS for all years
 
-    school_name = school_data["School Name"][0]
+#     Args:
 
-    school_data[school_name] = pd.to_numeric(
-        school_data[passed], errors="coerce"
-    ) / pd.to_numeric(school_data[tested], errors="coerce")
+#     Returns:
+#         pd.DataFrame: AHS Data
+#     """
+#     params = dict(id="")
+#     q = text(
+#         """
+#         SELECT *
+#             FROM academic_data_hs
+#             WHERE SchoolType = "AHS"
+#         """
+#     )
 
-    school_data = school_data.drop(
-        ["School Name", "Low Grade", "High Grade", passed, tested], axis=1
-    )
-    school_data = school_data.sort_values("Year").reset_index(drop=True)
+#     results = run_query(q, params)
 
-    # drop rows (years) where the school has no data
-    # if dataframe is empty after, just return empty df
-    school_data = school_data[school_data[school_name].notna()]
+#     return results
 
-    if len(school_data.columns) == 0:
-        result = school_data
 
-    else:
-        # Corp Data
-        query_string2 = """
-            SELECT {}
-                FROM {}
-                WHERE CorporationID = (
-                    SELECT GEOCorp
-                        FROM school_index
-                        WHERE SchoolID = :school_id)
-            """.format(
-            corp_query_str, corp_table
-        )
+# # TODO: Eventually merge into get_academic_data()
+# def get_year_over_year_data(*args):
+#     keys = ["school_id", "comp_list", "category", "year", "flag"]
+#     params = dict(zip(keys, args))
 
-        q2 = text(query_string2)
+#     school_str = ", ".join([str(int(v)) for v in params["comp_list"]])
 
-        corp_data = run_query(q2, params)
+#     if params["flag"] == "sat":
+#         school_table = "academic_data_hs"
+#         corp_table = "corporation_data_hs"
 
-        corp_data[corp_data["Corporation Name"][0]] = pd.to_numeric(
-            corp_data[passed], errors="coerce"
-        ) / pd.to_numeric(corp_data[tested], errors="coerce")
-        corp_data = corp_data.drop(
-            ["Corporation Name", "Low Grade", "High Grade", passed, tested], axis=1
-        )
-        corp_data = corp_data.sort_values("Year").reset_index(drop=True)
+#         tested = params["category"] + " Total Tested"
+#         passed = params["category"] + " At Benchmark"
+#         result = params["category"] + " % At Benchmark"
 
-        # Comparison School Data
-        query_string3 = """
-                SELECT {}
-                    FROM {}
-                    WHERE SchoolID IN ({})""".format(
-            school_query_str, school_table, school_str
-        )
+#         # if "School Total" - need to remove space
+#         if params["category"] == "Total|":
+#             tested = tested.replace("| ", "|")
+#             passed = passed.replace("| ", "|")
+#             result = result.replace("| ", "|")
 
-        q3 = text(query_string3)
+#     elif params["flag"] == "grad":
+#         school_table = "academic_data_hs"
+#         corp_table = "corporation_data_hs"
 
-        comparable_schools_data = run_query(q3, params)
+#         tested = params["category"] + "Cohort Count"
+#         passed = params["category"] + "Graduates"
+#         result = params["category"] + "Graduation Rate"
 
-        comparable_schools_data[result] = pd.to_numeric(
-            comparable_schools_data[passed], errors="coerce"
-        ) / pd.to_numeric(comparable_schools_data[tested], errors="coerce")
+#         # if "Total" - need to remove space
+#         if params["category"] == "Total|":
+#             tested = tested.replace("| ", "|")
+#             passed = passed.replace("| ", "|")
+#             result = result.replace("| ", "|")
 
-        # Store information about each school in separate df
-        comparable_schools_info = comparable_schools_data[
-            ["School Name", "School ID", "Low Grade", "High Grade"]
-        ]
+#     else:  # k8 categories
+#         school_table = "academic_data_k8"
+#         corp_table = "corporation_data_k8"
 
-        # combine school and comp indexs into a list of School Names and School IDs
-        all_school_info = pd.concat(
-            [school_info, comparable_schools_info], ignore_index=True
-        )
+#         if "IREAD" in params["category"]:
+#             tested = params["category"] + " Test N"
+#             passed = params["category"] + " Pass N"
+#             result = params["category"] + " Passed"
+#         else:
+#             tested = params["category"] + " Total Tested"
+#             passed = params["category"] + " Total Proficient"
+#             result = params["category"] + " Proficient"
 
-        all_school_info = all_school_info.drop_duplicates(subset=["School ID"])
-        all_school_info = all_school_info.reset_index(drop=True)
+#     # Query strings (param must be passed in with spaces)
+#     passed_query = passed.replace(" ", "")
+#     tested_query = tested.replace(" ", "")
 
-        comparable_schools_data = comparable_schools_data.pivot(
-            index="Year", columns="School Name", values=result
-        )
-        comparable_schools_data = comparable_schools_data.reset_index()
-        comparable_schools_data = comparable_schools_data.sort_values("Year")
+#     school_query_str = (
+#         "Year, SchoolID, SchoolName, LowGrade, HighGrade, SchoolType, "
+#         + '"'
+#         + passed_query
+#         + '", "'
+#         + tested_query
+#         + '"'
+#     )
 
-        if len(comparable_schools_data.columns) == 0:
-            result = pd.merge(school_data, corp_data, on="Year")
-        else:
-            # do not merge school corp data with adult high school set
-            if school_type == "AHS":
-                result = pd.merge(school_data, comparable_schools_data, on="Year")
-            else:
-                result = pd.merge(
-                    pd.merge(school_data, corp_data, on="Year"),
-                    comparable_schools_data,
-                    on="Year",
-                )
+#     corp_query_str = (
+#         "Year, CorporationName, LowGrade, HighGrade, "
+#         + '"'
+#         + passed_query
+#         + '", "'
+#         + tested_query
+#         + '"'
+#     )
 
-        # account for changes in the year
-        excluded_years = get_excluded_years(params["year"], "academic")
-        if excluded_years:
-            result = result[~result["Year"].isin(excluded_years)]
+#     # School Data
+#     query_string1 = """
+#         SELECT {}
+#             FROM {}
+# 	        WHERE SchoolID = :school_id
+#         """.format(
+#         school_query_str, school_table
+#     )
 
-    return result, all_school_info
+#     q1 = text(query_string1)
+
+#     school_data = run_query(q1, params)
+
+#     # get school type and then drop column (this just gets the string
+#     # value with the highest frequency - avoids situations where a
+#     # specific year may not have a value)
+#     school_type = school_data["School Type"].value_counts().index.values[0]
+
+#     school_data = school_data.drop(["School Type"], axis=1)
+
+#     # track school name, school id, and gradespan separately
+#     school_info = school_data[["School Name", "School ID", "Low Grade", "High Grade"]]
+
+#     school_name = school_data["School Name"][0]
+
+#     school_data[school_name] = pd.to_numeric(
+#         school_data[passed], errors="coerce"
+#     ) / pd.to_numeric(school_data[tested], errors="coerce")
+
+#     school_data = school_data.drop(
+#         ["School Name", "Low Grade", "High Grade", passed, tested], axis=1
+#     )
+#     school_data = school_data.sort_values("Year").reset_index(drop=True)
+
+#     # drop rows (years) where the school has no data
+#     # if dataframe is empty after, just return empty df
+#     school_data = school_data[school_data[school_name].notna()]
+
+#     if len(school_data.columns) == 0:
+#         result = school_data
+
+#     else:
+#         # Corp Data
+#         query_string2 = """
+#             SELECT {}
+#                 FROM {}
+#                 WHERE CorporationID = (
+#                     SELECT GEOCorp
+#                         FROM school_index
+#                         WHERE SchoolID = :school_id)
+#             """.format(
+#             corp_query_str, corp_table
+#         )
+
+#         q2 = text(query_string2)
+
+#         corp_data = run_query(q2, params)
+
+#         corp_data[corp_data["Corporation Name"][0]] = pd.to_numeric(
+#             corp_data[passed], errors="coerce"
+#         ) / pd.to_numeric(corp_data[tested], errors="coerce")
+#         corp_data = corp_data.drop(
+#             ["Corporation Name", "Low Grade", "High Grade", passed, tested], axis=1
+#         )
+#         corp_data = corp_data.sort_values("Year").reset_index(drop=True)
+
+#         # Comparison School Data
+#         query_string3 = """
+#                 SELECT {}
+#                     FROM {}
+#                     WHERE SchoolID IN ({})""".format(
+#             school_query_str, school_table, school_str
+#         )
+
+#         q3 = text(query_string3)
+
+#         comparable_schools_data = run_query(q3, params)
+
+#         comparable_schools_data[result] = pd.to_numeric(
+#             comparable_schools_data[passed], errors="coerce"
+#         ) / pd.to_numeric(comparable_schools_data[tested], errors="coerce")
+
+#         # Store information about each school in separate df
+#         comparable_schools_info = comparable_schools_data[
+#             ["School Name", "School ID", "Low Grade", "High Grade"]
+#         ]
+
+#         # combine school and comp indexs into a list of School Names and School IDs
+#         all_school_info = pd.concat(
+#             [school_info, comparable_schools_info], ignore_index=True
+#         )
+
+#         all_school_info = all_school_info.drop_duplicates(subset=["School ID"])
+#         all_school_info = all_school_info.reset_index(drop=True)
+
+#         comparable_schools_data = comparable_schools_data.pivot(
+#             index="Year", columns="School Name", values=result
+#         )
+#         comparable_schools_data = comparable_schools_data.reset_index()
+#         comparable_schools_data = comparable_schools_data.sort_values("Year")
+
+#         if len(comparable_schools_data.columns) == 0:
+#             result = pd.merge(school_data, corp_data, on="Year")
+#         else:
+#             # do not merge school corp data with adult high school set
+#             if school_type == "AHS":
+#                 result = pd.merge(school_data, comparable_schools_data, on="Year")
+#             else:
+#                 result = pd.merge(
+#                     pd.merge(school_data, corp_data, on="Year"),
+#                     comparable_schools_data,
+#                     on="Year",
+#                 )
+
+#         # account for changes in the year
+#         excluded_years = get_excluded_years(params["year"], "academic")
+#         if excluded_years:
+#             result = result[~result["Year"].isin(excluded_years)]
+
+#     return result, all_school_info
