@@ -3,25 +3,21 @@
 # data cleaning and processing          #
 #########################################
 # author:   jbetley (https://github.com/jbetley)
-# version:  0.9  # noqa: ERA001
-# date:     02/21/24
+# version:  0.998  # noqa: ERA001
+# date:     12/28/26
 
 import numpy as np
 import pandas as pd
 
 from calculations import (
-    # calculate_ahs_average,
     calculate_graduation_rate,
     calculate_proficiency,
     calculate_sat_rate,
     recalculate_total_proficiency,
 )
 from load_data import (
-    # get_adm_data,
-    # get_ahs_averages,
     get_corporation_academic_data,
     get_excluded_years,
-    # get_graduation_data,
 )
 
 
@@ -328,15 +324,8 @@ def clean_academic_data(
                 # one last check
                 if (
                     (gradespan[1] < 9 or (gradespan[0] < 9 and typetab == "k8Tab")) 
-                        # ((gradespan[0] < 9 and gradespan[1] >=9) and typetab == "k8Tab")
                     and (len(analysis_data.index) > 0)
                 ) and check_for_unchartable_data.isnull().all().all() is True:
-
-                # if (
-                #     (school_type == "K8" or school_type == "K12")
-                #     and len(analysis_data.index) > 0
-                # ) and check_for_unchartable_data.isnull().all().all() is True:
-                    # and check_for_unchartable_data.isnull().all().all() == True:
 
                     return pd.DataFrame()
 
@@ -351,6 +340,7 @@ def clean_academic_data(
 
         # TODO: ORIGINAL AND NEW ARE IDENTICAL (EXCEPT M/F) for single school
         # TODO: TEST SAME FOR ANALYSIS ????
+        # TODO: [much later] . . not quite sure what I meant by the above
         else:
 
             final_school_data = processed_data[
@@ -363,55 +353,3 @@ def clean_academic_data(
                 final_school_data["Corporation ID"].astype(str)
 
             return final_school_data
-
-
-
-# def clean_adm_data(df: pd.DataFrame) -> pd.DataFrame:
-#     """
-#     Takes raw dataframe of adm data and produce display ready dataframe
-
-#     Args:
-#         df (pd.DataFrame): raw adm data
-
-#     Returns:
-#         final (pd.DataFrame): processed ADM dataframe
-#     """
-#     data = df.copy()
-
-#     # drop "Virtual ADM"
-#     data = data.drop(
-#         list(
-#             data.filter(
-#                 regex="Fall Virtual ADM|Spring Virtual ADM|School ID|Corporation ID|Corporation Name|School Name",  # noqa: E501
-#             ),
-#         ),
-#         axis=1,
-#     )
-
-#     # Each adm average requires 2 columns (Fall and Spring). If there are an
-#     # odd number of columns after the above drop, that means that the last
-#     # column is a Fall without a Spring, so we store that column, drop it,
-#     # and add it back later
-#     last_col = pd.DataFrame()
-
-#     if (len(data.columns) % 2) != 0:
-#         last_col_name = str(int(data.columns[-1][:4]) + 1)
-#         last_col[last_col_name] = data[data.columns[-1]]
-#         data = data.drop(data.columns[-1], axis=1)
-
-#     # get years with data
-#     adm_columns = [c[:4] for c in data.columns if "Spring" in c]
-
-#     # make numbers
-#     for col in data:
-#         data[col] = pd.to_numeric(data[col], errors="coerce")
-
-#     # Average each group of 2 columns and use name of 2nd column
-#     # (Spring) for result
-#     final = data.groupby(np.arange(len(data.columns)) // 2, axis=1).mean()
-#     final.columns = adm_columns
-
-#     if not last_col.empty:
-#         final[last_col_name] = last_col[last_col_name]
-
-#     return final

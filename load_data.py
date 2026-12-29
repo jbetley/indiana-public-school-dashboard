@@ -3,7 +3,7 @@
 # Database Queries (SQLite)             #
 #########################################
 # author:   jbetley (https://github.com/jbetley)
-# version:  0.9901  # noqa: ERA001
+# version:  0.998  # noqa: ERA001
 # date:     12/30/26
 
 import numpy as np
@@ -97,9 +97,6 @@ def get_current_academic_year():
     return year
 
 
-# current_academic_year = get_current_academic_year()
-
-
 def get_current_demographic_year():
     """
     the most recent academic year of data according to the k8 ilearn
@@ -115,9 +112,6 @@ def get_current_demographic_year():
     db.close()
 
     return year
-
-
-# current_demographic_year = get_current_demographic_year()
 
 
 def get_excluded_years(year: str, category: str) -> list:
@@ -194,17 +188,12 @@ def get_geo_corp(*args):
 
 
 def get_school_coordinates(*args):
-    keys = ["year", "gradespan"]
-    print(args)
+    keys = ["year", "gradespan", "typetab"]
     params = dict(zip(keys, args, strict=False))
 
-    # if params["type"] == "HS":
-    # TODO: WHY NOT LIST???
-    print("gradespanb")
-    print(params["gradespan"])
-    print(type(params["gradespan"]))
-    print(int(params["gradespan"][1]))
-    if int(params["gradespan"][1]) >= 9:
+    if params["gradespan"][0] >= 9 or (
+        params["gradespan"][1] >=9 and params["typetab"] == "hsTab"
+    ):
         q = text(
             """
             SELECT Lat, Lon, SchoolID, SchoolName, HighGrade, LowGrade,
@@ -236,11 +225,8 @@ def get_corp_list():
     )
 
     results = run_query(q, params)
-    
     max_year =  results['Year'].astype(int).max()
-
     droplist = results[results['Year'] == max_year]
-
     droplist.sort_values(by='Year', ascending=False)
     
     return droplist[['Year','Corporation Name', 'Corporation ID']]
@@ -283,9 +269,7 @@ def get_public_dropdown():
     )
 
     results = run_query(q, params)
-
     filtered = calculate_gradespan(results)
-    
     dropdown_list = filtered[
         ["Year", "Corporation ID", "Corporation Name", "School ID", "School Name", "Low Grade", "High Grade"]
     ]
@@ -304,10 +288,10 @@ def get_academic_dropdown_years(*args):
     Returns:
         list: a list of integers representing years
     """
-    keys = ["id", "type"]
+    keys = ["id", "typetab"]
     params = dict(zip(keys, args, strict=False))
 
-    if params["type"] == "K8" or params["type"] == "K12":
+    if params["typetab"] == "K8" or params["typetab"] == "K12":
         q = text(
             """
             SELECT DISTINCT	Year
@@ -515,259 +499,7 @@ def get_academic_data(*args):
     return cleaned_df
     
 
-
-def get_corporation_academic_data(*args: str) -> pd.DataFrame:
-    """
-    returns a dataframe of k8 academic data for a single school
-    corporation
-
-    Args:
-        school_id (str): 4 digit school id in string format
-        school_type (str): k8, hs, ahs, k12
-
-    Returns:
-        pd.DataFrame: ilearn proficiency data for corporation
-    """
-    keys = ["id", "gradespan", "typetab"]
-    params = dict(zip(keys, args))
-
-    if params["gradespan"][1] < 9:
-        table = "corporation_data_k8"
-    elif params["gradespan"][0] >= 9:
-        table = "corporation_data_hs"
-    else:
-        if params["typetab"] == "hsTab":
-            table = "corporation_data_hs"
-        else:
-            table = "corporation_data_k8"
-            
-    q = text(
-        """
-        SELECT *
-            FROM {}
-            WHERE CorporationID = :id
-        """.format(table)
-    )
-
-    results = run_query(q, params)
-
-    results = results.sort_values(by="Year")
-
-    return results
-
-
-def get_graduation_data():
-    params = dict(id="")
-
-    q = text(
-        """
-        SELECT
-            Year,
-            SUM("Total|Graduates") / SUM("Total|CohortCount") AS "State Graduation Average"
-        FROM academic_data_hs
-        WHERE SchoolType != "AHS"
-        GROUP BY
-            Year
-        """
-    )
-
-    results = run_query(q, params)
-
-    results = results.loc[::-1].reset_index(drop=True)
-
-    # merge state_grad_average with corp_data
-    results = (
-        results.set_index("Year")
-        .T.rename_axis("Category")
-        .rename_axis(None, axis=1)
-        .reset_index()
-    )
-
-    # rename columns and add state_grad average to corp df
-    results = results.rename(
-        columns={c: str(c) + "Corp" for c in results.columns if c not in ["Category"]}
-    )
-
-    return results
-
-def get_adm_data(corp_id: str) -> pd.DataFrame:
-    """
-    gets a dataframe of detailed ADM data from IDOE's official ADM
-    release (most accurate for previous years, but not very timely).
-
-    Args:
-        corp_id (string): a 4 digit number in string format
-
-    Returns:
-        pd.DataFrame: detailed adm data
-    """
-    params = dict(id=corp_id)
-
-    q = text(
-        """
-        SELECT * 
-        FROM adm_all
-        WHERE CorporationID = :id
-    """
-    )
-
-    results = run_query(q, params)
-
-    return results
-
-
-# def get_available_years(*args):
-#     """Returns a list of years where the selected school has at least some data
-#     for a particular tab. Drops all years where the school has no data at all for
-#     a particular category.
-
-#     Args:
-#     school_id (int): a school ID
-#     school_tab (str): the selected category tab (e.g., gradTab, ilearnTab)
-
-#     Returns:
-#         years: list
-#     """
-
-#     keys = ["school_id", "school_tab"]
-
-#     params = dict(zip(keys, args, strict=False))
-
-#     school_tab = params["school_tab"]
-#     # school_id = params["school_id"]
-
-#     if school_tab == "satTab":
-#         q = text(
-#             """
-#             SELECT "Year", "SchoolTotal|EBRWTotalTested","PaidMeals|EBRWTotalTested",
-#                 "FreeorReducedPriceMeals|EBRWTotalTested",
-#                 "GeneralEducation|EBRWTotalTested", "SpecialEducation|EBRWTotalTested",
-#                 "EnglishLanguageLearners|EBRWTotalTested",
-#                 "NonEnglishLanguageLearners|EBRWTotalTested","Asian|EBRWTotalTested",
-#                 "Black|EBRWTotalTested", "Hispanic|EBRWTotalTested",
-#                 "Multiracial|EBRWTotalTested",
-#                 "NativeHawaiianorOtherPacificIslander|EBRWTotalTested",
-#                 "White|EBRWTotalTested",
-#                 "SchoolTotal|MathTotalTested",
-#                 "PaidMeals|MathTotalTested",
-#                 "FreeorReducedPriceMeals|MathTotalTested",
-#                 "GeneralEducation|MathTotalTested", "SpecialEducation|MathTotalTested",
-#                 "EnglishLanguageLearners|MathTotalTested",
-#                 "NonEnglishLanguageLearners|MathTotalTested","Asian|MathTotalTested",
-#                 "Black|MathTotalTested", "Hispanic|MathTotalTested",
-#                 "Multiracial|MathTotalTested",
-#                 "NativeHawaiianorOtherPacificIslander|MathTotalTested",
-#                 "White|MathTotalTested"
-#             FROM academic_data_hs
-#             WHERE SchoolID = :school_id""",
-#         )
-
-#     elif school_tab == "gradTab":
-#         q = text(
-#             """
-#             SELECT "Year","SchoolTotal|CohortCount", "PaidMeals|CohortCount",
-#                 "FreeorReducedPriceMeals|CohortCount", "GeneralEducation|CohortCount",
-#                 "SpecialEducation|CohortCount", "EnglishLanguageLearners|CohortCount",
-#                 "NonEnglishLanguageLearners|CohortCount", "Asian|CohortCount",
-#                 "Black|CohortCount", "Hispanic|CohortCount","Multiracial|CohortCount",
-#                 "NativeHawaiianorOtherPacificIslander|CohortCount", "White|CohortCount"
-#             FROM academic_data_hs
-#             WHERE SchoolID = :school_id""",
-#             )
-
-#     elif school_tab == "ireadTab":
-#         q = text(
-#             """
-#             SELECT "Year","SchoolTotal|IREADTestN", "PaidMeals|IREADTestN",
-#                 "FreeorReducedPriceMeals|IREADTestN", "GeneralEducation|IREADTestN",
-#                 "SpecialEducation|IREADTestN", "EnglishLanguageLearners|IREADTestN",
-#                 "NonEnglishLanguageLearners|IREADTestN", "AmericanIndian|IREADTestN",
-#                 "Asian|IREADTestN", "Black|IREADTestN", "Hispanic|IREADTestN",
-#                 "Multiracial|IREADTestN",
-#                 "NativeHawaiianorOtherPacificIslander|IREADTestN", "White|IREADTestN"
-#             FROM academic_data_k8
-#             WHERE SchoolID = :school_id""",
-#         )
-#     else: # ilearnTab
-#         q = text(
-#             """
-#             SELECT "Year","PaidMeals|ELATotalTested",
-#                 "FreeorReducedPriceMeals|ELATotalTested",
-#                 "GeneralEducation|ELATotalTested", "SpecialEducation|ELATotalTested",
-#                 "EnglishLanguageLearners|ELATotalTested",
-#                 "NonEnglishLanguageLearners|ELATotalTested",
-#                 "AmericanIndian|ELATotalTested", "Asian|ELATotalTested",
-#                 "Black|ELATotalTested", "Hispanic|ELATotalTested",
-#                 "Multiracial|ELATotalTested",
-#                 "NativeHawaiianorOtherPacificIslander|ELATotalTested",
-#                 "White|ELATotalTested","Grade3|ELATotalTested", "Grade4|ELATotalTested",
-#                 "Grade5|ELATotalTested","Grade6|ELATotalTested","Grade7|ELATotalTested",
-#                 "Grade8|ELATotalTested","SchoolTotal|ELATotalTested",
-#                 "PaidMeals|MathTotalTested", "FreeorReducedPriceMeals|MathTotalTested",
-#                 "GeneralEducation|MathTotalTested", "SpecialEducation|MathTotalTested",
-#                 "EnglishLanguageLearners|MathTotalTested",
-#                 "NonEnglishLanguageLearners|MathTotalTested",
-#                 "AmericanIndian|MathTotalTested", "Asian|MathTotalTested",
-#                 "Black|MathTotalTested", "Hispanic|MathTotalTested",
-#                 "Multiracial|MathTotalTested",
-#                 "NativeHawaiianorOtherPacificIslander|MathTotalTested",
-#                 "White|MathTotalTested","Grade3|MathTotalTested",
-#                 "Grade4|MathTotalTested","Grade5|MathTotalTested",
-#                 "Grade6|MathTotalTested","Grade7|MathTotalTested",
-#                 "Grade8|MathTotalTested","SchoolTotal|MathTotalTested"
-#             FROM academic_data_k8
-#             WHERE SchoolID = :school_id""",
-#         )
-
-#     result = run_query(q, params)
-
-#     pd.set_option('display.max_columns', None)
-#     pd.set_option('display.max_rows', None)
-
-#     for col in result.columns:
-#         result[col] = pd.to_numeric(result[col], errors="coerce")
-
-#     result.replace(0, np.nan, inplace=True)
-
-#     result = result.dropna(axis=1, how="all")
-
-#     results = (
-#         result.set_index("Year")
-#         .T.rename_axis("Category")
-#         .rename_axis(None, axis=1)
-#         .reset_index()
-#     )
-#     results = results.dropna(axis=1, how="all")
-
-#     years = results.columns.tolist()
-
-#     return [str(col) for col in years if "Category" not in str(col)]
-
-
-# def get_ahs_averages():
-#     """
-#     Gets data for all AHS for all years
-
-#     Args:
-
-#     Returns:
-#         pd.DataFrame: AHS Data
-#     """
-#     params = dict(id="")
-#     q = text(
-#         """
-#         SELECT *
-#             FROM academic_data_hs
-#             WHERE SchoolType = "AHS"
-#         """
-#     )
-
-#     results = run_query(q, params)
-
-#     return results
-
-
-# # TODO: Eventually merge into get_academic_data()
+# TODO: Merge into get_academic_data()
 # def get_year_over_year_data(*args):
 #     keys = ["school_id", "comp_list", "category", "year", "flag"]
 #     params = dict(zip(keys, args))
@@ -957,3 +689,103 @@ def get_adm_data(corp_id: str) -> pd.DataFrame:
 #             result = result[~result["Year"].isin(excluded_years)]
 
 #     return result, all_school_info
+
+
+def get_corporation_academic_data(*args: str) -> pd.DataFrame:
+    """
+    returns a dataframe of k8 academic data for a single school
+    corporation
+
+    Args:
+        school_id (str): 4 digit school id in string format
+        school_type (str): k8, hs, ahs, k12
+
+    Returns:
+        pd.DataFrame: ilearn proficiency data for corporation
+    """
+    keys = ["id", "gradespan", "typetab"]
+    params = dict(zip(keys, args))
+
+    if params["gradespan"][1] < 9:
+        table = "corporation_data_k8"
+    elif params["gradespan"][0] >= 9:
+        table = "corporation_data_hs"
+    else:
+        if params["typetab"] == "hsTab":
+            table = "corporation_data_hs"
+        else:
+            table = "corporation_data_k8"
+            
+    q = text(
+        """
+        SELECT *
+            FROM {}
+            WHERE CorporationID = :id
+        """.format(table)
+    )
+
+    results = run_query(q, params)
+
+    results = results.sort_values(by="Year")
+
+    return results
+
+
+def get_graduation_data():
+    params = dict(id="")
+
+    q = text(
+        """
+        SELECT
+            Year,
+            SUM("Total|Graduates") / SUM("Total|CohortCount") AS "State Graduation Average"
+        FROM academic_data_hs
+        WHERE SchoolType != "AHS"
+        GROUP BY
+            Year
+        """
+    )
+
+    results = run_query(q, params)
+
+    results = results.loc[::-1].reset_index(drop=True)
+
+    # merge state_grad_average with corp_data
+    results = (
+        results.set_index("Year")
+        .T.rename_axis("Category")
+        .rename_axis(None, axis=1)
+        .reset_index()
+    )
+
+    # rename columns and add state_grad average to corp df
+    results = results.rename(
+        columns={c: str(c) + "Corp" for c in results.columns if c not in ["Category"]}
+    )
+
+    return results
+
+def get_adm_data(corp_id: str) -> pd.DataFrame:
+    """
+    gets a dataframe of detailed ADM data from IDOE's official ADM
+    release (most accurate for previous years, but not very timely).
+
+    Args:
+        corp_id (string): a 4 digit number in string format
+
+    Returns:
+        pd.DataFrame: detailed adm data
+    """
+    params = dict(id=corp_id)
+
+    q = text(
+        """
+        SELECT * 
+        FROM adm_all
+        WHERE CorporationID = :id
+    """
+    )
+
+    results = run_query(q, params)
+
+    return results

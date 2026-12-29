@@ -1,8 +1,8 @@
 // Indiana Public School Academic Dashboard
 // chart processing functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9901
-// date:     11.30.26
+// version:  0.998
+// date:     12.28.26
 
 
 // format value as percentage (demographic/analysis pages)
@@ -77,37 +77,38 @@ function calcProficiency (data, proficient, tested) {
 };
 
 
-function getSchoolType(data) {
+// TODO: Is this used?
+// function getSchoolType(data) {
 
-  let type,
-      subtype;
+//   let type,
+//       subtype;
 
-  const lowGrade = data['Low Grade'];
-  const highGrade = data['High Grade'];
+//   const lowGrade = data['Low Grade'];
+//   const highGrade = data['High Grade'];
 
-  if (lowGrade < 9 && highGrade < 9) {
-    type = "K8";
-  } else if (lowGrade >= 9) {
-    type = "HS";
-  } else if (lowGrade <= 8 && highGrade >=9) {
-    type = "K12";
-  } else {
-    type = "K8";
-  };
+//   if (lowGrade < 9 && highGrade < 9) {
+//     type = "K8";
+//   } else if (lowGrade >= 9) {
+//     type = "HS";
+//   } else if (lowGrade <= 8 && highGrade >=9) {
+//     type = "K12";
+//   } else {
+//     type = "K8";
+//   };
 
-  if (lowGrade < 5 && highGrade <= 5) {
-    subtype = "ES";
-  } else if (lowGrade >= 5 && highGrade < 9) {
-    subtype = "MS";
-  } else {
-    subtype = type;
-  }
+//   if (lowGrade < 5 && highGrade <= 5) {
+//     subtype = "ES";
+//   } else if (lowGrade >= 5 && highGrade < 9) {
+//     subtype = "MS";
+//   } else {
+//     subtype = type;
+//   }
 
-  return {
-    schooltype: type,
-    schoolsubtype: subtype
-  }
-};
+//   return {
+//     schooltype: type,
+//     schoolsubtype: subtype
+//   }
+// };
 
 
 // create a string of missing categories if they exist in school data;
@@ -325,9 +326,11 @@ function getInfoChartData(data, category, subject, state) {
   const gradeSpan = state.grade_span;
   const typeTab = state.type_tab;
 
-  if (
-    (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
-  ) {
+  // if (
+  //   (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
+  // ) {
+  if (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab")) {
+
     if (['ELA', 'Math'].includes(subject)) {
       search_str = "|" + subject + " Proficient %"
     }
@@ -335,9 +338,11 @@ function getInfoChartData(data, category, subject, state) {
       search_str = "|IREAD Proficient %"
     }
   }
-  else if (
-    (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
-  ) {
+  // else if (
+  //   (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
+  // ) {
+  else if (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab")) {
+
     if (['EBRW', 'Math'].includes(subject)) {
       search_str = "|" + subject + " Benchmark %"
     }
@@ -347,9 +352,6 @@ function getInfoChartData(data, category, subject, state) {
   }
 
   category = category.concat(["Year", "School Name"])
-
-  console.log(data)
-  console.log(search_str)
 
   let filteredData = filterData(data, search_str, category);
 
@@ -363,29 +365,21 @@ function getInfoChartData(data, category, subject, state) {
       })
   }
 
-  console.log("filterData")
-  console.log(filteredData)
   return filteredData
 };
 
 
 function getAnalysisChartData(data, category, subject, state) {
 
-  // const type = state.school_type;
-  // const subtype = state.school_subtype;
   const gradeSpan = state.grade_span;
   const schoolID = state.school_id;
   const typeTab = state.type_tab;
   const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
 
-  // if (
-  //     type == "K8" ||
-  //     (type == "K12" && (subtype == "K8" || subtype == "K12")) ||
-  //     (typeof type === "undefined" && typeof subtype === "undefined")
+  // if  (
+  //   (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
   // ) {
-  if  (
-    (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
-  ) {
+  if (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab")) {    
     if (['ELA', 'Math'].includes(subject)) {
       search_str = "|" + subject + " Proficient %"
     }
@@ -395,9 +389,10 @@ function getAnalysisChartData(data, category, subject, state) {
   }
   // else if (type == "HS" || type == "AHS" ||
   //   (type == "K12" && subtype == "HS")) {
-  else if (
-    (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
-  ) {
+  // else if (
+  //   (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
+  // ) {
+  else if (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab")) {    
     if (['EBRW', 'Math'].includes(subject)) {
       search_str = "|" + subject + " Benchmark %"
     }
@@ -411,6 +406,8 @@ function getAnalysisChartData(data, category, subject, state) {
 // TODO: THIS ONLY WORKS FOR ANALYSIS DATA WHERE THERE ARE MULTIPLE SCHOOLS
 // TODO: WHEN IT IS SINGLE SCHOOL WITH MULTIPLE YEAR IS MESSES UP CAUSE
 // TODO: IT JUST TESTS THE FIRST YEAR
+
+// TODO: FUTURE ME wants to know what PAST ME wants to do about it
 
   let filteredData = filterData(data, search_str, allCategories);
 
@@ -440,52 +437,52 @@ function getAnalysisChartData(data, category, subject, state) {
 };
 
 
+// TODO: Is this used?
 // process data for multi-line information chart
-function getHSLineData(data, category, subject, type) {
+// function getHSLineData(data, category, subject, type) {
 
-  if (type == "K8") {
-    if (['ELA', 'Math'].includes(subject)) {
-        remove_str = "|" + subject + " Proficient %"
-    }
-  }
-  else if ((type == "HS") ||(type == "AHS")) {
-    if (['EBRW', 'Math'].includes(subject)) {
-      remove_str = "|" + subject + " Benchmark %"
-    }
-    else {  // Grad Rate
-      remove_str = "|Graduation Rate"
-    }
-  }
+//   if (type == "K8") {
+//     if (['ELA', 'Math'].includes(subject)) {
+//         remove_str = "|" + subject + " Proficient %"
+//     }
+//   }
+//   else if ((type == "HS") ||(type == "AHS")) {
+//     if (['EBRW', 'Math'].includes(subject)) {
+//       remove_str = "|" + subject + " Benchmark %"
+//     }
+//     else {  // Grad Rate
+//       remove_str = "|Graduation Rate"
+//     }
+//   }
 
-// TODO: Make sure Grad Rate and SAT Proficiency % are calculated beforehand (?)
-  // Graduation - none: category + "|" + "Cohort Count", "Graduates",
-  //  [Graduation Rate]
-  // SAT - EBRW/Math: category + "|" + subject + "Total Tested", "At Benchmark",
-  //  [Benchmark %]
-  category = category.concat(["Year", "School Name"])
+// // TODO: Make sure Grad Rate and SAT Proficiency % are calculated beforehand (?)
+//   // Graduation - none: category + "|" + "Cohort Count", "Graduates",
+//   //  [Graduation Rate]
+//   // SAT - EBRW/Math: category + "|" + subject + "Total Tested", "At Benchmark",
+//   //  [Benchmark %]
+//   category = category.concat(["Year", "School Name"])
 
-  let filteredData = filterData(data, subject, category);
+//   let filteredData = filterData(data, subject, category);
 
-  remove_str = "|" + subject + " Proficient %"
+//   remove_str = "|" + subject + " Proficient %"
 
-  // rename keys
-  for (let obj of filteredData) {
-    Object.keys(obj)
-      .filter(key => key.includes(remove_str))
-      .forEach(key => {
-        obj[key.replace(remove_str, "")] = obj[key];
-        delete obj[key];
-      })
-  }
+//   // rename keys
+//   for (let obj of filteredData) {
+//     Object.keys(obj)
+//       .filter(key => key.includes(remove_str))
+//       .forEach(key => {
+//         obj[key.replace(remove_str, "")] = obj[key];
+//         delete obj[key];
+//       })
+//   }
 
-  // get remaining categories after results are calculated
-  let remaining = getKeys(filteredData);
-  remaining = remaining.filter(elem => elem !== "Year");
+//   // get remaining categories after results are calculated
+//   let remaining = getKeys(filteredData);
+//   remaining = remaining.filter(elem => elem !== "Year");
 
-  // add Column Names to data array
-  filteredData['columns'] = remaining
-
-}
+//   // add Column Names to data array
+//   filteredData['columns'] = remaining
+// }
 
 
 // process data for stackedBarCharts

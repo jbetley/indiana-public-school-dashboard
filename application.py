@@ -26,10 +26,7 @@ from calculations import calculate_comparison_school_list
 
 # local imports
 from load_data import (
-    # current_academic_year,
-    # current_demographic_year,
     get_academic_data,
-    # get_available_years,
     get_corp_list,
     get_demographic_data,
     get_public_dropdown,
@@ -67,7 +64,6 @@ def index():
 def load_school_dropdown():
 
     school_df = get_public_dropdown()
-    
     school_df = school_df.sort_values(
         ["Corporation Name", "School Name"], ascending=[True, True])
 
@@ -92,7 +88,6 @@ def initialize_corp_list():
 def load_school_list():
 
     corp_id = request.get_json()
-
     droplist = get_school_list(int(corp_id))
 
     return [
@@ -135,10 +130,7 @@ def load_school_coordinates():
     # between the comparison schools.the variable "overlap" is one less
     # than the the number of grades that we want as a minimum (a value
     # of "1" means a 2 grade overlap, "2" means 3 grade overlap, etc.).
-    # coordinates = check_for_gradespan_overlap(selections, coordinates)  # noqa: ERA001
-
-# TODO: Add School Type Here to filter out unrelated schools from the list
-# TODO: MS are still showing up for IREAD - NEED TO DROP THEM
+    # coordinates = check_for_gradespan_overlap(selections, coordinates)
     # use scipy.spatial KDTree method to calculate distances from given school_id
     return calculate_comparison_school_list(selections, coordinates, 20)
 
@@ -162,33 +154,6 @@ def load_demographic_data():
     ]
 
     return [all_demographic_data_object]
-
-
-# @app.route("/years", methods=["POST"])
-# def get_years():
-
-#     data = request.get_json()
-    
-#     school_id = data["school_id"]
-#     gradespan = data["grade_span"]
-    
-#     # school_subtype for K12 will either be K8 or HS, school_subtype
-#     # for K8 will be ES, MS, or K8
-
-#     if gradespan[1] < 9 or (gradespan[0] < 9 and gradespan[1] >=9):
-#         if data["school_subtype"] == "K12":
-#             school_type = "HS" if data["type_tab"] == "hsTab" else "K8"
-#         else:
-#             school_type = data["school_subtype"]
-#     else:
-#         school_type = data["school_type"]
-
-#     category = data["k8_tab"] if school_type == "K8" else data["hs_tab"]
-
-#     available_years = get_available_years(school_id, category)
-    
-#     return available_years
-
 
 # academic data
 # grade_span (list): [low,high]

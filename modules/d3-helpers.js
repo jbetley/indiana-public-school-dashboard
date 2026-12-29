@@ -1,8 +1,8 @@
 // Indiana Public School Academic Dashboard
 // d3.js charting functions
 // author:   jbetley (https://github.com/jbetley)
-// version:  0.9901
-// date:     11.30.26
+// version:  0.998
+// date:     12.28.26
 
 /// Multi-Line Year over Year Chart ///
 function multiLine() {
@@ -110,7 +110,7 @@ function multiLine() {
 
       updateData = function() {
         
-        // NOTE: empty data includes: an empty array, an array where
+        // NOTE: empty data includes an empty array, an array where
         // all objects in the array include only 2 keys (School Name & Year),
         // or an Absenteeism/Attendance Rate array where all values, other than
         // Year, are undefined
@@ -143,15 +143,6 @@ function multiLine() {
           svg.selectAll(".x.axis").remove();
           svg.selectAll(".y.axis").remove();
           
-          // svg.attr("transform", "translate(0,0)");
-          // dom.select("svg").attr("height", 200);
-          // dom.select("svg").attr("viewBox", "0 0 1000 200");
-          // dom.select("svg").attr("preserveAspectRatio", "none");
-
-          // svg.attr("viewBox", `0 0 ${width} ${height}`)
-          //   .style("width", "100%")
-          //   .style("height", "auto");
-
           const adjustWidth = (width + margin.left + margin.right)
           const adjustHeight =height + margin.top + margin.bottom;
 
@@ -177,7 +168,7 @@ function multiLine() {
           dataByCategory = dataProcessed[0];
           years = dataProcessed[1];
 
-          //  We want to track historical colors so when an update is made,
+          // We need to track historical colors so when an update is made,
           // categories that remain keep the same color. However, this can
           // sometimes result in duplicate colors- so we also need to check
           // for duplicates and replace one of the values with a new color (we use
@@ -314,7 +305,6 @@ function multiLine() {
             .duration(400)
             .attr("transform", function (d, i) {
 
-              // TODO: This is still inconsistent and seems overly complicated - Revisit at some point.
               let isSingleLine = false;
 
               // get the length of all legend strings
@@ -329,18 +319,16 @@ function multiLine() {
                 })
               });
 
-              // array of lengths
               const intArray = lengths.map(float => Math.floor(float))
 
-              // number of legend items
               const numItems = intArray.length
 
               // the length of the longest string in the array
               const maxStrLength = Math.max(...intArray);
 
-              // the estimated final on-DOM length of the current legend item being
-              // processed- we can't get the value at this point because it hasn't
-              // yet been added to the DOM. So we approximate.
+              // this is the "estimated" final on-DOM length of the current legend
+              // item being processed- we can't get the value at this point because
+              // it hasn't yet been added to the DOM. So we approximate.
               const actualStrLength = intArray[i] * 1.4;
 
               // legendItemLength is used to store either maxStrLength or the estimated
@@ -383,8 +371,6 @@ function multiLine() {
                 if (isSingleLine) {
                   rowLength = xPosition + 10 + (intArray[i-1] * 1.4);
                   xPosition = rowLength;
-                  // xPosition = rowLength + 10;
-                  // rowLength = xPosition + intArray[i];
                 }
 
                 // these are legends that cannot fit on a single line by
@@ -457,7 +443,7 @@ function multiLine() {
                 
                 }
               };
-              // tranlation for each .legend item
+              // translation for each .legend item
               return "translate(" + xPosition + "," + yPosition + ")"
             });
 
@@ -597,8 +583,6 @@ function multiLine() {
 
       updateWidth = function() {
 
-        console.log("multi-line updatewith")
-        console.log(width)
         // width is passed in as window.innerWidth/2
         widthScale = width - margin.left - margin.right;
 
@@ -780,7 +764,9 @@ function multiLine() {
           // shift legendcontainer to center Note: legendContainerWidth will always
           // be zero because the legendcontainer element has not yet been added to DOM
           let divElement = document.getElementById(id);
+
           let padding = parseInt(getComputedStyle(divElement.parentElement).padding);
+
           const legendContainerWidth = 
             svg.select(".legendcontainer")
               .node()
@@ -898,7 +884,7 @@ function multiLine() {
               var bottomArrowV = 3
             }
             else {
-              // right->  M xStart yStart l 8 -3 l 0 -10 l 36 0 l 0 26 l -36  0 l 0 -10 l -8 -3
+              // right-> M xStart yStart l 8 -3 l 0 -10 l 36 0 l 0 26 l -36  0 l 0 -10 l -8 -3
               var topArrowH = 8
               var topArrowV = -3
               var topFrontH = 0
@@ -1040,37 +1026,21 @@ function multiLine() {
               return null
             }
           });
-        } // end mouseMove
-    };  // end selection function
+    } // end mouseMove
+  };  // end selection function
 
-  // not sure we need all of these
   chart.data = function(value) {
       if (!arguments.length) return data;
       data = value;
       if (typeof updateData === 'function') updateData();
       return chart;
-    };
-
-  // chart.subject = function(value) {
-  //   if (!arguments.length) return subject;
-  //   subject = value;
-  //   if (typeof updateSubject === 'function') updateSubject();
-  //   return chart;
-  // };
-
-  // chart.category = function(value){
-  //   if (!arguments.length) return category;
-  //   category = value;
-  //   if (typeof updateCategory === 'function') updateCategory();
-  //   return chart;
-  // };
+  };
   chart.id = function(value){
     if (!arguments.length) return id;
     id = value;
     if (typeof updateId === 'function') updateId();
     return chart;
   };
-
   chart.width = function(value) {
     if (!arguments.length) return width;
     width = value;
@@ -1082,7 +1052,7 @@ function multiLine() {
 }; // end lineChart function
 
 
-/// single line chart with tooltip (e.g., enrollmentChart) ///
+/// single line chart with tooltip (e.g., enrollmentChart)
 function singleLine() {
 
   let defaultWidth = window.innerWidth/2 - 125;
@@ -1160,7 +1130,6 @@ function singleLine() {
         .attr("color", "#6783a9")
         .call(yAxis);
 
-      // tooltip line
       focus = svg.append('g')
         .attr('class', 'focus')
         .style('display', 'none');
@@ -1364,7 +1333,6 @@ function singleLine() {
       // "that" is the svg; "those" is the transformed "g" element
       that = d3.select(this.parentNode);
       those = d3.select(this.parentNode)._groups[0][0];
-      // those = d3.select("svg")._groups[0][0];
 
       // get combined data from all path elements in the selection
       data = that.select(".linechart").data();
@@ -1582,17 +1550,8 @@ function horizontalGroupBar() {
           svg.selectAll(".x.axis").remove();
           svg.selectAll(".y.axis").remove();
           
-          // svg.attr("transform", "translate(0,0)");
-          // dom.select("svg").attr("height", 200);
-          // dom.select("svg").attr("viewBox", "0 0 1000 200");
-          // dom.select("svg").attr("preserveAspectRatio", "none");
-
-          // svg.attr("viewBox", `0 0 ${width} ${height}`)
-          //   .style("width", "100%")
-          //   .style("height", "auto");
-
           const adjustWidth = (width + margin.left + margin.right)
-          const adjustHeight = height // + margin.top + margin.bottom;
+          const adjustHeight = height
           svg.append("text")
             .attr('class', 'nodatatext')
             .attr("font-size","16px")
@@ -1803,8 +1762,6 @@ function horizontalGroupBar() {
                 .call(wrap, width + margin.right);
           };
 
-          // update title
-
         // title is positioned with respect to the svg, but we want
         // to position it with respect to the parent container - so
         // we get parent container width and left offset
@@ -1857,7 +1814,6 @@ function horizontalGroupBar() {
 
       updateWidth = function() {
 
-        // width is passed in as window.innerWidth/2
         widthScale = width - margin.left - margin.right;
 
         let actualSvg = d3.select(svg._groups[0][0].parentNode);
@@ -2048,7 +2004,6 @@ function horizontalStackedBar() {
       // make room for title
       var barstack = svg.append("g")
         .attr('class', 'barstack')
-        // .attr('id', id)            // TODO: TESTING
         .attr("transform", `translate(0, 20)`);
 
       var endtext = svg.append("g")
@@ -2078,9 +2033,6 @@ function horizontalStackedBar() {
       // TODO: ALSO causing duplicate stack elements
       var tooltipContainer = d3.select("#" + id);
 
-      // console.log("tooltipContainer")
-      // console.log(tooltipContainer)
-
       var tooltip = tooltipContainer.append("div")
         .style("position", "absolute")
         .attr("class", "tooltip")
@@ -2097,12 +2049,9 @@ function horizontalStackedBar() {
         .style("padding", "10px");
 
       const mouseOver = function(d) {
-
         focus.style("display", null);
-
         tooltip
           .style("opacity", 1);
-
         d3.select(this)
           .style("opacity", .5);
 
@@ -2441,13 +2390,8 @@ function verticalGroupBar() {
       var dom = d3.select("#" + id);
 
       let svg = dom.append("svg")
-        // .attr("viewBox", `0 0 ${width} ${height}`)
-        // .style("width", "100%")
-        // .style("height", "auto")
         .attr("width", width + margin.left + margin.right)
         .attr("height", height + margin.top + margin.bottom)
-        // .attr("viewBox", "0 0 600 360")
-        // .attr("preserveAspectRatio", "xMinYMin")
         .append("g")
           .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
@@ -2486,10 +2430,6 @@ function verticalGroupBar() {
         .style("padding-top", "2px")
         .style("padding-bottom", "8px");
 
-      // var legendContainer = svg.append('g')
-      //   .attr('class', 'legendcontainer')
-      //   .attr('transform', "translate(" + -(margin.left/4) + "," + -(margin.top) +")")
-
       // chart end-note
       var endtext = svg.append("g")
         .attr("class", "endtext");
@@ -2500,8 +2440,6 @@ function verticalGroupBar() {
         .style("font-size", 10);
 
       updateData = function() {
-
-        // TODO: CHECK EMPTY CHART HERE //
 
         // display empty svg is there is no data
         if (!data || !data.length) {
@@ -2544,7 +2482,6 @@ function verticalGroupBar() {
           const entityKeys = colorObject.map(obj => obj.school);
           const colorList = colorObject.map(obj => obj.color);
 
-          // y.domain([0, 1]).nice();
           x0.domain(categoryKeys).range([0, width]);
           x1.domain(entityKeys).range([0, x0.bandwidth()]);
 
@@ -2580,6 +2517,7 @@ function verticalGroupBar() {
 
           // TODO: Trying to nest groups -> entire chart -> by category -> by school ->
           // TODO: text, rect, tooltip. Cannot seem to figure it out
+          // TODO: [much later] - once again not sure what past-me meant
           // https://stackoverflow.com/questions/27500617/d3-js-enter-update-exit-with-group-element-in-between
           // https://stackoverflow.com/questions/69819222/what-is-the-difference-between-append-and-join-in-d3-js
 
@@ -2671,7 +2609,6 @@ function verticalGroupBar() {
               tooltip.transition().duration(500).style('display', "none");
             });
 
-  // TODO: ADD ENDNOTES
           // svg.selectAll("text.endtext").remove();
 
           // if (missingString.length > 0) {
@@ -2729,8 +2666,6 @@ function verticalGroupBar() {
         const innerWidth = Math.max(0, width - margin.left - margin.right);
         const innerHeight = Math.max(0, height - margin.top - margin.bottom);
 
-        // TODO: Reconcile widthscale and innderWidt
-        // width is passed in as window.innerWidth/2
         widthScale = width - margin.left - margin.right;
   
         let actualSvg = d3.select(svg._groups[0][0].parentNode);
@@ -2807,7 +2742,7 @@ function verticalGroupBar() {
   // TODO: TESTING TIPBOX PATH WITH WEE LITTLE ARROW
   // function mouseMove() {
 
-  //   // used later for tipBox positioning
+  //// used later for tipBox positioning
   //   var boxPosition = []
 
   //   // "that" is the svg; "those" is the transformed "g" element

@@ -23,21 +23,22 @@ function getTableData(data, category, subject, state) {
     let schoolType,
     hasGrade3 = false;
 
-    if (gradeSpan[1] < 9) {
-      schoolType = "k8"
-    } else if (gradeSpan[0] >= 9) {
-      schoolType = "hs"
-    } else if (gradeSpan[0] < 9 && gradeSpan[1] >=9) {
-      schoolType = "k12"
-    };
+    // if (gradeSpan[1] < 9) {
+    //   schoolType = "k8"
+    // } else if (gradeSpan[0] >= 9) {
+    //   schoolType = "hs"
+    // } else if (gradeSpan[0] < 9 && gradeSpan[1] >=9) {
+    //   schoolType = "k12"
+    // };
 
     if (gradeSpan[0] <= 3 && gradeSpan[1] >= 3) {
       hasGrade3 = true
     };
     
-    if (schoolType == "k8" || (schoolType == "k12" && typeTab == "k8Tab")) {
-              
-      if ( k8Tab == "ireadTab" && hasGrade3 ) {
+    // if (schoolType == "k8" || (schoolType == "k12" && typeTab == "k8Tab")) {
+    if (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab")) {
+
+      if (k8Tab == "ireadTab" && hasGrade3) {
         proficienctSuffix = "Pass N";
         testedSuffix = "Test N";
       } else {
@@ -45,7 +46,9 @@ function getTableData(data, category, subject, state) {
         testedSuffix = "Total Tested";
       }
     }
-    else if (schoolType == "hs" || (schoolType == "k12" && typeTab == "hsTab")) {      
+    // else if (schoolType == "hs" || (schoolType == "k12" && typeTab == "hsTab")) {   
+    else if (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab")) {
+   
       if (hsTab == "gradTab") {
         proficienctSuffix = "Graduates";
         testedSuffix = "Cohort Count"; 
@@ -494,52 +497,3 @@ function createEnrollmentTable(data) {
 
   return options
 };
-
-
-// initializes an "empty" table - run on page load
-// function initializeTable(tableID) {
-
-//   keys = ["Category", "2020", "2021", "2022", "2023", "2024"];
-//   data = [
-//     {
-//       "Category": "",
-//       "2020": "",
-//       "2021": "",
-//       "2022": "",
-//       "2023": "",
-//       "2024": ""                      
-//     }
-//   ];
-
-//   let columns = keys.map(field => ({field}));
-  
-//   columns.forEach(function(e) {
-//      if (e.field == "Category") {
-//         e.valueFormatter = "";
-//         e.resizable = false;
-//         e.autoHeight = true;
-//         e.wrapText = true;
-//         e.minWidth = 80;
-//         e.maxWidth = 90;
-//         e.cellClass = "ag-left-aligned-cell";
-//         e.headerClass = "text-center";
-//      }
-//      else {
-//         e.valueFormatter = basicPercentageFormatter;
-//         e.flex = 1;
-//         e.resizable = false;
-//         e.cellClass = "ag-center-aligned-cell";
-//         e.headerClass = "text-center";
-//      }
-//   });
-
-//   let options = {
-//     columnDefs: columns,
-//     rowData: data,
-//     gridId: tableID,
-//     domLayout : "autoHeight",
-//     tooltipShowDelay: 0,
-//     enableBrowserTooltips: false
-//   };
-//   return options
-// };

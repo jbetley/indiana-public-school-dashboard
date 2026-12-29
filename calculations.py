@@ -3,8 +3,8 @@
 # calculation functions                 #
 #########################################
 # author:   jbetley (https://github.com/jbetley)
-# version:  0.9901  # noqa: ERA001
-# date:     11/30/26
+# version:  0.998  # noqa: ERA001
+# date:     12/28/26
 
 from typing import Tuple  # noqa: UP035
 
@@ -46,51 +46,6 @@ def conditional_fillna(data: pd.DataFrame) -> pd.DataFrame:
     data[fill_with_no_data] = data[fill_with_no_data].fillna(value="No Data")
 
     return data
-
-
-# def calculate_ahs_average(df: pd.DataFrame) -> pd.DataFrame:
-#     """
-#     Takes raw dataframe of adult high school graduation data and produces
-#     an average graduation rate for all adult high schools.
-
-#     Args:
-#         df (pd.DataFrame): raw adult hish school graduation data
-
-#     Returns:
-#         final_data (pd.DataFrame): processed dataframe with statewide AHS grad averages
-#     """
-#     data = df.copy()
-
-#     drop_cols = ["School Name", "School Type", "Lat", "Lon"]
-#     data = data.drop(drop_cols, axis=1)
-
-#     non_sum_cols = [
-#         "Year",
-#         "School ID",
-#         "Corporation ID",
-#         "Corporation Name",
-#         "Low Grade",
-#         "High Grade",
-#     ]
-#     sum_cols = [c for c in data.columns if c not in non_sum_cols]
-
-#     for col in sum_cols:
-#         data[col] = pd.to_numeric(data[col], errors="coerce")
-
-#     # create a dict for agg()
-#     column_map = {col: "first" for col in non_sum_cols}
-#     column_map2 = {col: "sum" for col in sum_cols}
-#     column_map3 = {"Attendance Rate": "mean"}
-#     group_cols = {**column_map, **column_map2, **column_map3}
-
-#     final_data = data.groupby(["Year"], as_index=False).agg(group_cols)
-
-#     final_data["Corporation Name"] = "AHS State Average"
-#     final_data["Corporation ID"] = 9999
-#     final_data["School ID"] = 9999
-
-#     return final_data.sort_values(by="Year")
-
 
 
 def calculate_percentage(numerator: str, denominator: str) -> npt.NDArray:
@@ -378,85 +333,6 @@ def calculate_year_over_year(
             ),
         ),
     )
-
-
-# def set_academic_rating(data: str | float | None, threshold: list, flag: int) -> str:
-#     """
-#     Takes a value (which may be of type str, float, or None), a list (consisting
-#     of floats defining the thresholds of the ratings), and an integer "flag," that
-#     tells the function which switch to use.
-
-#     Args:
-#         data (str|float|None): a Rating value
-#         threshold (list): a list of floats
-#         flag (int): a integer
-
-#     Returns:
-#         str: metric rating
-#     """
-
-#     # NOTE: The order of operations matter
-#     if data == "***" or data == "No Grade" or data == "No Data":
-#         return "NA"
-
-#     if data == "-***":
-#         return "DNMS"
-
-#     # if data is NoneType
-#     if data is None:
-#         return "NA"
-
-#     # letter_grade ratings (type string)
-#     if flag == 4:
-#         if data == threshold[0]:
-#             indicator = "ES"
-#         elif data == threshold[1]:
-#             indicator = "MS"
-#         elif data == threshold[2]:
-#             indicator = "AS"
-#         else:
-#             indicator = "DNMS"
-#         return indicator
-
-#     # numeric checks - ensure type is float
-#     data = float(data)
-
-#     # if data is NaN
-#     if np.isnan(data):
-#         return "NA"
-
-#     # academic ratings (numeric)
-#     if flag == 1:
-#         if data >= threshold[0]:
-#             indicator = "ES"
-#         elif data > threshold[1]:
-#             indicator = "MS"
-#         elif data >= threshold[2]:
-#             indicator = "AS"
-#         else:
-#             indicator = "DNMS"
-
-#     # graduation rate ratings (numeric)
-#     if flag == 2:
-#         if data >= threshold[0]:
-#             indicator = "ES"
-#         elif data < threshold[0] and data >= threshold[1]:
-#             indicator = "MS"
-#         elif data < threshold[1] and data >= threshold[2]:
-#             indicator = "AS"
-#         else:
-#             indicator = "DNMS"
-
-#     # attendance rate ratings (numeric)
-#     if flag == 3:
-#         if data > threshold[0]:
-#             indicator = "ES"
-#         elif data < threshold[0] and data >= threshold[1]:
-#             indicator = "MS"
-#         else:
-#             indicator = "DNMS"
-
-#     return indicator
 
 
 def round_nearest(data: pd.DataFrame, step: int) -> int:
@@ -805,102 +681,6 @@ def get_distance(
     return closest_schools.join(distances)
 
 
-# def check_for_gradespan_overlap(selections: dict, schools: pd.DataFrame) ->
-# pd.DataFrame:
-#     """
-#     Gets the Low and High grades (0-12) for a selected school and then removes all
-#     schools from the supplied dataframe where there is no, or less than a specified
-#     number of grades that overlap with the selected school.
-
-#     Args:
-#         school_id (string): numeric id of the selected school
-#         schools (pd.DataFrame): a dataframe of all possible comparison schools
-
-#     Returns:
-#         schools (pd.DataFrame): a dataframe filtered by the above condition
-#     """
-
-#     # "overlap" should be one less than the the number of grades that we want as a
-#     # minimum (a value of "1" means a 2 grade overlap, "2" means 3 grade overlap, 
-#       etc.).
-#     overlap = 1
-
-#     school_id = selections["school_id"]
-#     selected_tab = selections["type_tab"]
-    
-#     schools = schools.replace({"Low Grade": {"PK": 0, "KG": 1}})
-#     schools["Low Grade"] = schools["Low Grade"].astype(int)
-#     schools["High Grade"] = schools["High Grade"].astype(int)
-    
-#     school_grade_span = (
-#         schools.loc[schools["School ID"] == int(school_id)][["Low Grade", 
-#       "High Grade"]]
-#         .values[0]
-#         .tolist()
-#     )
-    
-#     # ensure the right grade span is being compared
-#     if selected_tab == "k8Tab":
-#         school_low = school_grade_span[0]
-        
-#         if school_grade_span[1] > 8:
-#             school_high = 8
-#         else:
-#             school_high = school_grade_span[1]
-            
-#     elif selected_tab == "hsTab":
-#         if school_grade_span[0] < 9:
-#             school_low = 9
-#         else:
-#             school_low = school_grade_span[0]
-
-#         if school_grade_span[1] < 12:
-#             school_high = school_grade_span[1]
-#         else:
-#             school_high = 12
-#     else:
-#         school_low = school_grade_span[0]
-#         school_high = school_grade_span[1]
-
-#     # In order to fit within the distance parameters, the tested school must:
-#        a) have a low grade that is less than or equal to the selected school
-#           and a high grade minus the selected school's low grade that is
-#           greater than or eqaul to the overlap; or
-#        b) have a low grade that is greater than or equal to the selected school
-#           and a high grade minus the tested school's low grade that is greater
-#           than or equal to the overlap.
-#     # Examples -> assume a selected school with a gradespan of 5-8:
-#        1) a school with grades 3-7 -   [match]: low grade is less than selected
-#           school's low grade and high grade (7) minus selected school low grade
-#           (5) is greater (2) than the overlap (1).
-#        2) a school with grades 2-5 -   [No match]: low grade is less than selected
-#           school's low grade but high grade (5) minus selected school low grade (5)
-#           is not greater (0) than the overlap (1). In this case while there is an
-#           overlap, it is below our threshold (2 grades).
-#        3) a school with grades 6-12-   [match]: low grade is higher than selected
-#           school's low grade and high grade (12) minus the tested school low grade
-#           (5) is greater (7) than the overlap (1).
-#        4) a school with grades 3-4     [No match]: low grade is lower than selected
-#           school's low grade, but high grade (4) minus the selected school's low
-#           grade (5) is not greater (-1) than the overlap (1).
-
-#     schools = schools.loc[
-#         (
-#             (schools["Low Grade"] <= school_low)
-#             & (schools["High Grade"] - school_low >= overlap)
-#         )
-#         | (
-#             (schools["Low Grade"] >= school_low)
-#             & (school_high - schools["Low Grade"] >= overlap)
-#         ),
-#         :,
-#     ]
-
-#     schools = schools.reset_index(drop=True)
-
-#     return schools
-
-
 def calculate_comparison_school_list(
     selections: dict,
     schools: pd.DataFrame,
@@ -908,8 +688,10 @@ def calculate_comparison_school_list(
 ) -> pd.DataFrame:
 
     school_id = selections["school_id"]
-    selected_tab = selections["type_tab"]
-
+    type_tab = selections["type_tab"]
+    k8_tab = selections["k8_tab"]
+    gradespan = selections["grade_span"]
+    
     # keep only schools which overlap a certain number of grades with
     # the selected school
 
@@ -917,29 +699,21 @@ def calculate_comparison_school_list(
     # minimum (a value of "1" means a 2 grade overlap, "2" means 3 grade overlap, etc.).
     overlap = 1
 
-# TODO: HERE - FIX THIS
     schools = schools.replace({"Low Grade": {"PK": 0, "KG": 1}})
     schools["Low Grade"] = schools["Low Grade"].astype(int)
     schools["High Grade"] = schools["High Grade"].astype(int)
 
-    school_grade_span = (
-        schools.loc[schools["School ID"] == school_id][["Low Grade", "High Grade"]]
-        .values[0]
-        .tolist()
-    )
-
     # ensure the right grade span is being compared
-    if selected_tab == "k8Tab":
-        school_low = school_grade_span[0]
-        school_high = 8 if school_grade_span[1] > 8 else school_grade_span[1]
+    if type_tab == "k8Tab":
+        school_low = gradespan[0]
+        school_high = 8 if gradespan[1] > 8 else gradespan[1]
 
-    elif selected_tab == "hsTab":
-        school_low = 9 if school_grade_span[0] < 9 else school_grade_span[0]
-        school_high = school_grade_span[1] if school_grade_span[1] < 12 else 12
-
+    elif type_tab == "hsTab":
+        school_low = 9 if gradespan[0] < 9 else gradespan[0]
+        school_high = gradespan[1] if gradespan[1] < 12 else 12
     else:
-        school_low = school_grade_span[0]
-        school_high = school_grade_span[1]
+        school_low = gradespan[0]
+        school_high = gradespan[1]
 
     # In order to fit within the distance parameters, the tested school must:
     #   a) have a low grade that is less than or equal to the selected school
@@ -977,7 +751,11 @@ def calculate_comparison_school_list(
 
     schools = schools.reset_index(drop=True)
 
-    # now find the comparison school list
+    # if on ireadTab, further filter out schools that do not have grade 3    
+    if type_tab == "k8Tab" and k8_tab == "ireadTab":
+        schools = schools[schools["Low Grade"] <= 3]
+
+    # find the comparison school list
     school_idx = schools[schools["School ID"] == school_id].index
 
     # NOTE: This should never ever happen because we've already determined
