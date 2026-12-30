@@ -452,6 +452,10 @@ function multiLine() {
           let wrkWidth = svgDivWidth - 70;  // subtract padding
 
           const legendString = svg.select(".legendcontainer").text();
+
+          console.log("legendString")
+          console.log(legendString)
+
           const legendWidth = getTextWidthDOM(legendString, fontSize + "px Inter, sans-serif");
 
           // this is an approximation because we cannot reliably get the actual width
