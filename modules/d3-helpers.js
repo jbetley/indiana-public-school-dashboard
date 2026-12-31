@@ -128,8 +128,6 @@ function multiLine() {
             )
           )
         ) {
-
-          console.log("REMOVING SHIT")
           svg.selectAll("path.lines").remove();
           svg.selectAll("circle.circles").remove();
           svg.selectAll("rect.overlay").remove();
@@ -2445,25 +2443,65 @@ function verticalGroupBar() {
 
       updateData = function() {
 
+        console.log("TESTING ANALYSIS DATA")
+        console.log(data)
+        console.log(data[0][0])
+        console.log(areAllObjectKeysLessThan(data[0], 3))
         // display empty svg is there is no data
-        if (!data || !data.length) {
-          
-          svg.selectAll("rect").remove();
-          svg.selectAll("rect.bars").remove();
-          svg.selectAll("text").remove();
-          svg.selectAll("text.label").remove();
+        // NOTE: Empty data will at a minimum include an array of dicts {school,color} inside an array
+        // e.g., data[0][0] = {school: , color: }
+        // if (!data || !data.length) {
+        // TODO: Change to check for array of array of dicts of only 'school' and 'color' keys
+        // TODO: Need elegant way to clear out all of the correct svgs when there is no data to dispaly
+        // tODO: previous svg's are there - e.g., ilearn to gradrate and will only cycle through 3 times
+        // TODO: for gradrate compared to 6 times for ilearn (leaving extra charts)
+        // TODO: visiblenodes doesn't work because it only gets those currently visible in the browser!!
+        if (data.length == 0 || areAllObjectKeysLessThan(data[0], 3)) {
 
-          tooltipContainer.selectAll(".bartooltip").remove();
-          svg.selectAll("g.endtext").remove();
-          svg.selectAll("g.group").remove();
-          svg.selectAll(".x.axis").remove();
-          svg.selectAll(".y.axis").remove();
+          console.log("EMPTY ANALYSIS DATA")
+          // Select all target SVG elements (e.g., circles or nodes)
+          const visibleNodes = d3.selectAll("svg").filter(function() {
+            const rect = this.getBoundingClientRect();
+
+            // Check if at least part of the element is inside the browser viewport
+            const inViewport = (
+              rect.bottom > 0 &&
+              rect.right > 0 &&
+              rect.top < window.innerHeight &&
+              rect.left < window.innerWidth
+            );
+
+            // Optional: Ensure it isn't hidden via CSS or zero-sized
+            const style = window.getComputedStyle(this);
+
+            const isDisplayed = style.display !== "none" && style.visibility !== "hidden" && rect.width > 0;
+            
+            return inViewport && isDisplayed;
+          });
+
+          // Get the underlying data or DOM nodes
+          console.log(visibleNodes._groups)
+          const visibleData = visibleNodes.data();
+
+          console.log(visibleData)
+          // d3.selectAll("svg").remove();
+          // d3.selectAll("svg").selectAll("*").remove();
+          // svg.selectAll("rect.bars").remove();
+          // svg.selectAll("text").remove();
+          // svg.selectAll("text.label").remove();
+
+          // tooltipContainer.selectAll(".bartooltip").remove();
+          // svg.selectAll("g.endtext").remove();
+          // svg.selectAll("g.group").remove();
+          // svg.selectAll(".x.axis").remove();
+          // svg.selectAll(".y.axis").remove();
           
           svg.attr("transform", "translate(0,0)");
           dom.select("svg").attr("height", 200);
           dom.select("svg").attr("viewBox", "0 0 1000 200");
           dom.select("svg").attr("preserveAspectRatio", "none");
 
+          console.log(svg)
           svg.append("text")
             .attr('class', 'nodatatext')
             .attr("font-size","18px")
@@ -2612,25 +2650,6 @@ function verticalGroupBar() {
             .on('mouseout', function(d) {
               tooltip.transition().duration(500).style('display', "none");
             });
-
-          // svg.selectAll("text.endtext").remove();
-
-          // if (missingString.length > 0) {
-          //   endnote = [missingString]
-
-          //   endtext.selectAll(".endnote")
-          //     .data(endnote, function(d) { return d })
-          //     .enter()
-          //     .append("text")
-          //       .style("fill", "steelblue")
-          //       .style("font-size", 10)
-          //       .attr("x", -(margin.right*2))
-          //       .attr("y", height + 40)
-          //       .attr("class","endtext")
-          //       .style("font-weight", 300)
-          //       .text(function(d) { return d })
-          //       .call(wrap, width + margin.right);
-          // };
 
           // uupdate title
           // let selectedYear = document.getElementById("yearSelect").value

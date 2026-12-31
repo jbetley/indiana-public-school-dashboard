@@ -144,7 +144,7 @@ function getTableData(data, category, subject, state) {
 };
 
 
-function getAnalysisData(data, category, subject, selection, colors) {
+function getAnalysisData(data, category, subject, state, colors) {
     // Analysis Data Format - Single Year
     // Black|ELA: 0.015873015873015872
     // White|ELA: 0.013333333333333334
@@ -154,99 +154,103 @@ function getAnalysisData(data, category, subject, selection, colors) {
     // academic analysis data - single year - comes in as an array of objects
     // for multiple schools, each representing a single year of data. Final
     // table format is school names on the left with categories as column names. 
+  console.log("IN GET STATE")
+  console.log(state)
+
+  const schoolID = state.school_id
+    // const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
   
-  // TODO: Catch empty data here?
-    const schoolID = selection.school_id
-    const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
+  const k8Tab = state.k8_tab
+  const hsTab = state.hs_tab
+  const typeTab = state.type_tab
   
-    const k8Tab = selection.k8_tab
-    const hsTab = selection.hs_tab
-    const typeTab = selection.type_tab
-  
-    let proficienctSuffix;
-    let testedSuffix;
-    
-    if (typeTab == "k8Tab") {
-      if (k8Tab == "ireadTab" || subject == "IREAD") {
-  
-        proficienctSuffix = "Pass N";
-        testedSuffix = "Test N";
-      }
-      else {
-        proficienctSuffix = "Total Proficient";
-        testedSuffix = "Total Tested";
-      }
+  let proficienctSuffix,
+      testedSuffix,
+      filteredData = [];
+
+  if (typeTab == "k8Tab") {
+    if (k8Tab == "ireadTab" || subject == "IREAD") {
+      proficienctSuffix = "Pass N";
+      testedSuffix = "Test N";
     }
-    else if (typeTab == "hsTab") {
-      
-      if (hsTab == "gradTab") {
-        proficienctSuffix = "Graduates";
-        testedSuffix = "Cohort Count"; 
-      }
-      else {
-        proficienctSuffix = "At Benchmark";
-        testedSuffix = "Total Tested"; 
-      }
+    else {
+      proficienctSuffix = "Total Proficient";
+      testedSuffix = "Total Tested";
     }
-  
-    // identify string of data for school
-    // 1) loop through subject|category proficient % - any value that is 
-    //    either *** or not existent goes in: "Selected school has insufficient
-    //    n-size or no data for: [list of categoires]" string.
-    // 2) get list of school categories remaining and drop all other categories
-    //    from ALL objects
-    // 3) go through other schools, any remaining categories that are either
-    //    "***"" or non-existent goes in: "Schools with insufficient n-size or
-    // no data: school name (category(ies))" string.
-    const categoryProficient = [];
-    const categoryTested = [];
-  
-    for (let a = 0; a < category.length; a++) {
-      if (subject == "Graduation") {
-        categoryProficient.push(category[a] + "|" + proficienctSuffix);
-        categoryTested.push(category[a] + "|" + testedSuffix);
-      }
-      else {
-        categoryProficient.push(category[a] + "|" + subject + " " + proficienctSuffix);
-        categoryTested.push(category[a] + "|" + subject + " " + testedSuffix);
-      }
+  }
+  else if (typeTab == "hsTab") {
+    if (hsTab == "gradTab") {
+      proficienctSuffix = "Graduates";
+      testedSuffix = "Cohort Count"; 
     }
+    else {
+      proficienctSuffix = "At Benchmark";
+      testedSuffix = "Total Tested"; 
+    }
+  }
+
+  console.log("IN GET ANALYSIS")
+  console.log(proficienctSuffix)
+  console.log(testedSuffix)
+
+  // identify string of data for school
+  // 1) loop through subject|category proficient % - any value that is 
+  //    either *** or not existent goes in: "Selected school has insufficient
+  //    n-size or no data for: [list of categoires]" string.
+  // 2) get list of school categories remaining and drop all other categories
+  //    from ALL objects
+  // 3) go through other schools, any remaining categories that are either
+  //    "***"" or non-existent goes in: "Schools with insufficient n-size or
+  // no data: school name (category(ies))" string.
+  const categoryProficient = [];
+  const categoryTested = [];
+
+  for (let a = 0; a < category.length; a++) {
+    if (subject == "Graduation") {
+      categoryProficient.push(category[a] + "|" + proficienctSuffix);
+      categoryTested.push(category[a] + "|" + testedSuffix);
+    }
+    else {
+      categoryProficient.push(category[a] + "|" + subject + " " + proficienctSuffix);
+      categoryTested.push(category[a] + "|" + subject + " " + testedSuffix);
+    }
+  }
   
-    let filteredData = []
-  
-    for (let i = 0; i < data.length; ++i) {
-  
-      let eachYear = {}
-  
-      if (data[i] != undefined) {
-  
-        for (let a = 0; a < category.length; a++) {
-  
-          let proficient = categoryProficient[a];
-          let tested = categoryTested[a]; 
-          let proficiency = category[a]
-  
-          if (data[i][tested] == "***" || data[i][proficient] == "***") {
-            eachYear[proficiency] = "***"
-          }
-          else if (
-            Number(data[i][tested]) > 0 && Number(data[i][tested])
-            == Number(data[i][tested])
-          ) {
-            result = calcProficiency(data[i], proficient, tested)
-            eachYear[proficiency] = result
-          }
-        };
-      }
-      else {
-        // TODO: HANDLE ERROR BETTER HERE
-        console.log("ERROR")
-      }
-  
-      // add relevant year to obj and then push to array
-      eachYear["School Name"] = data[i]["School Name"]
-      filteredData.push(eachYear);
-    };
+  for (let i = 0; i < data.length; ++i) {
+
+    let eachYear = {}
+
+    if (data[i] != undefined) {
+
+      for (let a = 0; a < category.length; a++) {
+
+        let proficient = categoryProficient[a];
+        let tested = categoryTested[a]; 
+        let proficiency = category[a]
+
+        if (data[i][tested] == "***" || data[i][proficient] == "***") {
+          eachYear[proficiency] = "***"
+        }
+        else if (
+          Number(data[i][tested]) > 0 && Number(data[i][tested])
+          == Number(data[i][tested])
+        ) {
+          result = calcProficiency(data[i], proficient, tested)
+          eachYear[proficiency] = result
+        }
+      };
+    }
+    else {
+      // TODO: HANDLE ERROR BETTER HERE
+      console.log("ERROR - NO DATA")
+    }
+
+    // add relevant year to obj and then push to array
+    eachYear["School Name"] = data[i]["School Name"]
+    filteredData.push(eachYear);
+  };
+
+  console.log(filteredData)
 
     // Find all categories (keys) with insufficent data to display in the chart
     // e.g., no data or a mix of "***" and no data

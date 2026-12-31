@@ -369,72 +369,72 @@ function getInfoChartData(data, category, subject, state) {
 };
 
 
-function getAnalysisChartData(data, category, subject, state) {
+// function getAnalysisChartData(data, category, subject, state) {
 
-  const gradeSpan = state.grade_span;
-  const schoolID = state.school_id;
-  const typeTab = state.type_tab;
-  const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
+//   const gradeSpan = state.grade_span;
+//   const schoolID = state.school_id;
+//   const typeTab = state.type_tab;
+//   const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
 
-  // if  (
-  //   (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
-  // ) {
-  if (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab")) {    
-    if (['ELA', 'Math'].includes(subject)) {
-      search_str = "|" + subject + " Proficient %"
-    }
-    else {
-      search_str = "|IREAD Proficient %"
-    }
-  }
-  // else if (type == "HS" || type == "AHS" ||
-  //   (type == "K12" && subtype == "HS")) {
-  // else if (
-  //   (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
-  // ) {
-  else if (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab")) {    
-    if (['EBRW', 'Math'].includes(subject)) {
-      search_str = "|" + subject + " Benchmark %"
-    }
-    else {
-      search_str = "|Graduation Rate"
-    }
-  }
+//   // if  (
+//   //   (gradeSpan[1] < 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "k8Tab")
+//   // ) {
+//   if (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab")) {    
+//     if (['ELA', 'Math'].includes(subject)) {
+//       search_str = "|" + subject + " Proficient %"
+//     }
+//     else {
+//       search_str = "|IREAD Proficient %"
+//     }
+//   }
+//   // else if (type == "HS" || type == "AHS" ||
+//   //   (type == "K12" && subtype == "HS")) {
+//   // else if (
+//   //   (gradeSpan[1] >= 9) || ((gradeSpan[0] < 9 && gradeSpan[1] >=9) && typeTab == "hsTab")
+//   // ) {
+//   else if (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab")) {    
+//     if (['EBRW', 'Math'].includes(subject)) {
+//       search_str = "|" + subject + " Benchmark %"
+//     }
+//     else {
+//       search_str = "|Graduation Rate"
+//     }
+//   }
 
-  let allCategories = category.concat(["Year", "School Name"])
+//   let allCategories = category.concat(["Year", "School Name"])
 
-// TODO: THIS ONLY WORKS FOR ANALYSIS DATA WHERE THERE ARE MULTIPLE SCHOOLS
-// TODO: WHEN IT IS SINGLE SCHOOL WITH MULTIPLE YEAR IS MESSES UP CAUSE
-// TODO: IT JUST TESTS THE FIRST YEAR
+// // TODO: THIS ONLY WORKS FOR ANALYSIS DATA WHERE THERE ARE MULTIPLE SCHOOLS
+// // TODO: WHEN IT IS SINGLE SCHOOL WITH MULTIPLE YEAR IS MESSES UP CAUSE
+// // TODO: IT JUST TESTS THE FIRST YEAR
 
-// TODO: FUTURE ME wants to know what PAST ME wants to do about it
+// // TODO: FUTURE ME wants to know what PAST ME wants to do about it
 
-  let filteredData = filterData(data, search_str, allCategories);
+//   let filteredData = filterData(data, search_str, allCategories);
 
-  // if selected school has only "School Name" & "Year" it
-  // means that they have insufficient or no data for all
-  // categories - so we retunr an empty array
-  let schoolDataObject = filteredData.find(o => o["School Name"] === schoolName);
+//   // if selected school has only "School Name" & "Year" it
+//   // means that they have insufficient or no data for all
+//   // categories - so we retunr an empty array
+//   let schoolDataObject = filteredData.find(o => o["School Name"] === schoolName);
 
-  if (!checkSubstringsInObjectKeys(schoolDataObject, category)) {
-    console.log("INSUFFFFFFFFF NSIZE FOR CHART")
-    filteredData = []
-  }
-  else {
+//   if (!checkSubstringsInObjectKeys(schoolDataObject, category)) {
+//     console.log("INSUFFFFFFFFF NSIZE FOR CHART")
+//     filteredData = []
+//   }
+//   else {
 
-    // rename keys
-    for (let obj of filteredData) {
-      Object.keys(obj)
-        .filter(key => key.includes(search_str))
-        .forEach(key => {
-          obj[key.replace(search_str, "")] = obj[key];
-          delete obj[key];
-        })
-    }
-  }
+//     // rename keys
+//     for (let obj of filteredData) {
+//       Object.keys(obj)
+//         .filter(key => key.includes(search_str))
+//         .forEach(key => {
+//           obj[key.replace(search_str, "")] = obj[key];
+//           delete obj[key];
+//         })
+//     }
+//   }
 
-  return filteredData
-};
+//   return filteredData
+// };
 
 
 // TODO: Is this used?

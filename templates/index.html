@@ -274,43 +274,43 @@
                            <div id="analysis-ilearn-msg-11"></div>
                         </div>
 
-                        <div class="empty-box tab3-label-12" id="analysis-container-gradrate-label-12"><div id="analysis-grad-label-12" class="label__header"></div></div>
-                        <div class="stack-box tab3-chart-12" id="analysis-container-gradrate-chart-12"><div id="gradRateComparisonTotal"></div></div>
+                        <div class="empty-box tab3-label-12" id="analysis-container-gradrate-label-12"><div id="analysis-gradrate-label-12" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-12" id="analysis-container-gradrate-chart-12"><div id="analysis-gradrate-chart-12"></div></div>
                         <div class="table-box tab3-table-12" id="analysis-container-gradrate-table-12">
                            <div id="analysis-gradrate-table-12" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-gradrate-msg-12"></div>
                         </div>
 
-                        <div class="empty-box tab3-label-13" id="analysis-container-gradrate-label-13"><div id="analysis-grad-label-13" class="label__header"></div></div>
-                        <div class="stack-box tab3-chart-13" id="analysis-container-gradrate-chart-13"><div id="gradRateComparisonEthnicity"></div></div>
+                        <div class="empty-box tab3-label-13" id="analysis-container-gradrate-label-13"><div id="analysis-gradrate-label-13" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-13" id="analysis-container-gradrate-chart-13"><div id="analysis-gradrate-chart-13"></div></div>
                         <div class="table-box tab3-table-13" id="analysis-container-gradrate-table-13">
                            <div id="analysis-gradrate-table-13" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-gradrate-msg-13"></div>
                         </div>
 
-                        <div class="empty-box tab3-label-14" id="analysis-container-gradrate-label-14"><div id="analysis-grad-label-14" class="label__header"></div></div>
-                        <div class="stack-box tab3-chart-14" id="analysis-container-gradrate-chart-14"><div id="gradRateComparisonSubgroup"></div></div>
+                        <div class="empty-box tab3-label-14" id="analysis-container-gradrate-label-14"><div id="analysis-gradrate-label-14" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-14" id="analysis-container-gradrate-chart-14"><div id="analysis-gradrate-chart-14"></div></div>
                         <div class="table-box tab3-table-14" id="analysis-container-gradrate-table-14">
                            <div id="analysis-gradrate-table-14" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-gradrate-msg-14"></div>
                         </div>
 
                         <div class="empty-box tab3-label-15" id="analysis-container-sat-label-15"><div id="analysis-sat-label-15" class="label__header"></div></div>
-                        <div class="stack-box tab3-chart-15" id="analysis-container-sat-chart-15"><div id="satComparisonTotal"></div></div>
+                        <div class="stack-box tab3-chart-15" id="analysis-container-sat-chart-15"><div id="analysis-sat-chart-15"></div></div>
                         <div class="table-box tab3-table-15" id="analysis-container-sat-table-15">
                            <div id="analysis-sat-table-15" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-sat-msg-15"></div>
                         </div>
 
                         <div class="empty-box tab3-label-16" id="analysis-container-sat-label-16"><div id="analysis-sat-label-16" class="label__header"></div></div>
-                        <div class="stack-box tab3-chart-16" id="analysis-container-sat-chart-16"><div id="satComparisonEthnicity"></div></div>
+                        <div class="stack-box tab3-chart-16" id="analysis-container-sat-chart-16"><div id="analysis-sat-chart-16"></div></div>
                         <div class="table-box tab3-table-16" id="analysis-container-sat-table-16">
                            <div id="analysis-sat-table-16" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-sat-msg-16"></div>
                         </div>
 
                         <div class="empty-box tab3-label-17" id="analysis-container-sat-label-17"><div id="analysis-sat-label-17" class="label__header"></div></div>
-                        <div class="stack-box tab3-chart-17" id="analysis-container-sat-chart-17"><div id="satComparisonSubgroup"></div></div>
+                        <div class="stack-box tab3-chart-17" id="analysis-container-sat-chart-17"><div id="analysis-sat-chart-17"></div></div>
                         <div class="table-box tab3-table-17" id="analysis-container-sat-table-17">
                            <div id="analysis-sat-table-17" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-sat-msg-17"></div>
@@ -365,9 +365,7 @@ async function setCorpList() {
       slimCorp.setData(subset);
 
       // set first corporation as default
-      let defaultSelection = subset.map(function (obj) {
-         return obj.value;
-      });
+      let defaultSelection = subset.map(function (obj) { return obj.value; });
 
       slimCorp.setSelected(defaultSelection[0]);
       
@@ -548,7 +546,8 @@ async function setComparisonList(data, state) {
 const containers = document.querySelectorAll('.upper-ui, .lower-ui');
 
 containers.forEach((container) => {
-   ['click', 'change'].forEach((eventType) => {
+   ['change'].forEach((eventType) => {
+   // ['click', 'change'].forEach((eventType) => {
     container.addEventListener(eventType, uiEvent);
   });
 });
@@ -623,130 +622,15 @@ async function uiEvent(e) {
       if (e.type === 'click' && button) {
          return;
       }
-      
-      let selectedSchool;
 
-      if (e.target.id == "schoolSelect") {
-         selectedSchool = e.target.selectedOptions[0];
-      } else {
-         selectedSchool = schoolSelect.options[0];
-      }
-
-      const gradeSpanStr = selectedSchool.getAttribute('data-lowhigh').split(",");
-
-      uiState.setState({
-         year: yearSelect.value,
-         school_id: selectedSchool.value,
-         grade_span: gradeSpanStr.map(Number),
-      });
-
-      let state = uiState.getState();
-
-      // nav tab groups
-      const k8Categories = document.querySelector(".k8nav");       // ILEARN/IREAD
-      const hsCategories = document.querySelector(".hsnav");       // GRAD/SAT
-      const displayTypes = document.querySelector(".typenav");     // k8/HS
-      const analysisPages = document.querySelector(".analysisnav");// Single/Multi-Year
-
-      //  values
-      const selectedPage = state.page_tab;         // infoTab/demoTab/analysisTab
-      const typeTab = state.type_tab;              // k8Tab/hsTab
-      const gradeSpan = state.grade_span;          // [low,high]
-      // const k8Selection = state.k8_tab;            // ilearnTab/ireadTab
-      // const hsSelection = state.hs_tab;            // gradTab/satTab
-
-      //  display logic //
-      let hasGrade3 = false;
-
-      if (gradeSpan[0] <= 3 && gradeSpan[1] >= 3) {
-         hasGrade3 = true
-      };
-
-      // TODO: this assumes that every change to school, corp, year causes a
-      // reset to defaults probably do not want to do this for Year
-      if (gradeSpan[1] < 9) {
-         displayTypes.classList.remove("open");
-         hsCategories.classList.remove("open");
-
-         if (hasGrade3) {
-            k8Categories.classList.add("open");
-         } else {
-            k8Categories.classList.remove("open");
-         }
-
-      } else if (gradeSpan[0] >= 9) {
-         displayTypes.classList.remove("open");
-         hsCategories.classList.add("open");
-         k8Categories.classList.remove("open");
-
-      } else if (gradeSpan[0] < 9 && gradeSpan[1] >=9) {
-         displayTypes.classList.add("open");
-         
-         if (hasGrade3) { 
-            k8Categories.classList.add("open");
-         } else {
-            k8Categories.classList.remove("open");
-         }
-      };
-
-      if (selectedPage == "demoTab") {
-         displayTypes.classList.remove("open");
-         k8Categories.classList.remove("open");
-         hsCategories.classList.remove("open");
-         analysisPages.classList.remove("open");
-      } else if (selectedPage == "demoTab") {
-         analysisPages.classList.remove("open");
-      } else {
-         analysisPages.classList.add("open");
-      }
-
-      console.log("uiEvent TRIGGERED with Target:")
-      console.log(e.target.id)
-      console.log("initial target state")
-      console.log(state)
-
-      if (e.type === 'change' && (
-         e.target.matches('select') || e.target.matches("#corpSelect")
-         )
+      if (e.type === 'change' && e.target.matches('select') // || e.target.matches("#corpSelect")
       ) {
 
-         if (e.target.name == "corp") {
+         const selectedPage = uiState.getState().page_tab;         // infoTab/demoTab/analysisTab
 
-            const corpID = slimCorp.getSelected()[0];
-
-            await setSchoolList(corpID)
-            uiState.setState({ corp_id: corpID });
-
-            // manually force a schoolSelect event after corporation is changed
-            var event = new Event('change', { bubbles: true });
-            schoolSelect.dispatchEvent(event);
-
-            return
-
-         } else if (e.target.name == "year") {
-
-            // make sure state is refreshed before being passed on
-            uiState.setState({ year: yearSelect.value });
-
-            if (selectedPage === "infoTab") {
-               const academicInfoData = await getAcademicInfoData(uiState.getState());
-               academicInfoPage(academicInfoData, uiState.getState())
-
-            } else if (selectedPage === "analysisTab")  {
-               const rawComparisonList = await loadComparisonSchools(uiState.getState());
-               await setComparisonList(rawComparisonList, uiState.getState());
-
-               const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
-               academicAnalysisPage(academicAnalysisData, uiState.getState())
-
-            } else {
-               const demographicData = await getDemographicData(uiState.getState());
-               demographicsPage(demographicData, uiState.getState());
-            }
-            return
-
-         // handle comparison school list changes
-         } else if (e.target.name == "comp") {
+         // compSelect triggers once for each school on initialization - it should not impact any other
+         // dropdown selections, so we put it here first
+         if (e.target.id == "compSelect") {
             const prevSelection = uiState.getState().comp_prev;
             const curSelection = slimComp.getSelected();
             const curState = uiState.getState().comp_list;
@@ -800,59 +684,274 @@ async function uiEvent(e) {
             }
             return
 
-            // on school change, we reset everything to defaults based on the school's
-         // gradespan. e.g., iread flips to ilearn, sat flips to grad, a k12 school
-         // flips from hs to k8 (Can modify to implement persistence)
-         } else if (e.target.name == "school") {
-            
-            if (selectedPage == "demoTab") {
+         } else if (e.target.name == "year") {
 
-               const demographicData = await getDemographicData(uiState.getState());
-               demographicsPage(demographicData, uiState.getState());
-            
-            } else if (selectedPage == "infoTab") {
+            // make sure state is refreshed before being passed on
+            uiState.setState({ year: yearSelect.value });
 
-               let infoIreadContainers = document.querySelectorAll(
-                  '[id^="info-container-iread"]'
-               );
-               let infoIlearnContainers = document.querySelectorAll(
-                  '[id^="info-container-ilearn"]'
-               );
-               let infoSatContainers = document.querySelectorAll(
-                  '[id^="info-container-sat"]'
-               );
-               let infoGradRateContainers = document.querySelectorAll(
-                  '[id^="info-container-gradrate"]'
-               );
-               
-               if (
-                     (gradeSpan[1] < 9) || 
-                     (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab"))
-               ) {
-                  infoIlearnContainers.forEach(el => { el.style.display = "flex"; });
-                  infoGradRateContainers.forEach(el => { el.style.display = "none"; });
-                  infoSatContainers.forEach(el => { el.style.display = "none"; });    
-                  infoIreadContainers.forEach(el => { el.style.display = "none"; });
-
-               } else if (gradeSpan[0] >= 9) {
-                  infoGradRateContainers.forEach(el => { el.style.display = "flex"; });
-                  infoSatContainers.forEach(el => { el.style.display = "none"; });
-                  infoIreadContainers.forEach(el => { el.style.display = "none"; });
-                  infoIlearnContainers.forEach(el => { el.style.display = "none"; });
-               }
+            if (selectedPage === "infoTab") {
                const academicInfoData = await getAcademicInfoData(uiState.getState());
                academicInfoPage(academicInfoData, uiState.getState())
-            
-            } else if (selectedPage == "analysisTab") {
+
+            } else if (selectedPage === "analysisTab")  {
                const rawComparisonList = await loadComparisonSchools(uiState.getState());
                await setComparisonList(rawComparisonList, uiState.getState());
 
                const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
                academicAnalysisPage(academicAnalysisData, uiState.getState())
+
+            } else {
+               const demographicData = await getDemographicData(uiState.getState());
+               demographicsPage(demographicData, uiState.getState());
+            }
+            return
+
+         } else { // Corp and School
+            let selectedSchool;
+
+            if (e.target.id == "schoolSelect") {
+               selectedSchool = e.target.selectedOptions[0];
+               schoolSelect.value = selectedSchool.value;
+            } else if (e.target.id == "corpSelect") {
+               selectedSchool = schoolSelect.options[0];
+            }
+
+            const gradeSpanStr = selectedSchool.getAttribute('data-lowhigh').split(",");
+            const gradeSpan = gradeSpanStr.map(Number);
+
+            uiState.setState({
+               year: yearSelect.value,
+               school_id: selectedSchool.value,
+               grade_span: gradeSpan,
+            });
+
+            // nav tab groups
+            const k8Categories = document.querySelector(".k8nav");       // ILEARN/IREAD
+            const hsCategories = document.querySelector(".hsnav");       // GRAD/SAT
+            const displayTypes = document.querySelector(".typenav");     // k8/HS
+            const analysisPages = document.querySelector(".analysisnav");// Single/Multi-Year
+            const k8TypeTab = document.getElementById("k8Tab");
+            const  hsTypeTab = document.getElementById("hsTab");
+            // const gradeSpan = state.grade_span;          // [low,high]
+            // const k8Selection = state.k8_tab;            // ilearnTab/ireadTab
+            // const hsSelection = state.hs_tab;            // gradTab/satTab
+
+            //  display logic //
+            let hasGrade3 = false;
+
+            if (gradeSpan[0] <= 3 && gradeSpan[1] >= 3) {
+               hasGrade3 = true
             };
-            return;
-         }
-      return;
+
+            // TODO: this assumes that every change to school, corp, year causes a
+            // reset to defaults probably do not want to do this for Year
+            if (gradeSpan[1] < 9) {
+               displayTypes.classList.remove("open");
+               hsCategories.classList.remove("open");
+
+               uiState.setState({
+                  type_tab: "k8Tab"
+               });
+               k8TypeTab.classList.add("active");
+               hsTypeTab.classList.remove("active");
+
+               if (hasGrade3) {
+                  k8Categories.classList.add("open");
+               } else {
+                  k8Categories.classList.remove("open");
+               }
+
+            } else if (gradeSpan[0] >= 9) {
+               displayTypes.classList.remove("open");
+               hsCategories.classList.add("open");
+               k8Categories.classList.remove("open");
+
+               uiState.setState({
+                  type_tab: "hsTab"
+               });
+// TODO: REMEMBER TO MAKE TAB ACTIVE ANY TIME IT IS SET PROGRAMMATICALLY
+               hsTypeTab.classList.add("active");
+               k8TypeTab.classList.remove("active");
+
+            } else if (gradeSpan[0] < 9 && gradeSpan[1] >=9) {
+               displayTypes.classList.add("open");
+
+               uiState.setState({
+                  type_tab: "k8Tab"
+               });
+               k8TypeTab.classList.add("active");
+               hsTypeTab.classList.remove("active");
+
+               if (hasGrade3) { 
+                  k8Categories.classList.add("open");
+               } else {
+                  k8Categories.classList.remove("open");
+               }
+            };
+
+            if (selectedPage == "demoTab") {
+               displayTypes.classList.remove("open");
+               k8Categories.classList.remove("open");
+               hsCategories.classList.remove("open");
+               analysisPages.classList.remove("open");
+            } else if (selectedPage == "infoTab") {
+               analysisPages.classList.remove("open");
+            } else {
+               analysisPages.classList.add("open");
+            }
+
+            let state = uiState.getState();
+            const typeTab = state.type_tab;              // k8Tab/hsTab
+
+            console.log("uiEvent TRIGGERED with Target:")
+            console.log(e.target.id)
+            console.log("initial target state")
+            console.log(state)
+
+            if (e.target.name == "corp") {
+
+               const corpID = slimCorp.getSelected()[0];
+
+               await setSchoolList(corpID)
+               uiState.setState({ corp_id: corpID });
+
+               // manually force a schoolSelect event after corporation is changed
+               var event = new Event('change', { bubbles: true });
+               schoolSelect.dispatchEvent(event);
+
+               return
+
+            // } else if (e.target.name == "year") {
+
+            //    // make sure state is refreshed before being passed on
+            //    uiState.setState({ year: yearSelect.value });
+
+            //    if (selectedPage === "infoTab") {
+            //       const academicInfoData = await getAcademicInfoData(uiState.getState());
+            //       academicInfoPage(academicInfoData, uiState.getState())
+
+            //    } else if (selectedPage === "analysisTab")  {
+            //       const rawComparisonList = await loadComparisonSchools(uiState.getState());
+            //       await setComparisonList(rawComparisonList, uiState.getState());
+
+            //       const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+            //       academicAnalysisPage(academicAnalysisData, uiState.getState())
+
+            //    } else {
+            //       const demographicData = await getDemographicData(uiState.getState());
+            //       demographicsPage(demographicData, uiState.getState());
+            //    }
+            //    return
+
+         // handle comparison school list changes
+         // } else if (e.target.name == "comp") {
+         //    const prevSelection = uiState.getState().comp_prev;
+         //    const curSelection = slimComp.getSelected();
+         //    const curState = uiState.getState().comp_list;
+
+         //    uiState.setState({
+         //       comp_prev: uiState.getState().comp_list
+         //    })
+
+         //    // show message when maximum # of schools have been selected
+         //    const msgDiv = document.getElementById("max-message");
+
+         //    const numX = slimComp.getSelected().length;
+            
+         //    if (numX === slimComp.settings.maxSelected) {
+
+         //       const msgElement = document.createElement('div');
+         //       msgElement.classList.add('ss-max-selection-message');
+         //       msgElement.textContent = 'Maximum number of schools (8) reached.';
+         //       msgDiv.appendChild(msgElement);
+
+         //       // Automatically hide the message after 5 seconds
+         //       setTimeout(() => {
+         //          msgElement.remove();
+         //       }, 4000);
+         //    } else {
+         //       // remove if selections are reduced
+         //       const msgElement = msgDiv.querySelector('.ss-max-selection-message');
+         //       if (msgElement) {
+         //          msgElement.remove();
+         //       }
+         //    };
+
+         //    // prevent calls to build charts during the initial compSelection build -
+         //    // only trigger when the currentSelection and current State are different.
+         //    if (
+         //       !areArraysEqualUnordered(curSelection, curState) && 
+         //       curSelection.length != 0 && curState != "" && curState.length != 0
+         //    ) {
+
+         //       uiState.setState({
+         //          comp_list: curSelection
+         //       });
+
+         //       const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+         //       academicAnalysisPage(academicAnalysisData, uiState.getState())
+
+         //    } else {
+         //       uiState.setState({
+         //          comp_list: curSelection
+         //       });
+         //    }
+         //    return
+
+            // on school change, we reset everything to defaults based on the school's
+         // gradespan. e.g., iread flips to ilearn, sat flips to grad, a k12 school
+         // flips from hs to k8 (Can modify to implement persistence)
+            } else if (e.target.name == "school") {
+               
+               if (selectedPage == "demoTab") {
+
+                  const demographicData = await getDemographicData(uiState.getState());
+                  demographicsPage(demographicData, uiState.getState());
+               
+               } else if (selectedPage == "infoTab") {
+
+                  let infoIreadContainers = document.querySelectorAll(
+                     '[id^="info-container-iread"]'
+                  );
+                  let infoIlearnContainers = document.querySelectorAll(
+                     '[id^="info-container-ilearn"]'
+                  );
+                  let infoSatContainers = document.querySelectorAll(
+                     '[id^="info-container-sat"]'
+                  );
+                  let infoGradRateContainers = document.querySelectorAll(
+                     '[id^="info-container-gradrate"]'
+                  );
+                  
+                  if (
+                        (gradeSpan[1] < 9) || 
+                        (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab"))
+                  ) {
+                     infoIlearnContainers.forEach(el => { el.style.display = "flex"; });
+                     infoGradRateContainers.forEach(el => { el.style.display = "none"; });
+                     infoSatContainers.forEach(el => { el.style.display = "none"; });    
+                     infoIreadContainers.forEach(el => { el.style.display = "none"; });
+
+                  } else if (gradeSpan[0] >= 9) {
+                     infoGradRateContainers.forEach(el => { el.style.display = "flex"; });
+                     infoSatContainers.forEach(el => { el.style.display = "none"; });
+                     infoIreadContainers.forEach(el => { el.style.display = "none"; });
+                     infoIlearnContainers.forEach(el => { el.style.display = "none"; });
+                  }
+                  const academicInfoData = await getAcademicInfoData(uiState.getState());
+                  academicInfoPage(academicInfoData, uiState.getState())
+               
+               } else if (selectedPage == "analysisTab") {
+                  const rawComparisonList = await loadComparisonSchools(uiState.getState());
+                  await setComparisonList(rawComparisonList, uiState.getState());
+
+                  const academicAnalysisData = await getAcademicAnalysisData(uiState.getState());
+                  academicAnalysisPage(academicAnalysisData, uiState.getState())
+               };
+               return;
+            }
+         return;
+      }
    }
 };
 
@@ -1522,9 +1621,6 @@ async function academicInfoPage(data, state) {
       }
    };
 
-   console.log("Info Charts")
-   console.log(state)
-   console.log(chartIds)
    // create or update multi-lines charts. infoCharts is an array of all 18 charts,
    // chartIdx is the index of the chart type
    for (let i = 0; i < chartIds.length; i++) {
@@ -1534,7 +1630,6 @@ async function academicInfoPage(data, state) {
          d3.select("#" + chartIds[i]).call(infoCharts[chartIdx+i]);
       } else {
          const updateData = getInfoChartData(data, categories[i], subjects[i], state);
-         console.log(updateData)
          infoCharts[chartIdx+i].data(updateData).id(chartIds[i]);
       }
    };  
@@ -1766,12 +1861,12 @@ async function academicAnalysisPage(data, state) {
             let gradLabel = "Current Year " + subjects[i] + " " + gradLabelSuffixes[i] + " (" + yearString + ")";
             el.firstChild.textContent = gradLabel;
          });
-         
+
          tableIds =  [...document.querySelectorAll(
             '[id^="analysis-gradrate"][id*="table"]:not([id*="container"])'
          )].map(item => item.id);
 
-         chartIds =[...document.querySelectorAll(
+         chartIds = [...document.querySelectorAll(
             '[id^="analysis-gradrate"][id*="chart"]:not([id*="container"])'
          )].map(item => item.id);
       }
@@ -1795,9 +1890,6 @@ async function academicAnalysisPage(data, state) {
       }
    };
 
-   console.log("analysis chart ids")
-   console.log(chartIds)
-
    // Analysis Charts //
    for (let i = 0; i < chartIds.length; i++) {
 
@@ -1813,9 +1905,14 @@ async function academicAnalysisPage(data, state) {
 
       let chartData = processBarData(transposedData);
 
-      console.log("chartData")
+      if (chartData.length === 0) {
+         console.log("Array is empty");
+      }
+
+      console.log("analysischartData")
       console.log(chartData)
 
+// TODO: DEAL WITH EMPTY DATA HERE (will be empty list [])
       chartData.push(colorState);
 
       if (d3.select("#" + chartIds[i]).select("svg").empty()) {
@@ -1938,9 +2035,6 @@ if (document.readyState !== "loading") {
       comp_list: slimComp.getSelected(),
       comp_prev: slimComp.getSelected()
    });
-
-   console.log("Initialization state")
-   console.log(uiState.getState())
 
    document.querySelector(".k8nav").classList.remove("open");
    document.querySelector(".hsnav").classList.remove("open");
