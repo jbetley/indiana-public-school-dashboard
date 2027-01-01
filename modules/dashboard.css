@@ -374,13 +374,15 @@ select:focus {
   padding-top: 10px;
 }
 
-div[id^="analysis-container-ilearn-table"], div[id^="analysis-container-iread-table"],
-div[id^="analysis-container-gradrate-table"], div[id^="analysis-container-sat-table"] {
+/* div[id^="analysis-container-ilearn-table"], div[id^="analysis-container-iread-table"],
+div[id^="analysis-container-gradrate-table"], div[id^="analysis-container-sat-table"] { */
+div[id^="analysis-container-table"] {
   position: relative;
   padding-bottom: 40px;
 }
 
-div[id*="ilearn-msg"], div[id*="iread-msg"], div[id*="gradrate-msg"], div[id*="sat-msg"] {
+/* div[id*="ilearn-msg"], div[id*="iread-msg"], div[id*="gradrate-msg"], div[id*="sat-msg"] { */
+div[id*="analysis-msg"] {  
   position: absolute; 
   bottom: 15px; 
   left: 20px;

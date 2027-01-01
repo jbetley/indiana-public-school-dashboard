@@ -154,8 +154,8 @@ function getAnalysisData(data, category, subject, state, colors) {
     // academic analysis data - single year - comes in as an array of objects
     // for multiple schools, each representing a single year of data. Final
     // table format is school names on the left with categories as column names. 
-  console.log("IN GET STATE")
-  console.log(state)
+  // console.log("IN GET STATE")
+  // console.log(state)
 
   const schoolID = state.school_id
     // const schoolName = data.find(d => d["School ID"] === schoolID)["School Name"];
@@ -189,9 +189,9 @@ function getAnalysisData(data, category, subject, state, colors) {
     }
   }
 
-  console.log("IN GET ANALYSIS")
-  console.log(proficienctSuffix)
-  console.log(testedSuffix)
+  // console.log("IN GET ANALYSIS")
+  // console.log(proficienctSuffix)
+  // console.log(testedSuffix)
 
   // identify string of data for school
   // 1) loop through subject|category proficient % - any value that is 
@@ -250,7 +250,7 @@ function getAnalysisData(data, category, subject, state, colors) {
     filteredData.push(eachYear);
   };
 
-  console.log(filteredData)
+  // console.log(filteredData)
 
     // Find all categories (keys) with insufficent data to display in the chart
     // e.g., no data or a mix of "***" and no data

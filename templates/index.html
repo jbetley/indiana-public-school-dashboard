@@ -200,6 +200,56 @@
                   </div>
                   <div class="nav-container twelve columns">
                      <div class="grid">
+                        <div class="empty-box tab3-label-1" id="analysis-container-label-1"><div data-field="analysis-label-1" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-1" id="analysis-container-chart-1"><div id="analysis-chart-1"></div></div>
+                        <div class="table-box tab3-table-1" id="analysis-container-table-1">
+                           <div id="analysis-table-1" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-1"></div>
+                        </div>
+                        <div class="empty-box tab3-label-2" id="analysis-container-label-2"><div data-field="analysis-label-2" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-2" id="analysis-container-chart-2"><div id="analysis-chart-2"></div></div>
+                        <div class="table-box tab3-table-2" id="analysis-container-table-2">
+                           <div id="analysis-table-2" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-2"></div>
+                        </div>
+                        <div class="empty-box tab3-label-3" id="analysis-container-label-3"><div data-field="analysis-label-3" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-3" id="analysis-container-chart-3"><div id="analysis-chart-3"></div></div>
+                        <div class="table-box tab3-table-3" id="analysis-container-table-3">
+                           <div id="analysis-table-3" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-3"></div>
+                        </div>
+                        <div class="empty-box tab3-label-4" id="analysis-container-label-4"><div data-field="analysis-label-4" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-4" id="analysis-container-chart-4"><div id="analysis-chart-4"></div></div>
+                        <div class="table-box tab3-table-4" id="analysis-container-table-4">
+                           <div id="analysis-table-4" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-4"></div>
+                        </div>
+                        <div class="empty-box tab3-label-5" id="analysis-container-label-5"><div data-field="analysis-label-5" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-5" id="analysis-container-chart-5"><div id="analysis-chart-5"></div></div>
+                        <div class="table-box tab3-table-5" id="analysis-container-table-5">
+                           <div id="analysis-table-5" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-5"></div>
+                        </div>
+                        <div class="empty-box tab3-label-6" id="analysis-container-label-6"><div data-field="analysis-label-6" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-6" id="analysis-container-chart-6"><div id="analysis-chart-6"></div></div>
+                        <div class="table-box tab3-table-6" id="analysis-container-table-6">
+                           <div id="analysis-table-6" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-6"></div>
+                        </div>                                                                                                                        
+                        <div class="empty-box tab3-label-7" id="analysis-container-label-7"><div data-field="analysis-label-7" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-7" id="analysis-container-chart-7"><div id="analysis-chart-7"></div></div>
+                        <div class="table-box tab3-table-7" id="analysis-container-table-7">
+                           <div id="analysis-table-7" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-7"></div>
+                        </div>
+                        <div class="empty-box tab3-label-8" id="analysis-container-label-8"><div data-field="analysis-label-8" class="label__header"></div></div>
+                        <div class="stack-box tab3-chart-8" id="analysis-container-chart-8"><div id="analysis-chart-8"></div></div>
+                        <div class="table-box tab3-table-8" id="analysis-container-table-8">
+                           <div id="analysis-table-8" style="width: 100%" class="ag-theme-quartz"></div>
+                           <div id="analysis-msg-8"></div>
+                        </div> 
+
+<!--                         
                         <div class="empty-box tab3-label-1" id="analysis-container-iread-label-1"><div data-field="analysis-iread-label-1" class="label__header"></div></div>
                         <div class="stack-box tab3-chart-1" id="analysis-container-iread-chart-1"><div id="analysis-iread-chart-1"></div></div>
                         <div class="table-box tab3-table-1" id="analysis-container-iread-table-1">
@@ -314,7 +364,7 @@
                         <div class="table-box tab3-table-17" id="analysis-container-sat-table-17">
                            <div id="analysis-sat-table-17" style="width: 100%" class="ag-theme-quartz"></div>
                            <div id="analysis-sat-msg-17"></div>
-                        </div>
+                        </div> -->
                      </div>
                   </div>
                </section>
@@ -803,10 +853,10 @@ async function uiEvent(e) {
             let state = uiState.getState();
             const typeTab = state.type_tab;              // k8Tab/hsTab
 
-            console.log("uiEvent TRIGGERED with Target:")
-            console.log(e.target.id)
-            console.log("initial target state")
-            console.log(state)
+            // console.log("uiEvent TRIGGERED with Target:")
+            // console.log(e.target.id)
+            // console.log("initial target state")
+            // console.log(state)
 
             if (e.target.name == "corp") {
 
@@ -942,6 +992,11 @@ async function uiEvent(e) {
                   academicInfoPage(academicInfoData, uiState.getState())
                
                } else if (selectedPage == "analysisTab") {
+
+                  let analysisContainers = document.querySelectorAll(
+                     '[id^="analysis-container"]'
+                  );
+
                   const rawComparisonList = await loadComparisonSchools(uiState.getState());
                   await setComparisonList(rawComparisonList, uiState.getState());
 
@@ -1058,10 +1113,10 @@ async function navigateHandler(e) {
       const displayTypes = document.querySelector(".typenav");
       const analysisPages = document.querySelector(".analysisnav");
 
-      console.log("Entering - Navigation Handler with Target:")
-      console.log(target.id)
-      console.log("Nav Handler State")
-      console.log(state)
+      // console.log("Entering - Navigation Handler with Target:")
+      // console.log(target.id)
+      // console.log("Nav Handler State")
+      // console.log(state)
 
       if (target.id.match("hsTab")) {
          k8Categories.classList.remove("open");
@@ -1074,14 +1129,6 @@ async function navigateHandler(e) {
       };
 
       let hasGrade3 = false;
-
-      // if (gradeSpan[1] < 9) {
-      //    schoolType = "k8"
-      // } else if (gradeSpan[0] >= 9) {
-      //    schoolType = "hs"
-      // } else if (gradeSpan[0] < 9 && gradeSpan[1] >=9) {
-      //    schoolType = "k12"
-      // };
 
       if (gradeSpan[0] <= 3 && gradeSpan[1] >= 3) {
          hasGrade3 = true
@@ -1209,24 +1256,29 @@ async function navigateHandler(e) {
          )
       ) {
 
-         let analysisIreadContainers = document.querySelectorAll(
-            '[id^="analysis-container-iread"]'
-         );
-         let analysisIlearnContainers = document.querySelectorAll(
-            '[id^="analysis-container-ilearn"]'
-         );
-         let analysisSatContainers = document.querySelectorAll(
-            '[id^="analysis-container-sat"]'
-         );
-         let analysisGradRateContainers = document.querySelectorAll(
-            '[id^="analysis-container-gradrate"]'
-         );
+         // let analysisContainers = document.querySelectorAll(
+         //    '[id^="analysis-container"]'
+         // );
+         // analysisContainers.forEach(el => { el.style.display = "none"; });
+
+         // let analysisIreadContainers = document.querySelectorAll(
+         //    '[id^="analysis-container-iread"]'
+         // );
+         // let analysisIlearnContainers = document.querySelectorAll(
+         //    '[id^="analysis-container-ilearn"]'
+         // );
+         // let analysisSatContainers = document.querySelectorAll(
+         //    '[id^="analysis-container-sat"]'
+         // );
+         // let analysisGradRateContainers = document.querySelectorAll(
+         //    '[id^="analysis-container-gradrate"]'
+         // );
 
          // default all hidden
-         analysisIreadContainers.forEach(el => { el.style.display = "none"; });
-         analysisIlearnContainers.forEach(el => { el.style.display = "none"; });
-         analysisGradRateContainers.forEach(el => { el.style.display = "none"; });
-         analysisSatContainers.forEach(el => { el.style.display = "none"; });
+         // analysisIreadContainers.forEach(el => { el.style.display = "none"; });
+         // analysisIlearnContainers.forEach(el => { el.style.display = "none"; });
+         // analysisGradRateContainers.forEach(el => { el.style.display = "none"; });
+         // analysisSatContainers.forEach(el => { el.style.display = "none"; });
 
          analysisPages.classList.add("open");
 
@@ -1237,6 +1289,10 @@ async function navigateHandler(e) {
             displayTypes.classList.remove("open");
          }
 
+         // there are three containers for each chart - all groups except Ilearn have
+         // 3 charts (9 containers)- learn has 8 charts (24 containers)
+         // let containerIdx = 9;
+
          if (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab")) {
 
             if (hasGrade3) {
@@ -1245,24 +1301,66 @@ async function navigateHandler(e) {
                k8Categories.classList.remove("open");
             }
 
-            if (k8Selection == "ireadTab") {
-               analysisIreadContainers.forEach(el => { el.style.display = "flex"; });
-            }
-            else if (k8Selection == "ilearnTab") {
-               analysisIlearnContainers.forEach(el => { el.style.display = "flex"; });
-            };
+            // if (k8Selection == "ilearnTab") {
+            //    containerIdx = 24;
+            // };
+
+            // if (k8Selection == "ireadTab") {
+            //    containerIdx = 9;
+            //    // console.log("analysisContainers")               
+            //    // console.log(analysisContainers)
+            //    // analysisContainers.forEach(el => { el.style.display = ""; });
+            //    // Array.from(analysisContainers)
+            //    //    .slice(0, 9)
+            //    //    .forEach(el => {
+            //    //       el.style.display = 'flex'; // Or 'block', 'flex', etc.
+            //    //    });
+            // }
+            // else if (k8Selection == "ilearnTab") {
+            //    containerIdx = 24;
+            //    // analysisContainers.forEach(el => { el.style.display = "flex"; });
+            // };
+
+            // if (k8Selection == "ireadTab") {
+            //    analysisIreadContainers.forEach(el => { el.style.display = "flex"; });
+            // }
+            // else if (k8Selection == "ilearnTab") {
+            //    analysisIlearnContainers.forEach(el => { el.style.display = "flex"; });
+            // };
 
          } else if (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab")) {
             k8Categories.classList.remove("open");
             hsCategories.classList.add("open");
+            // containerIdx = 9;
+            // if (hsSelection == "gradTab") {
+            //    containerIdx = 9;
+            //    analysisContainers.forEach(el => { el.style.display = "flex"; });
+               
+            // }
+            // else if (hsSelection == "satTab") {
+            //    analysisContainers.forEach(el => { el.style.display = "flex"; });
+            // }
 
-            if (hsSelection == "gradTab") {
-               analysisGradRateContainers.forEach(el => { el.style.display = "flex"; });
-            }
-            else if (hsSelection == "satTab") {
-               analysisSatContainers.forEach(el => { el.style.display = "flex"; });
-            }
+            // if (hsSelection == "gradTab") {
+            //    analysisGradRateContainers.forEach(el => { el.style.display = "flex"; });
+            // }
+            // else if (hsSelection == "satTab") {
+            //    analysisSatContainers.forEach(el => { el.style.display = "flex"; });
+            // }
          };
+
+         // use containerIdx to slice to the proper containers to display
+         // Array.from(analysisContainers)
+         //    .slice(0, containerIdx)
+         //    .forEach(el => {
+         //       el.style.display = 'flex'; 
+         //    });
+
+         // if (containerIdx < 24) {
+         //    [...analysisContainers].slice(-15).forEach(el => {
+         //       el.style.display = 'none'; 
+         //    });
+         // }
 
          const rawComparisonList = await loadComparisonSchools(uiState.getState());
          await setComparisonList(rawComparisonList, uiState.getState());
@@ -1710,8 +1808,10 @@ async function academicAnalysisPage(data, state) {
    const k8Tab = state.k8_tab;
    const hsTab = state.hs_tab;
 
-   let subject,
-       chartIdx;
+   let subject;
+      //  chartIdx,
+      //  containerIdx = 3;
+   
    let newColors = [];
    let usedColors = [];
    let remainingColors = [];
@@ -1724,6 +1824,7 @@ async function academicAnalysisPage(data, state) {
       }
       else {
          subject = subjectIlearn;
+         // containerIdx = 6;
       }
    }
    else if (
@@ -1797,98 +1898,184 @@ async function academicAnalysisPage(data, state) {
 
    const yearString = longYear(year);
 
-   var ireadLabels = document.querySelectorAll('[id^="analysis-container-iread-label"]');
-   let ilearnLabels = document.querySelectorAll('[id^="analysis-container-ilearn-label"]');
-   let gradLabels = document.querySelectorAll('[id^="analysis-container-gradrate-label"]');
-   let satLabels = document.querySelectorAll('[id^="analysis-container-sat-label"]');
+   // let ireadLabels = document.querySelectorAll('[id^="analysis-container-iread-label"]');
+   // let ilearnLabels = document.querySelectorAll('[id^="analysis-container-ilearn-label"]');
+   // let gradLabels = document.querySelectorAll('[id^="analysis-container-gradrate-label"]');
+   // let satLabels = document.querySelectorAll('[id^="analysis-container-sat-label"]');
+
+   let analysisLabels = document.querySelectorAll('[id^="analysis-container-label"]');
+   let analysisContainers = document.querySelectorAll('[id^="analysis-container"]');
+   let analysisTableContainers = document.querySelectorAll('[id^="analysis-container-table"]');
+   let analysisChartContainers = document.querySelectorAll('[id^="analysis-container-chart"]');
 
    let subjects,
-      categories,
-      tableIds = [],
-      chartIds = [];
+       categories,
+       containerIdx = 9,
+       labelSuffixes = [],
+       tableIds = [],
+       chartIds = [];
 
    if (
       (gradeSpan[1] < 9 || (gradeSpan[0] < 9 && typeTab == "k8Tab"))
    ) {
       if (k8Tab == "ireadTab") {
-         chartIdx = 1;
-
+         labelSuffixes = [...IREADLabelSuffixes];
          subjects =  ["IREAD", "IREAD", "IREAD"];
          categories = [total, ethnicity, subgroup];
 
-         ireadLabels.forEach((el, i) => {
-            let ireadLabel = "Current Year " + subjects[0] + " " + IREADLabelSuffixes[i] + " (" + yearString + ")";
-            el.firstChild.textContent = ireadLabel;
-         });
+         // ireadLabels.forEach((el, i) => {
+         //    let ireadLabel = "Current Year " + subjects[0] + " " + IREADLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = ireadLabel;
+         // });
 
-         tableIds =  [...document.querySelectorAll(
-               '[id^="analysis-iread"][id*="table"]:not([id*="container"])'
-            )].map(item => item.id);
+         // tableIds =  [...document.querySelectorAll(
+         //       '[id^="analysis-iread"][id*="table"]:not([id*="container"])'
+         //    )].map(item => item.id);
 
-         chartIds =[...document.querySelectorAll(
-            '[id^="analysis-iread"][id*="chart"]:not([id*="container"])'
-         )].map(item => item.id);
+         // chartIds =[...document.querySelectorAll(
+         //    '[id^="analysis-iread"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
 
       } else {
-         chartIdx = 4;
-
+         containerIdx = 24;
+         labelSuffixes = [...analysisLabelSuffixes];
          subjects = ["ELA", "ELA", "ELA", "ELA", "Math", "Math", "Math", "Math"]
          categories = [total, gradeAll, ethnicity, subgroup, total, gradeAll, ethnicity, subgroup];
 
-         ilearnLabels.forEach((el, i) => {
-            let ilearnLabel = "Current Year " + subjects[i] + " " + analysisLabelSuffixes[i] + " (" + yearString + ")";
-            el.firstChild.textContent = ilearnLabel;
-         });
+         // ilearnLabels.forEach((el, i) => {
+         //    let ilearnLabel = "Current Year " + subjects[i] + " " + analysisLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = ilearnLabel;
+         // });
 
-         tableIds =  [...document.querySelectorAll(
-            '[id^="analysis-ilearn"][id*="table"]:not([id*="container"])'
-         )].map(item => item.id);
+         // tableIds =  [...document.querySelectorAll(
+         //    '[id^="analysis-ilearn"][id*="table"]:not([id*="container"])'
+         // )].map(item => item.id);
 
-         chartIds = [...document.querySelectorAll(
-            '[id^="analysis-ilearn"][id*="chart"]:not([id*="container"])'
-         )].map(item => item.id);
+         // chartIds = [...document.querySelectorAll(
+         //    '[id^="analysis-ilearn"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
+
+         // analysisLabels.forEach((el, i) => {
+         //    let analysisLabel = "Current Year " + subjects[0] + " " + analysisLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = analysisLabel;
+         // });
+
+         // tableIds =  [...document.querySelectorAll(
+         //       '[id^="analysis"][id*="table"]:not([id*="container"])'
+         //    )].map(item => item.id);
+
+         // chartIds =[...document.querySelectorAll(
+         //    '[id^="analysis"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
+
       }
    } else if (
       (gradeSpan[0] >= 9 || (gradeSpan[1] >=9 && typeTab == "hsTab"))
    ) {
       if (hsTab == "gradTab") {
-         chartIdx = 12;
-
+         labelSuffixes = [...gradLabelSuffixes];
          subjects = ["Graduation", "Graduation", "Graduation"];
          categories = [gradTotal, ethnicity, subgroup];
 
-         gradLabels.forEach((el, i) => {
-            let gradLabel = "Current Year " + subjects[i] + " " + gradLabelSuffixes[i] + " (" + yearString + ")";
-            el.firstChild.textContent = gradLabel;
-         });
+         // gradLabels.forEach((el, i) => {
+         //    let gradLabel = "Current Year " + subjects[i] + " " + gradLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = gradLabel;
+         // });
 
-         tableIds =  [...document.querySelectorAll(
-            '[id^="analysis-gradrate"][id*="table"]:not([id*="container"])'
-         )].map(item => item.id);
+         // tableIds =  [...document.querySelectorAll(
+         //    '[id^="analysis-gradrate"][id*="table"]:not([id*="container"])'
+         // )].map(item => item.id);
 
-         chartIds = [...document.querySelectorAll(
-            '[id^="analysis-gradrate"][id*="chart"]:not([id*="container"])'
-         )].map(item => item.id);
+         // chartIds = [...document.querySelectorAll(
+         //    '[id^="analysis-gradrate"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
+
+         // analysisLabels.forEach((el, i) => {
+         //    let analysisLabel = "Current Year " + subjects[0] + " " + gradLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = analysisLabel;
+         // });
+
+         // tableIds =  [...document.querySelectorAll(
+         //       '[id^="analysis"][id*="table"]:not([id*="container"])'
+         //    )].map(item => item.id);
+
+         // chartIds =[...document.querySelectorAll(
+         //    '[id^="analysis"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
+
       }
       else {
-         chartIdx = 15;
-
+         labelSuffixes = [...satLabelSuffixes];
          subjects = ["EBRW", "EBRW", "EBRW", "Math", "Math", "Math"];
          categories = [total, ethnicity, subgroup, total, ethnicity, subgroup];
 
-         satLabels.forEach((el, i) => {
-            let satLabel = "Current Year SAT" + " " + subjects[i] + " " + satLabelSuffixes[i] + " (" + yearString + ")";
-            el.firstChild.textContent = satLabel;
-         });
-         tableIds =  [...document.querySelectorAll(
-            '[id^="analysis-sat"][id*="table"]:not([id*="container"])'
-         )].map(item => item.id);
+         // satLabels.forEach((el, i) => {
+         //    let satLabel = "Current Year SAT" + " " + subjects[i] + " " + satLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = satLabel;
+         // });
+         // tableIds =  [...document.querySelectorAll(
+         //    '[id^="analysis-sat"][id*="table"]:not([id*="container"])'
+         // )].map(item => item.id);
 
-         chartIds =[...document.querySelectorAll(
-            '[id^="analysis-sat"][id*="chart"]:not([id*="container"])'
-         )].map(item => item.id);         
+         // chartIds =[...document.querySelectorAll(
+         //    '[id^="analysis-sat"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
+
+         // analysisLabels.forEach((el, i) => {
+         //    let analysisLabel = "Current Year " + subjects[0] + " " + satLabelSuffixes[i] + " (" + yearString + ")";
+         //    el.firstChild.textContent = analysisLabel;
+         // });
+
+         // tableIds =  [...document.querySelectorAll(
+         //       '[id^="analysis"][id*="table"]:not([id*="container"])'
+         //    )].map(item => item.id);
+
+         // chartIds =[...document.querySelectorAll(
+         //    '[id^="analysis"][id*="chart"]:not([id*="container"])'
+         // )].map(item => item.id);
       }
    };
+
+   // Each chart uses 3 containers (label, chart, table)- ILEARN uses all 8 charts (24 containers),
+   // the rest use 3 charts (9 containers). use "containerIdx" to display/hide containers and 
+   // labels
+
+   Array.from(analysisContainers)
+      .slice(0, containerIdx)
+      .forEach(el => {
+         el.style.display = 'flex'; 
+      });
+
+   if (containerIdx < 24) {
+      [...analysisContainers].slice(-15).forEach(el => {
+         el.style.display = 'none'; 
+      });
+   } 
+
+   Array.from(analysisLabels)
+      .slice(0, (containerIdx/3))
+      .forEach((el, i) => {
+         let analysisLabel = "Current Year " + subjects[0] + " " + labelSuffixes[i] + " (" + yearString + ")";
+         el.firstChild.textContent = analysisLabel;
+      })
+   // analysisLabels.forEach((el, i) => {
+   //    let analysisLabel = "Current Year " + subjects[0] + " " + labelSuffixes[i] + " (" + yearString + ")";
+   //    el.firstChild.textContent = analysisLabel;
+   // });
+
+   tableIds =  [...document.querySelectorAll(
+         '[id^="analysis"][id*="table"]:not([id*="container"])'
+      )].map(item => item.id);
+
+   chartIds =[...document.querySelectorAll(
+      '[id^="analysis"][id*="chart"]:not([id*="container"])'
+   )].map(item => item.id);
+
+   // 8 charts for Ilearn, 3 for everyone else
+   if (subjects[0] != "ELA") {
+      tableIds.splice(-5);
+      chartIds.splice(-5);  
+   }
 
    // Analysis Charts //
    for (let i = 0; i < chartIds.length; i++) {
@@ -1905,22 +2092,30 @@ async function academicAnalysisPage(data, state) {
 
       let chartData = processBarData(transposedData);
 
-      if (chartData.length === 0) {
-         console.log("Array is empty");
-      }
+      if (chartData.length === 0)  {
+         
+         // TODO: FIGURE OUT HOIW TO SHOW EMPTY CHARTS - dont want to hide - just want emtpy
 
-      console.log("analysischartData")
-      console.log(chartData)
-
-// TODO: DEAL WITH EMPTY DATA HERE (will be empty list [])
-      chartData.push(colorState);
-
-      if (d3.select("#" + chartIds[i]).select("svg").empty()) {
-         analysisCharts[chartIdx+i] = verticalGroupBar().data(chartData).id(chartIds[i]);
-         d3.select("#" + chartIds[i]).call(analysisCharts[chartIdx+i]);
+         console.log("Array is empty IN INDEXZ");
+         // analysisLabels[i].style.display = 'none'
+         // analysisChartContainers[i].style.display = 'none'
       } else {
-         analysisCharts[chartIdx+i].data(chartData).id(chartIds[i]);
+
+         chartData.push(colorState);
+
+         if (d3.select("#" + chartIds[i]).select("svg").empty()) {
+            analysisCharts[i] = verticalGroupBar().data(chartData).id(chartIds[i]);
+            d3.select("#" + chartIds[i]).call(analysisCharts[i]);
+         } else {
+            analysisCharts[i].data(chartData).id(chartIds[i]);
+         }
       }
+      // if (d3.select("#" + chartIds[i]).select("svg").empty()) {
+      //    analysisCharts[chartIdx+i] = verticalGroupBar().data(chartData).id(chartIds[i]);
+      //    d3.select("#" + chartIds[i]).call(analysisCharts[chartIdx+i]);
+      // } else {
+      //    analysisCharts[chartIdx+i].data(chartData).id(chartIds[i]);
+      // }
    };
 
    // Analysis Tables //
@@ -1937,14 +2132,14 @@ async function academicAnalysisPage(data, state) {
          tabledata, categories[i], subjects[i], state, colorState
       );
 
-      if (!analysisTableData || !analysisTableData.length) {
+      // data is empty if it only contains these two keys
+      if (hasExactKeys(analysisTableData, ['Color', 'School Name'])) {
+
+         // remove details and hide
          analysisTableOptions = emptyTableOptions;
          analysisTableGridDiv.style.setProperty('--ag-borders-critical', 'none');
+         analysisTableContainers[i].style.display = 'none'
 
-         // NOTE: Another option is to hide table without data
-         // const tableContainer = analysisTableID.replace("#analysis", "analysis-container");
-         // const emptyTable = document.getElementById(tableContainer);
-         // emptyTable.style.display = 'none';
 
       } else {
 
@@ -1956,6 +2151,7 @@ async function academicAnalysisPage(data, state) {
             missingCategories.join(", ") + ".";
 
             const msgId = analysisTableID.replace("table", "msg").replace("#","");
+
             let analysisMsgDiv = document.getElementById(msgId);
             analysisMsgDiv.innerHTML = missingString;
          };

@@ -211,6 +211,20 @@ function containsAnyKey(obj, keys) {
   return false;
 };
 
+// To check if every object in an array contains only the exact
+//  n specific keys (meaning no extra keys and no missing keys)
+function hasExactKeys(arr, allowedKeys) {
+  const allowedSet = new Set(allowedKeys);
+  
+  // remove any objects with numeric keys
+  let filteredarr = arr.filter(obj => !Object.hasOwn(obj, '0'));
+
+  return filteredarr.every(obj => {
+    const keys = Object.keys(obj);
+    return keys.length === allowedSet.size && keys.every(key => allowedSet.has(key));
+  });
+}
+
 
 // rename a key in an array of objects
 function renameKey(array, oldKey, newKey) {
