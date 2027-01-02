@@ -54,55 +54,10 @@ h3 {
   margin-left: 0;
 }
 
-/* TODO - CHECK THE FOLLOWING. USED? IF NOT REMOVE*/
+/* TODO: Is this necessary? */
 svg {
   overflow: visible;
 }
-
-/* .key-colour {
-  width: 10px;
-  height: 10px;
-  margin-right: 8px;
-  border-radius: 2px;
-}
-
-.key-key {
-  margin-right: 6px;
-  font-weight: 600;
-} */
-
-/* .points text {
-  font-size: .75rem;
-  position: absolute;
-  min-width: 80px;
-  height: auto;
-  background-color: #fff;
-  text-align: left;
-  padding: 6px;
-  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-} */
-
-/* .tooltip h4 {
-  text-align: center;
-  width: 100%;
-  margin: 0 auto;
-}
-.tooltip ul {
-  padding-left: 7px;
-  list-style: none;
-  margin-bottom: 2px;
-  margin-top: 2px;
-  font-size: 14px;
-}
-.tooltip ul li {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  align-items: center;
-} */
-
-/* TODO */
 
 .stack-title {
   height: auto;
@@ -439,7 +394,7 @@ section#tab-two .grid  {
   margin: 1em;
   grid-gap: 1em;
 }
-.tab2-label-1 {
+/* .tab2-label-1 {
   grid-column: 1 / span 2;
 }
 .tab2-table-1 {
@@ -465,6 +420,42 @@ section#tab-two .grid  {
 }
 .tab2-chart-3 { 
   grid-column: 2 / span 1;
+} */
+.tab2-label-1 { 
+  grid-column: 1 / span 2;
+}
+.tab2-table-1 { 
+  grid-column: 1 / span 1;
+}
+.tab2-chart-1 { 
+  grid-column: 2 / span 1;
+}
+.tab2-stack-1 { 
+  grid-column: 1 / span 2; 
+}
+.tab2-label-2 { 
+  grid-column: 1 / span 2;
+}
+.tab2-table-2 { 
+  grid-column: 1 / span 1;
+}
+.tab2-chart-2 { 
+  grid-column: 2 / span 1;
+}
+.tab2-stack-2 { 
+  grid-column: 1 / span 2; 
+}
+.tab2-label-3 { 
+  grid-column: 1 / span 2;
+}
+.tab2-table-3 { 
+  grid-column: 1 / span 1;
+}
+.tab2-chart-3 { 
+  grid-column: 2 / span 1;
+}
+.tab2-stack-3 { 
+  grid-column: 1 / span 2; 
 }
 .tab2-label-4 { 
   grid-column: 1 / span 2;
@@ -502,43 +493,7 @@ section#tab-two .grid  {
 .tab2-stack-6 { 
   grid-column: 1 / span 2; 
 }
-.tab2-label-7 { 
-  grid-column: 1 / span 2;
-}
-.tab2-table-7 { 
-  grid-column: 1 / span 1;
-}
-.tab2-chart-7 { 
-  grid-column: 2 / span 1;
-}
-.tab2-stack-7 { 
-  grid-column: 1 / span 2; 
-}
-.tab2-label-8 { 
-  grid-column: 1 / span 2;
-}
-.tab2-table-8 { 
-  grid-column: 1 / span 1;
-}
-.tab2-chart-8 { 
-  grid-column: 2 / span 1;
-}
-.tab2-stack-8 { 
-  grid-column: 1 / span 2; 
-}
-.tab2-label-9 { 
-  grid-column: 1 / span 2;
-}
-.tab2-table-9 { 
-  grid-column: 1 / span 1;
-}
-.tab2-chart-9 { 
-  grid-column: 2 / span 1;
-}
-.tab2-stack-9 { 
-  grid-column: 1 / span 2; 
-}
-.tab2-label-10 { 
+/* .tab2-label-10 { 
   grid-column: 1 / span 2;
 }
 .tab2-table-10 { 
@@ -618,7 +573,7 @@ section#tab-two .grid  {
 }
 .tab2-chart-18 { 
   grid-column: 2 / span 1;
-}
+} */
 
 /* Academic Analysis Tables and Charts */
 section#tab-three .grid  {

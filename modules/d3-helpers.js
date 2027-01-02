@@ -451,9 +451,6 @@ function multiLine() {
 
           const legendString = svg.select(".legendcontainer").text();
 
-          console.log("legendString")
-          console.log(legendString)
-
           const legendWidth = getTextWidthDOM(legendString, fontSize + "px Inter, sans-serif");
 
           // this is an approximation because we cannot reliably get the actual width
@@ -2443,70 +2440,25 @@ function verticalGroupBar() {
 
       updateData = function() {
 
-        console.log("TESTING ANALYSIS DATA")
         // display empty svg is there is no data
-        // NOTE: Empty data will at a minimum include an array of dicts {school,color} inside an array
-        // e.g., data[0][0] = {school: , color: }
-        // if (!data || !data.length) {
-        // TODO: Change to check for array of array of dicts of only 'school' and 'color' keys
-        // TODO: Need elegant way to clear out all of the correct svgs when there is no data to dispaly
-        // tODO: previous svg's are there - e.g., ilearn to gradrate and will only cycle through 3 times
-        // TODO: for gradrate compared to 6 times for ilearn (leaving extra charts)
-        // TODO: visiblenodes doesn't work because it only gets those currently visible in the browser!!
-        console.log(data)
-        if (data.length == 0 || areAllObjectKeysLessThan(data[0], 3)) {
+        if (data.length == 0) {
 
-          console.log("EMPTY ANALYSIS DATA")
-          console.log(this)
-          console.log(svg)
-         
-          d3.selectAll("svg").remove();
-          // d3.selectAll("svg").selectAll("*").remove();
+          svg.selectAll("g.group").remove();
           svg.selectAll("rect.bars").remove();
           svg.selectAll("text").remove();
           svg.selectAll("text.label").remove();
-
-          // tooltipContainer.selectAll(".bartooltip").remove();
-          // svg.selectAll("g.endtext").remove();
-          // svg.selectAll("g.group").remove();
-          // svg.selectAll(".x.axis").remove();
-          // svg.selectAll(".y.axis").remove();
-          
-        svg = dom.append("svg")
-          .attr("width", width + margin.left + margin.right)
-          .attr("height", height + margin.top + margin.bottom)
-          .append("g")
-            .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-        // svg.append("g")
-        //   .attr("class", "x axis")
-        //   .attr("transform", `translate(0,${height})`)
-        //   .call(xAxis)
-        //   .selectAll("text")
-        //     .style("font-size", 8)
-        //     .style("font-family", "Inter, sans-serif")
-        //     .attr("color", "#6783a9");
-
-        // svg.append("g")
-        //   .attr('class', 'y axis')
-        //   .call(yAxis)
-        //   .selectAll("text")
-        //     .style("font-size", 8)
-        //     .style("font-family", "Inter, sans-serif")
-        //     .attr("color", "#6783a9");
-
-          svg.attr("transform", "translate(0,0)");
-          dom.select("svg").attr("height", 200);
-          dom.select("svg").attr("viewBox", "0 0 1000 200");
-          dom.select("svg").attr("preserveAspectRatio", "none");
+          svg.selectAll("g.endtext").remove();
+          svg.selectAll(".x.axis").remove();
+          svg.selectAll(".y.axis").remove();
+          tooltipContainer.selectAll(".bartooltip").remove();
 
           svg.append("text")
             .attr('class', 'nodatatext')
             .attr("font-size","18px")
             .attr("y", height/2)
             .attr("x", width/2)
-            .attr("dy", -50)
-            .attr("dx", +30)
+            .attr("dy", -20)
+            .attr("dx", 0)
             .attr("text-anchor", "middle")
             .attr("dominant-baseline", "middle")
             .style("fill", "steelblue")
@@ -2514,6 +2466,8 @@ function verticalGroupBar() {
         }
         else {
           
+          svg.selectAll(".nodatatext").remove();
+
           let chartData = [...data];
 
           const colorObject = chartData.pop()
@@ -2557,7 +2511,7 @@ function verticalGroupBar() {
 
           // TODO: Trying to nest groups -> entire chart -> by category -> by school ->
           // TODO: text, rect, tooltip. Cannot seem to figure it out
-          // TODO: [much later] - once again not sure what past-me meant
+          // TODO: [a year later] - not entirely sure what past-me meant
           // https://stackoverflow.com/questions/27500617/d3-js-enter-update-exit-with-group-element-in-between
           // https://stackoverflow.com/questions/69819222/what-is-the-difference-between-append-and-join-in-d3-js
 

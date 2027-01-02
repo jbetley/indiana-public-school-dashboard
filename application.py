@@ -104,9 +104,11 @@ def load_school_coordinates():
     school_id = selections["school_id"]
     year = int(selections["year"])
     gradespan = selections["grade_span"]
-
+    typetab = selections["type_tab"]
+    
     # get coordinates for all schools for a year
-    coordinates = get_school_coordinates(year, gradespan)
+    # TODO: Just pass selections
+    coordinates = get_school_coordinates(year, gradespan, typetab)
 
     # Drop any school not testing at least 20 students (probably only
     # impacts ~20 schools). the second condition ensures that the school
@@ -163,24 +165,24 @@ def load_demographic_data():
 @app.route("/academic", methods=["POST"])
 def load_academic_data():
 
-    data = request.get_json()
-    
-    if (data["page_tab"] == "analysisTab"):
-        schools = [data["school_id"]] + data["comp_list"]
+    state = request.get_json()
+
+    if (state["page_tab"] == "analysisTab"):
+        schools = [state["school_id"]] + state["comp_list"]
     else:
-        schools = [data["school_id"]]
+        schools = [state["school_id"]]
     
     raw_data = get_academic_data(
-        schools, data["grade_span"], data["year"], data["page_tab"], data["type_tab"]
+        schools, state["grade_span"], state["year"], state["page_tab"], state["type_tab"]
     )
 
     data = clean_academic_data(
         raw_data,
         schools,
-        data["grade_span"],
-        data["year"],
-        data["page_tab"],
-        data["type_tab"]
+        state["grade_span"],
+        state["year"],
+        state["page_tab"],
+        state["type_tab"]
     )
 
     # df is empty or only has information cols (e.g., MS for IREAD data)
@@ -188,7 +190,7 @@ def load_academic_data():
         return_values = []
 
     else:
-        # # clarify school type (NOTE: Bake this in to clean_data?)
+        # clarify school type (NOTE: Bake this in to clean_data?)
         # gradespan = get_gradespan(data["school_id"], data["school_type"],
         # data["year"])
 
@@ -197,7 +199,6 @@ def load_academic_data():
         data.columns = data.columns.str.replace(
             "English Language", "English", regex=True)
 
-# TODO: Check to see if we are even loading Pacific Islander data ..
         data.columns = data.columns.str.replace(
             "Native Hawaiian or Other Pacific Islander", "Pacific Islander",
             regex=True)

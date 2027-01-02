@@ -416,6 +416,10 @@ function createInfoTable(data, tableID) {
      tooltipShowDelay: 0,
      enableBrowserTooltips: false
   };
+
+  console.log("options")
+  console.log(options)
+  
   return options
 };
 
@@ -450,14 +454,15 @@ function createBasicTable(data, tableID) {
             e.cellClass = "ag-center-aligned-cell";
             e.headerClass = "text-center";
         }
-      })
-      let options = {
-        columnDefs: columns,
-        rowData: data,
-        gridId: tableID,
-        tooltipShowDelay: 0,
-        enableBrowserTooltips: false
-      }
+    })
+    let options = {
+      columnDefs: columns,
+      rowData: data,
+      gridId: tableID,
+      tooltipShowDelay: 0,
+      enableBrowserTooltips: false
+    }
+
     return options
 };
 

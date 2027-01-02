@@ -5,7 +5,7 @@
 // version:  0.9
 // date:     03.11.25
 
-const subjectIlearn = [
+const analysisSubjectIlearn = [
    "ELA",
    "ELA",
    "ELA",
@@ -16,16 +16,25 @@ const subjectIlearn = [
    "Math"
 ];
 
-const subjectGrad = [
-   "Graduation",
-   "Graduation",
-   "Graduation"
+const infoSubjectIlearn = [
+   "ELA",
+   "ELA",
+   "ELA",
+   "Math",
+   "Math",
+   "Math",
 ];
 
 const subjectIread = [
    "IREAD",
    "IREAD",
    "IREAD"
+];
+
+const subjectGrad = [
+   "Graduation",
+   "Graduation",
+   "Graduation"
 ];
 
 const subjectSAT = [
@@ -60,8 +69,6 @@ const total = ["Total"];
 
 const gradTotal = ["Total", "Non Waiver"];
 
-// Note: Replaced "Native Hawaiian or Other Pacific Islander"
-// because it was breaking axis
 const ethnicity = [
    "American Indian",
    "Asian",
@@ -89,10 +96,21 @@ const categoryList = [
 
 const allCategories = ethnicity + subgroup + grade;
 
-const ilearnLabelSuffixes = [
+const ilearnInfoLabelSuffixes = [
    "by Grade",
    "by Ethnicity",
    "by Subgroup",
+   "by Grade",
+   "by Ethnicity",
+   "by Subgroup"
+];
+
+const ilearnAnalysisLabelSuffixes = [
+   "Total",
+   "by Grade",
+   "by Ethnicity",
+   "by Subgroup",
+   "Total",
    "by Grade",
    "by Ethnicity",
    "by Subgroup"
@@ -104,16 +122,7 @@ const IREADLabelSuffixes = [
    "by Subgroup"
 ];
 
-const analysisLabelSuffixes = [
-   "Total",
-   "by Grade",
-   "by Ethnicity",
-   "by Subgroup",
-   "Total",
-   "by Grade",
-   "by Ethnicity",
-   "by Subgroup"
-];
+
 
 const gradLabelSuffixes = [
    "Overview",

@@ -143,7 +143,7 @@ def clean_academic_data(
     # on academic analysis page- need comp and corp data
     if is_analysis is True:
 
-        corp_data = get_corporation_academic_data(corp_id, gradespan)
+        corp_data = get_corporation_academic_data(corp_id, gradespan, typetab)
 
         # add columns not in corp database
         corp_data["School ID"] = corp_data["Corporation ID"]
